@@ -199,17 +199,10 @@ export default function CosmicApp() {
       <motion.div className="flex flex-col items-center gap-4 text-center mt-6">
         <p className="font-headline text-sm text-primary/80">Hold to seal your intention</p>
         <motion.button
-            onTapStart={() => setIsLoading(true)}
-            onTap={() => {
-                setTimeout(() => {
-                    setIsLoading(false);
-                    setStep(s => s + 1);
-                }, 1500);
-            }}
-            onTapCancel={() => setIsLoading(false)}
+            onClick={() => setStep(s => s + 1)}
             className="w-20 h-20 bg-primary/10 border-2 border-primary/30 rounded-full flex items-center justify-center text-primary/70"
             whileTap={{ scale: 1.1, background: "hsl(var(--primary) / 0.3)" }}
-            transition={{ duration: 1.5, ease: "easeOut" }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
         >
           <Fingerprint className="w-10 h-10" />
         </motion.button>
