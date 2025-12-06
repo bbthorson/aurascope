@@ -92,7 +92,7 @@ const ARCHETYPE_DICTIONARY = {
 // 2. HELPER FUNCTIONS
 // ==========================================
 
-const getZodiacSign = (day, month) => {
+const getZodiacSign = (day: number, month: number) => {
   const days = [21, 20, 21, 20, 21, 21, 23, 23, 23, 23, 22, 22];
   const signs = ["Aquarius", "Pisces", "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn"];
   if (month === 0 && day <= 20) return "Capricorn";
@@ -100,7 +100,7 @@ const getZodiacSign = (day, month) => {
   return signs[(month + 1) % 12];
 };
 
-const getElement = (sign) => {
+const getElement = (sign: string) => {
   if (["Aries", "Leo", "Sagittarius"].includes(sign)) return ZODIAC_DATA.fire;
   if (["Taurus", "Virgo", "Capricorn"].includes(sign)) return ZODIAC_DATA.earth;
   if (["Gemini", "Libra", "Aquarius"].includes(sign)) return ZODIAC_DATA.air;
@@ -129,7 +129,7 @@ export default function SacredMirrorApp() {
 
   // Animation Refs
   const [holdProgress, setHoldProgress] = useState(0);
-  const holdInterval = useRef(null);
+  const holdInterval = useRef<NodeJS.Timeout | null>(null);
   
   const calculateVibeVector = () => {
     const vector = { mars: 0.1, venus: 0.1, mercury: 0.1, moon: 0.1, saturn: 0.1 };
@@ -188,8 +188,8 @@ export default function SacredMirrorApp() {
     const roleKey = Object.keys(counts).reduce((a, b) => counts[a] >= counts[b] ? a : b);
 
     // 3. Construct Title
-    const element = user.elementConfig.element;
-    const adj = ARCHETYPE_DICTIONARY.adjectives[element as keyof typeof ARCHETYPE_DICTIONARY.adjectives][polarity];
+    const element = user.elementConfig.element as keyof typeof ARCHETYPE_DICTIONARY.adjectives;
+    const adj = ARCHETYPE_DICTIONARY.adjectives[element][polarity as keyof typeof ARCHETYPE_DICTIONARY.adjectives[typeof element]];
     const noun = ARCHETYPE_DICTIONARY.nouns[roleKey as keyof typeof ARCHETYPE_DICTIONARY.nouns];
     
     // 4. Construct Description
@@ -207,7 +207,7 @@ export default function SacredMirrorApp() {
     holdInterval.current = setInterval(() => {
       setHoldProgress(prev => {
         if (prev >= 100) {
-          clearInterval(holdInterval.current as any);
+          clearInterval(holdInterval.current as NodeJS.Timeout);
           handleNext();
           return 0;
         }
@@ -217,7 +217,9 @@ export default function SacredMirrorApp() {
   };
 
   const endHold = () => {
-    clearInterval(holdInterval.current as any);
+    if (holdInterval.current) {
+        clearInterval(holdInterval.current);
+    }
     holdInterval.current = null;
     setHoldProgress(0);
   };
@@ -234,14 +236,15 @@ export default function SacredMirrorApp() {
   useEffect(() => {
     // Automatically advance from MCQs once all are answered
     if (step === 2 && user.mc.q1 && user.mc.q2 && user.mc.q3) {
-      handleNext();
+      const timer = setTimeout(() => handleNext(), 1200);
+      return () => clearTimeout(timer);
     }
   }, [user.mc, step]);
 
 
   const handleNext = () => {
     if (step === 2) {
-      calculateResult(); // Calculate before showing result
+      calculateResult();
     }
 
     if (step === 0) {
@@ -343,7 +346,7 @@ export default function SacredMirrorApp() {
           <div key={s.id} className="space-y-5">
             <p className="text-center font-serif text-lg text-stone-700">{s.label}</p>
             <div className="flex items-center gap-4 text-[9px] tracking-[0.15em] text-stone-400 uppercase font-bold">
-                <span className="flex-1 text-right transition-colors duration-300" style={{color: user.sliders[s.id] < 40 ? '#44403C' : ''}}>{s.left}</span>
+                <span className="flex-1 text-right transition-colors duration-300" style={{color: user.sliders[s.id as keyof typeof user.sliders] < 40 ? '#44403C' : ''}}>{s.left}</span>
                 
                 <input 
                   type="range" min="0" max="100" defaultValue="50" 
@@ -351,7 +354,7 @@ export default function SacredMirrorApp() {
                   className="w-32 h-0.5 bg-stone-300 rounded-lg appearance-none cursor-pointer accent-stone-700 hover:accent-stone-900" 
                 />
                 
-                <span className="flex-1 text-left transition-colors duration-300" style={{color: user.sliders[s.id] > 60 ? '#44403C' : ''}}>{s.right}</span>
+                <span className="flex-1 text-left transition-colors duration-300" style={{color: user.sliders[s.id as keyof typeof user.sliders] > 60 ? '#44403C' : ''}}>{s.right}</span>
             </div>
           </div>
         ))}
@@ -395,18 +398,25 @@ export default function SacredMirrorApp() {
                   onClick={() => setUser(u => ({...u, mc: {...u.mc, [q.id]: opt.val}}))} 
                   className={`
                     group flex items-center w-full py-3 px-4 text-sm font-sans tracking-wide transition-all border-l-2 
-                    ${user.mc[q.id] === opt.val 
+                    ${user.mc[q.id as keyof typeof user.mc] === opt.val 
                       ? "border-stone-800 text-stone-900 bg-white/40 shadow-sm translate-x-1" 
                       : "border-stone-200 text-stone-400 hover:border-stone-400 hover:text-stone-600 hover:bg-white/20"} 
                     text-left relative overflow-hidden`}
                 >
-                  <span className={`text-[10px] font-bold mr-3 w-4 ${user.mc[q.id] === opt.val ? 'text-stone-800' : 'text-stone-300'}`}>{opt.val}</span>
+                  <span className={`text-[10px] font-bold mr-3 w-4 ${user.mc[q.id as keyof typeof user.mc] === opt.val ? 'text-stone-800' : 'text-stone-300'}`}>{opt.val}</span>
                   {opt.text}
                 </button>
               ))}
             </div>
           </div>
         ))}
+      </div>
+      <div className="pt-8 flex justify-center h-16">
+         {(!user.mc.q1 || !user.mc.q2 || !user.mc.q3) && 
+            <button disabled className="text-[10px] tracking-[0.3em] uppercase text-stone-400">
+                Reveal The Pattern
+            </button>
+         }
       </div>
     </motion.div>
   );
