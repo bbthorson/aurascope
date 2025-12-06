@@ -10,7 +10,6 @@ import zodiacReference from '@/lib/zodiac_reference.json';
 import onboardingFlow from '@/lib/onboarding_flow.json';
 
 // --- DATA ---
-// Merged into the new onboarding_flow.json structure
 const MC_QUESTIONS = onboardingFlow.phase_3.questions;
 
 // --- HELPER FUNCTIONS ---
@@ -108,10 +107,14 @@ export default function CosmicApp() {
     if (!user.signData) return;
     const vibeVector = calculateVibeVectorFromArchetype(user.signData.sign, user.sliders, user.mc);
     const vectorString = encodeURIComponent(JSON.stringify(vibeVector));
-    setStep((s) => s + 1); // Go to a final "calculating" view before redirect
-    setTimeout(() => {
-      router.push(`/login?vector=${vectorString}`);
-    }, 2000);
+    
+    // Ensure we are on the correct step before advancing
+    if (step === 2) {
+      setStep((s) => s + 1); // Go to a final "calculating" view before redirect
+      setTimeout(() => {
+        router.push(`/login?vector=${vectorString}`);
+      }, 2000);
+    }
   };
   
   const getIconForInput = (type: string) => {
@@ -197,11 +200,11 @@ export default function CosmicApp() {
         <p className="font-headline text-sm text-primary/80">Hold to seal your intention</p>
         <motion.button
             onTapStart={() => setIsLoading(true)}
-            onTap={() => setTimeout(() => { setIsLoading(false); setStep(s => s + 1); }, 2000)}
+            onTap={() => setTimeout(() => { setIsLoading(false); setStep(s => s + 1); }, 1500)}
             onTapCancel={() => setIsLoading(false)}
             className="w-20 h-20 bg-primary/10 border-2 border-primary/30 rounded-full flex items-center justify-center text-primary/70"
             whileTap={{ scale: 1.1, background: "hsl(var(--primary) / 0.3)" }}
-            transition={{ duration: 2, ease: "easeOut" }}
+            transition={{ duration: 1.5, ease: "easeOut" }}
         >
           <Fingerprint className="w-10 h-10" />
         </motion.button>
@@ -220,10 +223,12 @@ export default function CosmicApp() {
                 <button
                   key={opt.val}
                   onClick={() => {
-                    setUser((u) => ({ ...u, mc: { ...u.mc, [q.id]: opt.val } }));
-                    // Auto-advance if this is the last question
-                    if (Object.keys(user.mc).length + 1 === MC_QUESTIONS.length) {
-                      setTimeout(() => handleReveal(), 500);
+                    const newMc = { ...user.mc, [q.id]: opt.val };
+                    setUser((u) => ({ ...u, mc: newMc }));
+                    
+                    if (Object.keys(newMc).length === MC_QUESTIONS.length) {
+                       // Trigger handleReveal slightly after state update
+                       setTimeout(() => handleReveal(), 100);
                     }
                   }}
                   className={`p-4 font-body text-sm text-left rounded-lg border transition-all ${
