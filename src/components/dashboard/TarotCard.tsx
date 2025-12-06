@@ -28,7 +28,7 @@ export default function TarotCard({ post, vibeVector, isStacked = false, isStati
   
   return (
     <div
-      className={cn("h-full w-full cursor-pointer", !isStatic && "animate-float")}
+      className={cn("h-full w-full cursor-pointer", !isStatic)}
       onClick={handleFlip}
       style={{ perspective: 1000 }}
     >

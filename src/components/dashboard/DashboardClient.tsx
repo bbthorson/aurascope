@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion, useMotionValue, useTransform, useAnimation } from 'framer-motion';
-import { BookMarked, Share2, Info } from 'lucide-react';
+import { BookMarked, Share2 } from 'lucide-react';
 
 import type { Post, VibeVector } from '@/types';
 import TarotCard from '@/components/dashboard/TarotCard';
@@ -39,7 +39,6 @@ export default function DashboardClient({ initialPosts, vibeVector }: { initialP
   const controls = useAnimation();
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-200, 200], [-30, 30]);
-  const opacity = useTransform(x, [-200, 200], [0, 0]);
 
   const handleSwipe = async (direction: 'left' | 'right' | 'up') => {
     const swipedPost = posts[posts.length - 1];
@@ -82,8 +81,6 @@ export default function DashboardClient({ initialPosts, vibeVector }: { initialP
     )
   }
 
-  const activePost = posts[posts.length - 1];
-
   return (
     <div className="flex h-full w-full flex-col items-center justify-center p-4">
         <div className="absolute top-6 left-6 z-20 text-left">
@@ -95,7 +92,7 @@ export default function DashboardClient({ initialPosts, vibeVector }: { initialP
             {posts.map((post, i) => (
                 <motion.div
                     key={post.uri}
-                    className="celestial-body h-full w-full animate-float"
+                    className="celestial-body h-full w-full"
                     style={{ willChange: 'transform' }}
                     custom={i}
                     initial="hidden"
@@ -110,7 +107,7 @@ export default function DashboardClient({ initialPosts, vibeVector }: { initialP
                                 if (offset.x < -100) handleSwipe('left');
                                 else if (offset.x > 100) handleSwipe('right');
                             }}
-                            style={{ x, rotate, opacity }}
+                            style={{ x, rotate }}
                             animate={controls}
                             className="h-full w-full"
                         >
