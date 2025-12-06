@@ -21,7 +21,7 @@ const cardVariants = {
   hidden: { opacity: 0, y: 50, scale: 0.9 },
   visible: (i: number) => ({
     opacity: 1,
-    y: i * -8,
+    y: i * -4, // Tighter stacking
     scale: 1 - i * 0.04,
     transition: {
       type: 'spring',
