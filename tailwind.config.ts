@@ -19,8 +19,8 @@ const config = {
     },
     extend: {
       fontFamily: {
-        body: ['var(--font-inter)'],
-        headline: ['var(--font-literata)'],
+        body: ['var(--font-lato)'],
+        headline: ['var(--font-cormorant)'],
       },
       colors: {
         border: 'hsl(var(--border))',

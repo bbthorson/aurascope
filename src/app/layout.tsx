@@ -1,11 +1,20 @@
 import type { Metadata } from 'next';
-import { Inter, Literata } from 'next/font/google';
+import { Lato, Cormorant_Garamond } from 'next/font/google';
 import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 import { cn } from '@/lib/utils';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
-const literata = Literata({ subsets: ['latin'], variable: '--font-literata', axes: ['opsz'] });
+const lato = Lato({
+  subsets: ['latin'],
+  weight: ['300', '400', '700'],
+  variable: '--font-lato',
+});
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-cormorant',
+});
 
 export const metadata: Metadata = {
   title: 'Aurascopes',
@@ -19,7 +28,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className={cn('font-body antialiased', inter.variable, literata.variable)}>
+      <body className={cn('font-body antialiased', lato.variable, cormorant.variable)}>
         {children}
         <Toaster />
       </body>

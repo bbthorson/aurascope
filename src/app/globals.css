@@ -4,55 +4,72 @@
 
 @layer base {
   :root {
-    --background: 0 0% 2%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 2%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 2%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 225 100% 70%;
-    --primary-foreground: 225 30% 10%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 100% 65%;
-    --accent-foreground: 0 0% 0%;
+    --background: 20 24% 4%; /* Deep, warm brown-black */
+    --foreground: 40 50% 98%; /* Alabaster off-white */
+
+    --card: 20 24% 6%;
+    --card-foreground: 40 50% 98%;
+
+    --popover: 20 24% 4%;
+    --popover-foreground: 40 50% 98%;
+
+    --primary: 40 60% 80%; /* Pale Gold */
+    --primary-foreground: 40 20% 10%;
+
+    --secondary: 30 20% 12%;
+    --secondary-foreground: 40 50% 98%;
+
+    --muted: 30 20% 20%; /* Muted Sand/Brown */
+    --muted-foreground: 40 30% 70%;
+
+    --accent: 90 25% 40%; /* Muted Sage */
+    --accent-foreground: 90 30% 98%;
+
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 225 100% 70%;
+
+    --border: 30 20% 20%;
+    --input: 30 20% 15%;
+    --ring: 40 60% 80%; /* Pale Gold for focus */
+    
     --radius: 0.5rem;
 
-    /* Planetary Colors */
-    --mars: 0 100% 65%; /* Neon Red */
-    --venus: 330 100% 80%; /* Soft Pink */
-    --mercury: 150 100% 50%; /* Cyber Green */
-    --moon: 225 100% 70%; /* Periwinkle */
-    --saturn: 51 100% 50%; /* Gold */
+    /* Planetary Colors - adjusted for new theme */
+    --mars: 0 70% 60%; 
+    --venus: 340 70% 80%;
+    --mercury: 60 70% 70%;
+    --moon: 210 60% 75%;
+    --saturn: 45 65% 65%;
   }
 
   .dark {
-    --background: 0 0% 2%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 2%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 2%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 225 100% 70%;
-    --primary-foreground: 225 30% 10%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 100% 65%;
-    --accent-foreground: 0 0% 0%;
+    --background: 20 24% 4%;
+    --foreground: 40 50% 98%;
+
+    --card: 20 24% 6%;
+    --card-foreground: 40 50% 98%;
+
+    --popover: 20 24% 4%;
+    --popover-foreground: 40 50% 98%;
+
+    --primary: 40 60% 80%;
+    --primary-foreground: 40 20% 10%;
+
+    --secondary: 30 20% 12%;
+    --secondary-foreground: 40 50% 98%;
+
+    --muted: 30 20% 20%;
+    --muted-foreground: 40 30% 70%;
+
+    --accent: 90 25% 40%;
+    --accent-foreground: 90 30% 98%;
+
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 225 100% 70%;
+
+    --border: 30 20% 20%;
+    --input: 30 20% 15%;
+    --ring: 40 60% 80%;
   }
 }
 

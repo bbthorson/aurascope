@@ -17,32 +17,32 @@ function Login() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-slate-900 to-black flex items-center justify-center p-6 font-body">
+    <div className="min-h-screen w-full bg-gradient-to-br from-secondary to-background flex items-center justify-center p-6 font-body">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, ease: 'easeOut' }}
       >
-        <Card className="max-w-md w-full bg-black/20 backdrop-blur-xl border-white/10 rounded-2xl shadow-2xl overflow-hidden">
-          <CardHeader className="text-center">
-            <CardTitle className="text-3xl font-headline text-glow">Welcome to Aurascopes</CardTitle>
-            <CardDescription className="text-white/60">The Stars to Filter the Chaos.</CardDescription>
+        <Card className="max-w-lg w-full bg-background/50 backdrop-blur-xl border-white/10 rounded-2xl shadow-2xl overflow-hidden">
+          <CardHeader className="text-center p-8">
+            <CardTitle className="text-3xl font-headline text-glow text-primary">Welcome to Aurascopes</CardTitle>
+            <CardDescription className="text-foreground/70 mt-2">The Stars to Filter the Chaos.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6 p-8">
-            <div className="text-center text-white/80 space-y-4">
-              <p>You have calibrated your Aura. Now, let's connect to the cosmos.</p>
+          <CardContent className="space-y-6 p-8 pt-0">
+            <div className="text-center text-foreground/80 space-y-4">
+              <p>Your alignment is complete. You have shared your story with the cosmos.</p>
               <p>
-                Aurascopes uses your unique astrological profile to curate a personalized feed of content from the decentralized social network, BlueSky.
+                Aurascopes uses your unique energetic profile to curate a personalized feed of content from the decentralized social network, BlueSky. This is your signal in the noise.
               </p>
-              <p className="font-bold text-primary">See what the universe has in store for you.</p>
+              <p className="font-bold text-primary/90">Connect to the ether and see what the universe has in store for you.</p>
             </div>
             <Button
               onClick={handleLogin}
-              className="w-full py-6 bg-blue-500 hover:bg-blue-400 text-white font-bold tracking-widest text-lg rounded-lg transition-all"
+              className="w-full py-6 bg-primary text-primary-foreground font-bold tracking-widest text-lg rounded-lg transition-all hover:bg-primary/90"
             >
               Login with BlueSky
             </Button>
-            <p className="text-center text-xs text-white/40">
+            <p className="text-center text-xs text-foreground/40">
               This is a demo. No real BlueSky account is required.
             </p>
           </CardContent>
