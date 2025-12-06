@@ -251,16 +251,15 @@ export default function CalibrationPage() {
     if (step === 0) {
       setLoading(true);
       setTimeout(() => { setLoading(false); setStep(s => s + 1); }, 2500);
-    } else if (step === 3) {
-        const vibeVector = calculateVibeVector();
-        const vectorString = encodeURIComponent(JSON.stringify(vibeVector));
-        setTimeout(() => {
-            router.push(`/login?vector=${vectorString}`);
-        }, 3000); // Wait 3s on result screen before redirect
-    }
-    else {
+    } else {
       setStep(s => s + 1);
     }
+  };
+
+  const enterTheEther = () => {
+    const vibeVector = calculateVibeVector();
+    const vectorString = encodeURIComponent(JSON.stringify(vibeVector));
+    router.push(`/login?vector=${vectorString}`);
   };
 
   const reset = () => {
@@ -468,8 +467,11 @@ export default function CalibrationPage() {
 
         <div className="text-center max-w-sm mx-auto space-y-8">
             <p className="font-serif text-lg leading-relaxed text-stone-700 italic">
-              "{archetype.desc}"
+              "Now, let us use this key to unlock your personal corner of the cosmos."
             </p>
+            <button onClick={enterTheEther} className="border border-stone-800 text-stone-800 rounded-full px-6 py-2 text-sm font-bold tracking-widest hover:bg-stone-800 hover:text-white transition-colors">
+              [ Enter the Ether ]
+            </button>
             <div className="h-px w-12 bg-stone-300 mx-auto"></div>
             <button onClick={reset} className="flex items-center justify-center gap-2 mx-auto text-stone-400 hover:text-stone-600 transition-colors">
               <RefreshCw size={14} />
@@ -508,5 +510,3 @@ export default function CalibrationPage() {
     </main>
   );
 }
-
-    
