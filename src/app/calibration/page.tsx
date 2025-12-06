@@ -64,7 +64,7 @@ const ZODIAC_DATA = {
 const MC_QUESTIONS = [
   { id: "q1", text: "The week ends. The noise fades. Where do your feet take you?", options: [{ val: "A", text: "To a place of deep listening." }, { val: "B", text: "To a place of shared energy." }, { val: "C", text: "To a place of silence." }, { val: "D", text: "To a place of invention." }] },
   { id: "q2", text: "Which of these feels heavy with meaning in your hand?", options: [{ val: "A", text: "The knife (Transformation)" }, { val: "B", text: "The lens (Observation)" }, { val: "C", text: "The map (Discovery)" }, { val: "D", text: "The key (Access)" }] },
-  { id: "q3", text: "What do you wish to leave behind?", options: [{ val: "A", text: "Understanding" }, { val: "B", text: "Beauty" }, { val: "C", text: "Healing" }, { val: "D", text: "Victory" }] }
+  { id: "q3", text: "What do you wish to leave behind?", options: [{ val: "A", text: "Understanding" }, { val: "B", "text": "Beauty" }, { val: "C", text: "Healing" }, { val: "D", text: "Victory" }] }
 ];
 
 // The Combinatorial Logic Dictionary
@@ -318,7 +318,7 @@ export default function CalibrationPage() {
             <div className="group relative">
                 <label className="text-[10px] font-bold tracking-[0.2em] text-stone-400 absolute -top-4 left-0 uppercase">Origin</label>
                 <div className="flex items-center justify-center">
-                  <input type="text" placeholder="City or Zip" className="w-full bg-transparent border-b border-stone-300 py-2 text-stone-800 font-serif text-lg focus:outline-none focus:border-stone-500 transition-colors placeholder:text-stone-300 text-center" />
+                  <input type="text" placeholder="City or Zip" maxLength={5} className="w-full bg-transparent border-b border-stone-300 py-2 text-stone-800 font-serif text-lg focus:outline-none focus:border-stone-500 transition-colors placeholder:text-stone-300 text-center" />
                 </div>
             </div>
         </div>
@@ -508,3 +508,5 @@ export default function CalibrationPage() {
     </main>
   );
 }
+
+    
