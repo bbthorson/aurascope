@@ -1,0 +1,126 @@
+{
+  "phase_1": {
+    "title": "The Origin",
+    "subtitle": "To know where you are going, we must know when you arrived.",
+    "inputs": [
+      {
+        "id": "birth_date",
+        "type": "date",
+        "label": "Date of Birth",
+        "required": true
+      },
+      {
+        "id": "birth_time",
+        "type": "time",
+        "label": "Time of Birth",
+        "required": true
+      },
+      {
+        "id": "birth_zip",
+        "type": "text",
+        "label": "Zip Code of Birth",
+        "validation_regex": "^\\d{5}$",
+        "placeholder": "90210",
+        "required": true
+      }
+    ]
+  },
+  "phase_2": {
+    "title_template": "{sign} CALIBRATION",
+    "subtitle_template": "Your chart indicates {element} energy. Adjust the frequencies to match your reality.",
+    "questions_by_element": {
+      "fire": [
+        {
+          "id": "slider_energy",
+          "label": "Energy Source",
+          "min_label": "Solitude",
+          "max_label": "The Spotlight",
+          "default_val": 50
+        },
+        {
+          "id": "slider_impulse",
+          "label": "Impulse Control",
+          "min_label": "Wait & See",
+          "max_label": "Act Now",
+          "default_val": 50
+        },
+        {
+          "id": "slider_learning",
+          "label": "Learning Style",
+          "min_label": "By the Book",
+          "max_label": "Trial by Fire",
+          "default_val": 50
+        }
+      ],
+      "earth": [
+        {
+          "id": "slider_risk",
+          "label": "Risk Tolerance",
+          "min_label": "Guaranteed Return",
+          "max_label": "High Stakes",
+          "default_val": 50
+        },
+        {
+          "id": "slider_social",
+          "label": "Social Battery",
+          "min_label": "Small Circle",
+          "max_label": "Open Network",
+          "default_val": 50
+        },
+        {
+          "id": "slider_execution",
+          "label": "Project Style",
+          "min_label": "Architecting",
+          "max_label": "Executing",
+          "default_val": 50
+        }
+      ],
+      "air": [
+        {
+          "id": "slider_focus",
+          "label": "Focus Depth",
+          "min_label": "Deep Dive",
+          "max_label": "Rabbit Holes",
+          "default_val": 50
+        },
+        {
+          "id": "slider_tradition",
+          "label": "Tradition vs. Novelty",
+          "min_label": "Tried & True",
+          "max_label": "Avant-Garde",
+          "default_val": 50
+        },
+        {
+          "id": "slider_comm",
+          "label": "Communication",
+          "min_label": "Diplomatic",
+          "max_label": "Provocative",
+          "default_val": 50
+        }
+      ],
+      "water": [
+        {
+          "id": "slider_emotional",
+          "label": "Emotional Processing",
+          "min_label": "Internalize",
+          "max_label": "Express",
+          "default_val": 50
+        },
+        {
+          "id": "slider_env",
+          "label": "Environment",
+          "min_label": "Sanctuary",
+          "max_label": "Chaos",
+          "default_val": 50
+        },
+        {
+          "id": "slider_decision",
+          "label": "Decision Making",
+          "min_label": "Data-Driven",
+          "max_label": "Gut Feeling",
+          "default_val": 50
+        }
+      ]
+    }
+  }
+}
