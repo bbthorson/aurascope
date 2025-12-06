@@ -1,0 +1,62 @@
+'use server';
+
+/**
+ * @fileOverview Classifies incoming Bluesky posts into planetary categories using an AI model.
+ *
+ * - classifyBlueskyPost - A function that classifies a Bluesky post.
+ * - ClassifyBlueskyPostInput - The input type for the classifyBlueskyPost function.
+ * - ClassifyBlueskyPostOutput - The return type for the classifyBlueskyPost function.
+ */
+
+import {ai} from '@/ai/genkit';
+import {z} from 'genkit';
+
+const ClassifyBlueskyPostInputSchema = z.object({
+  text: z.string().describe('The text content of the Bluesky post.'),
+});
+export type ClassifyBlueskyPostInput = z.infer<typeof ClassifyBlueskyPostInputSchema>;
+
+const ClassifyBlueskyPostOutputSchema = z.object({
+  planetLabel: z
+    .enum(['Mars', 'Venus', 'Mercury', 'Moon', 'Saturn'])
+    .describe('The planetary category the post belongs to.'),
+  vibeScore: z.number().describe('The vibe score of the post. A higher score indicates higher planetary energy.'),
+});
+export type ClassifyBlueskyPostOutput = z.infer<typeof ClassifyBlueskyPostOutputSchema>;
+
+export async function classifyBlueskyPost(input: ClassifyBlueskyPostInput): Promise<ClassifyBlueskyPostOutput> {
+  return classifyBlueskyPostFlow(input);
+}
+
+const prompt = ai.definePrompt({
+  name: 'classifyBlueskyPostPrompt',
+  input: {schema: ClassifyBlueskyPostInputSchema},
+  output: {schema: ClassifyBlueskyPostOutputSchema},
+  prompt: `You are an AI assistant classifying Bluesky posts into planetary categories.
+
+  The available categories are:
+  - Mars (Fire/Action): Posts about conflict, energy, drive, ambition, and courage.
+  - Venus (Love/Art): Posts about relationships, beauty, creativity, pleasure, and harmony.
+  - Mercury (Chaos/Meme): Posts about communication, intellect, humor, information, and change.
+  - Moon (Emotion): Posts about feelings, intuition, home, nurturing, and memories.
+  - Saturn (Work): Posts about responsibility, discipline, structure, limitations, and achievements.
+
+  Analyze the following Bluesky post and determine its primary planetary category. Also, provide a vibe score between 0 and 1 indicating the strength of the planetary energy in the post.
+
+  Post: {{{text}}}
+
+  Ensure that the planetLabel is one of the valid enum values and vibeScore is between 0 and 1.
+  `,
+});
+
+const classifyBlueskyPostFlow = ai.defineFlow(
+  {
+    name: 'classifyBlueskyPostFlow',
+    inputSchema: ClassifyBlueskyPostInputSchema,
+    outputSchema: ClassifyBlueskyPostOutputSchema,
+  },
+  async input => {
+    const {output} = await prompt(input);
+    return output!;
+  }
+);
