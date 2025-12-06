@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -146,7 +147,7 @@ export default function CosmicApp() {
     const vectorString = encodeURIComponent(JSON.stringify(vibeVector));
     handleNext(); // Go to results view
     setTimeout(() => {
-      router.push(`/dashboard?vector=${vectorString}`);
+      router.push(`/login?vector=${vectorString}`);
     }, 4000);
   };
   
