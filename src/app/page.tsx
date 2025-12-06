@@ -200,7 +200,12 @@ export default function CosmicApp() {
         <p className="font-headline text-sm text-primary/80">Hold to seal your intention</p>
         <motion.button
             onTapStart={() => setIsLoading(true)}
-            onTap={() => setTimeout(() => { setIsLoading(false); setStep(s => s + 1); }, 1500)}
+            onTap={() => {
+                setTimeout(() => {
+                    setIsLoading(false);
+                    setStep(s => s + 1);
+                }, 1500);
+            }}
             onTapCancel={() => setIsLoading(false)}
             className="w-20 h-20 bg-primary/10 border-2 border-primary/30 rounded-full flex items-center justify-center text-primary/70"
             whileTap={{ scale: 1.1, background: "hsl(var(--primary) / 0.3)" }}
@@ -227,8 +232,7 @@ export default function CosmicApp() {
                     setUser((u) => ({ ...u, mc: newMc }));
                     
                     if (Object.keys(newMc).length === MC_QUESTIONS.length) {
-                       // Trigger handleReveal slightly after state update
-                       setTimeout(() => handleReveal(), 100);
+                       handleReveal();
                     }
                   }}
                   className={`p-4 font-body text-sm text-left rounded-lg border transition-all ${
