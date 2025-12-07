@@ -3,9 +3,9 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { AtpAgent } from '@atproto/api';
-import { getOAuthClient } from '@/lib/bsky-oauth';
+import { CLIENT_ID } from '@/lib/bsky-oauth';
 import type { Session } from '@/types';
-import type { OAuthClient } from '@atproto/oauth-client';
+import { OAuthClient } from '@atproto/oauth-client';
 
 type SessionContextType = {
   session: Session | undefined;
@@ -26,7 +26,18 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // Initialize the client only on the client-side
-    setOAuthClient(getOAuthClient());
+    const redirectUrl = `${window.location.origin}/auth/callback`;
+    const client = new OAuthClient({
+      pdsUrl: 'https://bsky.social',
+      clientMetadata: {
+        client_id: CLIENT_ID,
+        redirect_uris: [redirectUrl],
+        client_name: 'Aurascopes',
+        logo_uri: `${window.location.origin}/logo.png`,
+        token_endpoint_auth_method: 'none',
+      },
+    });
+    setOAuthClient(client);
   }, []);
 
   useEffect(() => {

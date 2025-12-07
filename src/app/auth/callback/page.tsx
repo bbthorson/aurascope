@@ -3,8 +3,10 @@
 
 import { useEffect } from 'react';
 import { Sparkles } from 'lucide-react';
-import { getOAuthClient } from '@/lib/bsky-oauth';
 import { useRouter } from 'next/navigation';
+import { OAuthClient } from '@atproto/oauth-client';
+import { CLIENT_ID } from '@/lib/bsky-oauth';
+
 
 export default function AuthCallbackPage() {
   const router = useRouter();
@@ -12,7 +14,19 @@ export default function AuthCallbackPage() {
   useEffect(() => {
     const finishLogin = async () => {
         try {
-            await getOAuthClient().handleCallback();
+            const redirectUrl = `${window.location.origin}/auth/callback`;
+            const oauthClient = new OAuthClient({
+              pdsUrl: 'https://bsky.social',
+              clientMetadata: {
+                client_id: CLIENT_ID,
+                redirect_uris: [redirectUrl],
+                client_name: 'Aurascopes',
+                logo_uri: `${window.location.origin}/logo.png`,
+                token_endpoint_auth_method: 'none',
+              },
+            });
+
+            await oauthClient.handleCallback();
             
             const vibeVector = sessionStorage.getItem('vibeVector');
             const archetype = sessionStorage.getItem('archetype');
