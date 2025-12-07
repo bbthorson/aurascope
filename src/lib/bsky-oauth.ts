@@ -18,9 +18,9 @@ const getOAuthClient = () => {
     const redirectUrl = `${window.location.origin}/auth/callback`;
 
     return new OAuthClient({
+        pdsUrl: 'https://bsky.social',
         clientId: CLIENT_ID,
         redirectUrl: redirectUrl,
-        pdsUrl: 'https://bsky.social',
     });
 };
 
