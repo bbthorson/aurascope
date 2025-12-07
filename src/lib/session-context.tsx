@@ -3,7 +3,6 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { AtpAgent, AtpSessionData } from '@atproto/api';
-import { OAuthClient } from '@atproto/oauth-client';
 import type { Session } from '@/types';
 import { CLIENT_ID } from './bsky-oauth';
 
@@ -25,9 +24,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [atp, setAtp] = useState<AtpAgent | undefined>();
 
   const updateSession = useCallback(async () => {
-    // This function can be called to refresh the session state.
-    // It creates a temporary client to get the session.
     try {
+        const { OAuthClient } = await import('@atproto/oauth-client');
         const oauthClient = new OAuthClient({
             pdsUrl: 'https://bsky.social',
             clientMetadata: {
@@ -42,7 +40,6 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         setSession(currentSession ?? undefined);
     } catch (error) {
       console.error('Failed to get session:', error);
-      // It's okay for this to fail if there's no session
       setSession(undefined);
     }
   }, []);
@@ -63,22 +60,29 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     agent.resumeSession(session);
     setAtp(agent);
     
-    // Set up an event listener to update session on external changes (e.g., logout in another tab)
-    // This requires creating a client instance just for listening.
-     const oauthClient = new OAuthClient({
-        pdsUrl: 'https://bsky.social',
-        clientMetadata: {
-            client_id: CLIENT_ID,
-            redirect_uris: [`${window.location.origin}/auth/callback`],
-            client_name: 'Aurascopes',
-            logo_uri: `${window.location.origin}/logo.png`,
-            token_endpoint_auth_method: 'none',
-        },
-    });
-    const sessionSubscription = oauthClient.events.on('session', updateSession);
+    const setupListener = async () => {
+        const { OAuthClient } = await import('@atproto/oauth-client');
+        const oauthClient = new OAuthClient({
+            pdsUrl: 'https://bsky.social',
+            clientMetadata: {
+                client_id: CLIENT_ID,
+                redirect_uris: [`${window.location.origin}/auth/callback`],
+                client_name: 'Aurascopes',
+                logo_uri: `${window.location.origin}/logo.png`,
+                token_endpoint_auth_method: 'none',
+            },
+        });
+        const sessionSubscription = oauthClient.events.on('session', updateSession);
+
+        return () => {
+            sessionSubscription.remove();
+        };
+    }
+
+    const removeListener = setupListener();
 
     return () => {
-      sessionSubscription.remove();
+        removeListener.then(fn => fn());
     };
 
   }, [session, updateSession]);

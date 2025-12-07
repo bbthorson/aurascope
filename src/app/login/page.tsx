@@ -6,7 +6,6 @@ import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { motion } from 'framer-motion';
-import { OAuthClient } from '@atproto/oauth-client';
 import { CLIENT_ID } from '@/lib/bsky-oauth';
 
 function Login() {
@@ -20,6 +19,9 @@ function Login() {
       sessionStorage.setItem('vibeVector', vector);
       sessionStorage.setItem('archetype', archetype);
       
+      // Dynamically import the client only when needed
+      const { OAuthClient } = await import('@atproto/oauth-client');
+
       const oauthClient = new OAuthClient({
         pdsUrl: 'https://bsky.social',
         clientMetadata: {

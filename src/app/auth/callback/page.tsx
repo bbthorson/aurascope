@@ -4,7 +4,6 @@
 import { useEffect } from 'react';
 import { Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { OAuthClient } from '@atproto/oauth-client';
 import { CLIENT_ID } from '@/lib/bsky-oauth';
 
 
@@ -14,6 +13,7 @@ export default function AuthCallbackPage() {
   useEffect(() => {
     const finishLogin = async () => {
         try {
+            const { OAuthClient } = await import('@atproto/oauth-client');
             const oauthClient = new OAuthClient({
                 pdsUrl: 'https://bsky.social',
                 clientMetadata: {
