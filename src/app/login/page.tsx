@@ -2,7 +2,7 @@
 'use client';
 
 import { Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { motion } from 'framer-motion';
@@ -10,7 +10,6 @@ import { OAuthClient } from '@atproto/oauth-client';
 import { CLIENT_ID } from '@/lib/bsky-oauth';
 
 function Login() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const vector = searchParams.get('vector') || '';
   const archetype = searchParams.get('archetype') || '';
@@ -35,8 +34,6 @@ function Login() {
 
       // This will redirect the user to the BlueSky authorization page
       await oauthClient.login({
-          // Scopes define the permissions your app is requesting
-          // We need feed reading access.
           scopes: ['app.bsky.feed.read'], 
       });
     } catch (error) {
