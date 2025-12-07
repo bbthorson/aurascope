@@ -15,6 +15,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
   let readingPosts = mockPosts.sort((a, b) => b.vibe_score - a.vibe_score).slice(0, 3); 
 
   try {
+    if (!vectorString) {
+      throw new Error('No vibe vector provided in URL.');
+    }
     vibeVector = JSON.parse(decodeURIComponent(vectorString));
   } catch (error) {
     console.error('Invalid vibe vector in URL, using default.', error);
