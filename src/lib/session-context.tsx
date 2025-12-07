@@ -3,9 +3,8 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { AtpAgent } from '@atproto/api';
-import { CLIENT_ID } from '@/lib/bsky-oauth';
 import type { Session } from '@/types';
-import { OAuthClient } from '@atproto/oauth-client';
+import { oauthClient } from './bsky-oauth';
 
 type SessionContextType = {
   session: Session | undefined;
@@ -24,23 +23,13 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [atp, setAtp] = useState<AtpAgent | undefined>();
 
   useEffect(() => {
-    // This effect now ONLY handles listening for session changes,
-    // it does not create the client anymore.
-    const redirectUrl = `${window.location.origin}/auth/callback`;
-    const oauthClient = new OAuthClient({
-      pdsUrl: 'https://bsky.social',
-      clientMetadata: {
-        client_id: CLIENT_ID,
-        redirect_uris: [redirectUrl],
-        client_name: 'Aurascopes',
-        logo_uri: `${window.location.origin}/logo.png`,
-        token_endpoint_auth_method: 'none',
-      },
-    });
-
     const updateSession = async () => {
-      const currentSession = await oauthClient.getSession();
-      setSession(currentSession ?? undefined);
+      try {
+        const currentSession = await oauthClient.getSession();
+        setSession(currentSession ?? undefined);
+      } catch (error) {
+        console.error('Failed to get session:', error);
+      }
     };
 
     // an event is emitted by the client when the session changes

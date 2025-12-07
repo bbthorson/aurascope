@@ -6,8 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { motion } from 'framer-motion';
-import { OAuthClient } from '@atproto/oauth-client';
-import { CLIENT_ID } from '@/lib/bsky-oauth';
+import { oauthClient } from '@/lib/bsky-oauth';
 
 function Login() {
   const searchParams = useSearchParams();
@@ -20,21 +19,9 @@ function Login() {
       sessionStorage.setItem('vibeVector', vector);
       sessionStorage.setItem('archetype', archetype);
 
-      const redirectUrl = `${window.location.origin}/auth/callback`;
-      const oauthClient = new OAuthClient({
-        pdsUrl: 'https://bsky.social',
-        clientMetadata: {
-          client_id: CLIENT_ID,
-          redirect_uris: [redirectUrl],
-          client_name: 'Aurascopes',
-          logo_uri: `${window.location.origin}/logo.png`,
-          token_endpoint_auth_method: 'none',
-        },
-      });
-
       // This will redirect the user to the BlueSky authorization page
       await oauthClient.login({
-          scopes: ['app.bsky.feed.read'], 
+        scopes: ['app.bsky.feed.read'],
       });
     } catch (error) {
       console.error('Login failed:', error);

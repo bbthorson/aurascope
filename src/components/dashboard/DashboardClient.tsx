@@ -68,7 +68,7 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
 
       // 2. Classify posts in parallel
       const classificationPromises = timelinePosts
-        .filter(p => p.post.viewer?.repost === undefined && p.post.record.text) // Filter out reposts and posts without text
+        .filter(p => p.post.viewer?.repost === undefined && (p.post.record as any).text) // Filter out reposts and posts without text
         .map(async (p: FeedViewPost) => {
             try {
                 const result = await classifyBlueskyPost({ text: (p.post.record as any).text });
@@ -109,6 +109,8 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
   useEffect(() => {
     if (session) {
       generateReading();
+    } else {
+        setIsLoading(false);
     }
   }, [session, generateReading]);
   
@@ -137,7 +139,7 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
     });
   };
 
-  if (!session) {
+  if (!session && !isLoading) {
     return (
       <div className="flex h-screen w-full flex-col items-center justify-center gap-4 text-center">
         <h2 className="text-3xl font-headline text-glow">Authentication Required</h2>
@@ -225,6 +227,10 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
           <Grimoire savedPosts={savedPosts} />
         </Dialog>
 
+         <Button onClick={() => generateReading()} variant="outline" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
+          <RefreshCw className="mr-2 h-4 w-4" />
+          New Reading
+        </Button>
          <Button onClick={() => router.push('/calibration')} variant="outline" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
           <RefreshCw className="mr-2 h-4 w-4" />
           Recalibrate
