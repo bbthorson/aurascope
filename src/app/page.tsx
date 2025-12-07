@@ -3,6 +3,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { ArrowDown, Star, Activity, Fingerprint, ArrowRight } from 'lucide-react';
 
 export default function AurascopesLanding() {
@@ -149,12 +150,12 @@ export default function AurascopesLanding() {
       <footer className="py-12 px-6 border-t border-[#E7E5E4] flex flex-col md:flex-row justify-between items-center gap-6">
         <div className="text-lg font-serif italic font-bold">Aurascopes.</div>
         <div className="flex gap-8 text-[10px] tracking-[0.2em] uppercase text-[#78716C]">
-          <a href="#" className="hover:text-[#44403C]">Manifesto</a>
-          <a href="#" className="hover:text-[#44403C]">Privacy</a>
+          <Link href="/manifesto" className="hover:text-[#44403C]">Manifesto</Link>
+          <Link href="/privacy" className="hover:text-[#44403C]">Privacy</Link>
           <a href="#" className="hover:text-[#44403C]">Contact</a>
         </div>
         <div className="text-[10px] text-[#A8A29E]">
-          © 2024 Bird Candy
+          © 2025 Bird Candy
         </div>
       </footer>
       
