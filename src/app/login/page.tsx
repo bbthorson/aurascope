@@ -1,45 +1,62 @@
-
 'use client';
 
-import { Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { Suspense, useState } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
 import { motion } from 'framer-motion';
-import { CLIENT_ID } from '@/lib/bsky-oauth';
+import { useSession } from '@/lib/session-context';
+import { useToast } from '@/hooks/use-toast';
+
+const loginSchema = z.object({
+  identifier: z.string().min(1, { message: 'Bluesky handle is required' }),
+  password: z.string().min(1, { message: 'App Password is required' }),
+});
+
+type LoginFormValues = z.infer<typeof loginSchema>;
 
 function Login() {
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const { login } = useSession();
+  const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  
   const vector = searchParams.get('vector') || '';
   const archetype = searchParams.get('archetype') || '';
 
-  const handleLogin = async () => {
+  const form = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      identifier: '',
+      password: '',
+    },
+  });
+
+  const onSubmit = async (data: LoginFormValues) => {
+    setIsSubmitting(true);
     try {
-      // Store the vibe vector and archetype in session storage to retrieve after login
-      sessionStorage.setItem('vibeVector', vector);
-      sessionStorage.setItem('archetype', archetype);
-      
-      // Dynamically import the client only when needed
-      const { OAuthClient } = await import('@atproto/oauth-client');
-
-      const oauthClient = new OAuthClient({
-        pdsUrl: 'https://bsky.social',
-        clientMetadata: {
-          client_id: CLIENT_ID,
-          redirect_uris: [`${window.location.origin}/auth/callback`],
-          client_name: 'Aurascopes',
-          logo_uri: `${window.location.origin}/logo.png`,
-          token_endpoint_auth_method: 'none',
-        },
-      });
-
-      // This will redirect the user to the BlueSky authorization page
-      await oauthClient.login({
-        scopes: ['app.bsky.feed.read'],
-      });
+      await login(data);
+      // Store vibe vector and archetype for the dashboard
+      if (vector && archetype) {
+        sessionStorage.setItem('vibeVector', vector);
+        sessionStorage.setItem('archetype', archetype);
+      }
+      router.replace(`/dashboard?vector=${vector}&archetype=${archetype}`);
     } catch (error) {
       console.error('Login failed:', error);
-      // You could show a toast or error message here
+      toast({
+        variant: 'destructive',
+        title: 'Login Failed',
+        description: 'Please check your handle and app password.',
+      });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -56,22 +73,50 @@ function Login() {
             <CardDescription className="text-foreground/70 mt-2">The Stars to Filter the Chaos.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6 p-8 pt-0">
-            <div className="text-center text-foreground/80 space-y-4">
-              <p>Your alignment is complete. You have shared your story with the cosmos.</p>
-              <p>
-                Aurascopes uses your unique energetic profile to curate a personalized feed of content from the decentralized social network, BlueSky. This is your signal in the noise.
-              </p>
-              <p className="font-bold text-primary/90">Connect to the ether and see what the universe has in store for you.</p>
-            </div>
-            <Button
-              onClick={handleLogin}
-              className="w-full py-6 bg-primary text-primary-foreground font-bold tracking-widest text-lg rounded-lg transition-all hover:bg-primary/90"
-            >
-              Login with BlueSky
-            </Button>
-            <p className="text-center text-xs text-foreground/40">
-              You will be redirected to BlueSky to authorize this app.
+            <p className="text-center text-foreground/80">
+              Enter your BlueSky handle and an{' '}
+              <a href="https://bsky.app/settings/passwords" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">
+                App Password
+              </a>{' '}
+              to connect.
             </p>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="identifier"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Bluesky Handle</FormLabel>
+                      <FormControl>
+                        <Input placeholder="your-handle.bsky.social" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>App Password</FormLabel>
+                      <FormControl>
+                        <Input type="password" placeholder="xxxx-xxxx-xxxx-xxxx" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full py-6 bg-primary text-primary-foreground font-bold tracking-widest text-lg rounded-lg transition-all hover:bg-primary/90"
+                >
+                  {isSubmitting ? 'Connecting...' : 'Connect to the Ether'}
+                </Button>
+              </form>
+            </Form>
           </CardContent>
         </Card>
       </motion.div>

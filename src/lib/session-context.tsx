@@ -1,95 +1,87 @@
-
 'use client';
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { AtpAgent, AtpSessionData } from '@atproto/api';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+} from 'react';
+import { AtpAgent, AtpSessionData, AtpSessionEvent } from '@atproto/api';
 import type { Session } from '@/types';
-import { CLIENT_ID } from './bsky-oauth';
 
+const agent = new AtpAgent({
+  service: 'https://bsky.social',
+  persistSession: (evt: AtpSessionEvent, sess?: AtpSessionData) => {
+    if (typeof window === 'undefined') return;
+    if (evt === 'create' && sess) {
+      sessionStorage.setItem('bsky-session', JSON.stringify(sess));
+    } else if (evt === 'update' && sess) {
+      sessionStorage.setItem('bsky-session', JSON.stringify(sess));
+    } else if (evt === 'create-failed') {
+      sessionStorage.removeItem('bsky-session');
+    }
+  },
+});
 
 type SessionContextType = {
   session: Session | undefined;
   atp: AtpAgent | undefined;
+  login: (creds: { identifier: string; password: any }) => Promise<void>;
+  logout: () => void;
 };
 
 const SessionContext = createContext<SessionContextType>({
   session: undefined,
-  atp: undefined,
+  atp: agent,
+  login: async () => {},
+  logout: () => {},
 });
 
 export const useSession = () => useContext(SessionContext);
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | undefined>();
-  const [atp, setAtp] = useState<AtpAgent | undefined>();
 
-  const updateSession = useCallback(async () => {
+  const checkSession = useCallback(async () => {
     try {
-        const { OAuthClient } = await import('@atproto/oauth-client');
-        const oauthClient = new OAuthClient({
-            pdsUrl: 'https://bsky.social',
-            clientMetadata: {
-                client_id: CLIENT_ID,
-                redirect_uris: [`${window.location.origin}/auth/callback`],
-                client_name: 'Aurascopes',
-                logo_uri: `${window.location.origin}/logo.png`,
-                token_endpoint_auth_method: 'none',
-            },
-        });
-        const currentSession = await oauthClient.getSession();
-        setSession(currentSession ?? undefined);
-    } catch (error) {
-      console.error('Failed to get session:', error);
+      const storedSession = sessionStorage.getItem('bsky-session');
+      if (storedSession) {
+        const sessionData = JSON.parse(storedSession);
+        await agent.resumeSession(sessionData);
+        setSession(agent.session);
+      } else {
+        setSession(undefined);
+      }
+    } catch (e) {
+      console.error('Session check failed', e);
       setSession(undefined);
     }
   }, []);
 
-
   useEffect(() => {
-    // Initial check for session on component mount
-    updateSession();
-  }, [updateSession]);
+    checkSession();
+  }, [checkSession]);
 
-  useEffect(() => {
-    if (!session) {
-      setAtp(undefined);
-      return;
-    }
+  const login = async (creds: { identifier: string; password: any }) => {
+    await agent.login(creds);
+    setSession(agent.session);
+  };
 
-    const agent = new AtpAgent({ service: 'https://bsky.social' });
-    agent.resumeSession(session);
-    setAtp(agent);
-    
-    const setupListener = async () => {
-        const { OAuthClient } = await import('@atproto/oauth-client');
-        const oauthClient = new OAuthClient({
-            pdsUrl: 'https://bsky.social',
-            clientMetadata: {
-                client_id: CLIENT_ID,
-                redirect_uris: [`${window.location.origin}/auth/callback`],
-                client_name: 'Aurascopes',
-                logo_uri: `${window.location.origin}/logo.png`,
-                token_endpoint_auth_method: 'none',
-            },
-        });
-        const sessionSubscription = oauthClient.events.on('session', updateSession);
+  const logout = () => {
+    // NOTE: `agent.logout()` is not implemented in the API
+    sessionStorage.removeItem('bsky-session');
+    setSession(undefined);
+  };
 
-        return () => {
-            sessionSubscription.remove();
-        };
-    }
-
-    const removeListener = setupListener();
-
-    return () => {
-        removeListener.then(fn => fn());
-    };
-
-  }, [session, updateSession]);
+  const value = {
+    session,
+    atp: agent,
+    login,
+    logout,
+  };
 
   return (
-    <SessionContext.Provider value={{ session, atp }}>
-      {children}
-    </SessionContext.Provider>
+    <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
   );
 }

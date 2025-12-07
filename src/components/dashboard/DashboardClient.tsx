@@ -1,9 +1,8 @@
-
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { BookMarked, RefreshCw, Sparkles } from 'lucide-react';
+import { BookMarked, RefreshCw, Sparkles, LogOut } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import type { Post, VibeVector } from '@/types';
@@ -48,6 +47,17 @@ const itemVariants = {
   },
 };
 
+async function processInBatches<T, R>(items: T[], processFn: (item: T) => Promise<R>, batchSize: number): Promise<R[]> {
+  const results: R[] = [];
+  for (let i = 0; i < items.length; i += batchSize) {
+    const batch = items.slice(i, i + batchSize);
+    const batchPromises = batch.map(processFn);
+    const batchResults = await Promise.all(batchPromises);
+    results.push(...batchResults);
+  }
+  return results;
+}
+
 
 export default function DashboardClient({ vibeVector, feedPosts, archetype }: { vibeVector: VibeVector; feedPosts: any[], archetype: string }) {
   const [readingPosts, setReadingPosts] = useState<Post[]>([]);
@@ -55,43 +65,43 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
   const [savedPosts, setSavedPosts] = useState<Post[]>([]);
   const router = useRouter();
   const { toast } = useToast();
-  const { session, atp } = useSession();
+  const { session, atp, logout } = useSession();
 
   const generateReading = useCallback(async () => {
-    if (!atp) return;
+    if (!atp?.session) return;
     setIsLoading(true);
 
     try {
       // 1. Fetch live timeline
       const response = await atp.app.bsky.feed.getTimeline({ limit: 50 });
-      const timelinePosts = response.data.feed;
+      const timelinePosts = response.data.feed.filter(p => p.post.viewer?.repost === undefined && (p.post.record as any).text);
 
-      // 2. Classify posts in parallel
-      const classificationPromises = timelinePosts
-        .filter(p => p.post.viewer?.repost === undefined && (p.post.record as any).text) // Filter out reposts and posts without text
-        .map(async (p: FeedViewPost) => {
-            try {
-                const result = await classifyBlueskyPost({ text: (p.post.record as any).text });
-                return {
-                    uri: p.post.uri,
-                    text: (p.post.record as any).text,
-                    created_at: (p.post.record as any).createdAt,
-                    ...result
-                };
-            } catch (e) {
-                console.error("Error classifying post:", e);
-                return null;
-            }
-      });
-      const classifiedPosts = (await Promise.all(classificationPromises)).filter(p => p !== null) as Post[];
+      // 2. Define the classification function for a single post
+      const classifyPost = async (p: FeedViewPost) => {
+        try {
+          const result = await classifyBlueskyPost({ text: (p.post.record as any).text });
+          return {
+            uri: p.post.uri,
+            text: (p.post.record as any).text,
+            created_at: (p.post.record as any).createdAt,
+            ...result
+          };
+        } catch (e) {
+          console.error("Error classifying post:", e);
+          return null;
+        }
+      };
       
-      // 3. Match posts with vibe vector
+      // 3. Classify posts in batches to avoid rate limiting
+      const classifiedPosts = (await processInBatches(timelinePosts, classifyPost, 5)).filter(p => p !== null) as Post[];
+
+      // 4. Match posts with vibe vector
       const matchedPosts = await matchUserProfilesWithPosts({
         userVibeVector: vibeVector,
         posts: classifiedPosts,
       });
 
-      // 4. Set the reading with the top 3 matches
+      // 5. Set the reading with the top 3 matches
       setReadingPosts(matchedPosts.slice(0, 3));
 
     } catch (error) {
@@ -110,9 +120,16 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
     if (session) {
       generateReading();
     } else {
-        setIsLoading(false);
+        // If there's no session, we shouldn't be on this page.
+        // Redirect to login after a short delay to allow session check.
+        const timer = setTimeout(() => {
+            if (!session) {
+                router.replace('/login');
+            }
+        }, 1000);
+        return () => clearTimeout(timer);
     }
-  }, [session, generateReading]);
+  }, [session, generateReading, router]);
   
   useEffect(() => {
     const storedPosts = localStorage.getItem('aurascopes-grimoire');
@@ -139,16 +156,9 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
     });
   };
 
-  if (!session && !isLoading) {
-    return (
-      <div className="flex h-screen w-full flex-col items-center justify-center gap-4 text-center">
-        <h2 className="text-3xl font-headline text-glow">Authentication Required</h2>
-        <p className="text-muted-foreground">Please login to view your reading.</p>
-        <Button onClick={() => router.push('/login')} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
-          Login
-        </Button>
-      </div>
-    )
+  const handleLogout = () => {
+    logout();
+    router.push('/');
   }
 
   if (isLoading) {
@@ -176,9 +186,23 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
 
   return (
     <div className="relative flex min-h-screen w-full flex-col p-4 sm:p-6 md:p-8">
-      <header className="relative z-10 w-full max-w-7xl mx-auto py-8">
-        <h1 className="font-serif text-5xl italic">Your Reading</h1>
-        <p className="text-stone-500 mt-2">A transmission from the cosmos, curated for your unique resonance.</p>
+      <header className="relative z-10 w-full max-w-7xl mx-auto py-8 flex justify-between items-start">
+        <div>
+            <h1 className="font-serif text-5xl italic">Your Reading</h1>
+            <p className="text-stone-500 mt-2">A transmission from the cosmos, curated for your unique resonance.</p>
+        </div>
+        <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button onClick={handleLogout} variant="ghost" size="icon" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
+                        <LogOut />
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Logout</p>
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
       </header>
 
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 w-full max-w-7xl mx-auto gap-16">
@@ -239,3 +263,5 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
     </div>
   );
 }
+
+    
