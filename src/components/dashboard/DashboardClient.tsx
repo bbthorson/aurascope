@@ -3,10 +3,10 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { BookMarked, RefreshCw, Bookmark } from 'lucide-react';
+import { BookMarked, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
-import type { Post } from '@/types';
+import type { Post, VibeVector } from '@/types';
 import TarotCard from '@/components/dashboard/TarotCard';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,6 +16,7 @@ import {
 import Grimoire from '@/components/dashboard/Grimoire';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import SocialFeed from '@/components/community/SocialFeed';
+import AuraProfile from '@/components/dashboard/AuraProfile';
 import { useToast } from '@/hooks/use-toast';
 
 const containerVariants = {
@@ -43,7 +44,7 @@ const itemVariants = {
 };
 
 
-export default function DashboardClient({ initialPosts, vibeVector, feedPosts }: { initialPosts: Post[]; vibeVector: any; feedPosts: any[] }) {
+export default function DashboardClient({ initialPosts, vibeVector, feedPosts, archetype }: { initialPosts: Post[]; vibeVector: VibeVector; feedPosts: any[], archetype: string }) {
   const [posts] = useState(initialPosts);
   const [savedPosts, setSavedPosts] = useState<Post[]>([]);
   const router = useRouter();
@@ -111,9 +112,12 @@ export default function DashboardClient({ initialPosts, vibeVector, feedPosts }:
 
         {/* Right Column: The Atmosphere */}
         <div className="hidden lg:block relative">
-          <div className="sticky top-8">
-             <h2 className="font-serif text-3xl italic text-stone-600 mb-4">The Atmosphere</h2>
-             <SocialFeed posts={feedPosts} />
+          <div className="sticky top-8 space-y-8">
+             <AuraProfile archetype={archetype} vibeVector={vibeVector} />
+             <div>
+                <h2 className="font-serif text-3xl italic text-stone-600 mb-4">The Atmosphere</h2>
+                <SocialFeed posts={feedPosts} />
+             </div>
           </div>
         </div>
       </div>

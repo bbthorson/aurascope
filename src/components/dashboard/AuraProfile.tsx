@@ -1,0 +1,89 @@
+
+'use client';
+
+import { Card } from '@/components/ui/card';
+import {
+  Mars,
+  Venus,
+  Mercury,
+  Moon,
+  Saturn,
+  PlanetIconProps,
+} from '@/components/icons/PlanetIcons';
+import type { VibeVector } from '@/types';
+import { cn } from '@/lib/utils';
+import { motion } from 'framer-motion';
+
+const planetDetails: {
+  [key in keyof VibeVector]: {
+    icon: React.FC<PlanetIconProps>;
+    name: string;
+    color: string;
+  };
+} = {
+  mars: { icon: Mars, name: 'Mars', color: 'bg-mars' },
+  venus: { icon: Venus, name: 'Venus', color: 'bg-venus' },
+  mercury: { icon: Mercury, name: 'Mercury', color: 'bg-mercury' },
+  moon: { icon: Moon, name: 'Moon', color: 'bg-moon' },
+  saturn: { icon: Saturn, name: 'Saturn', color: 'bg-saturn' },
+};
+
+export default function AuraProfile({
+  archetype,
+  vibeVector,
+}: {
+  archetype: string;
+  vibeVector: VibeVector;
+}) {
+  const sortedVibes = (
+    Object.entries(vibeVector) as [keyof VibeVector, number][]
+  ).sort((a, b) => b[1] - a[1]);
+
+  return (
+    <Card className="bg-white/30 backdrop-blur-sm p-6 border-stone-200 shadow-sm">
+      <div className="text-center mb-6">
+        <p className="text-xs tracking-widest uppercase text-stone-500">
+          Your Archetype
+        </p>
+        <h2 className="text-2xl font-serif italic text-stone-800">
+          {archetype}
+        </h2>
+      </div>
+
+      <div className="space-y-3">
+        <p className="text-xs tracking-widest uppercase text-stone-500 text-center">
+          Vibe Vector
+        </p>
+        <div className="space-y-2">
+          {sortedVibes.map(([planet, score]) => {
+            const PlanetIcon = planetDetails[planet].icon;
+            return (
+              <div key={planet} className="grid grid-cols-5 items-center gap-2 text-sm">
+                <div className="col-span-1 flex items-center gap-2 text-stone-600">
+                  <PlanetIcon className="h-4 w-4" />
+                  <span className='capitalize'>{planet}</span>
+                </div>
+                <div className="col-span-3">
+                  <div className="w-full bg-stone-200/70 rounded-full h-2">
+                    <motion.div
+                      className={cn(
+                        'h-2 rounded-full',
+                        planetDetails[planet].color
+                      )}
+                      initial={{ width: 0 }}
+                      animate={{ width: `${score * 100}%` }}
+                      transition={{ duration: 0.8, ease: 'easeOut' }}
+                    />
+                  </div>
+                </div>
+                <div className="col-span-1 text-right text-stone-500 text-xs font-mono">
+                    {(score * 100).toFixed(0)}%
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </Card>
+  );
+}

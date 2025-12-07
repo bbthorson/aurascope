@@ -9,6 +9,7 @@ import AuraBackground from '@/components/dashboard/AuraBackground';
 
 export default async function DashboardPage({ searchParams }: { searchParams: { [key: string]: string | string[] | undefined } }) {
   const vectorString = searchParams.vector as string;
+  const archetype = searchParams.archetype as string || "Your Archetype";
   let vibeVector: VibeVector;
   // Default to showing 3 posts.
   let readingPosts = mockPosts.sort((a, b) => b.vibe_score - a.vibe_score).slice(0, 3); 
@@ -37,7 +38,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
     <main className="relative min-h-screen w-full overflow-x-hidden bg-[#FDFBF7] text-[#44403C] font-sans">
       <AuraBackground vibe={vibeVector} />
       <Suspense fallback={<div className="flex h-screen items-center justify-center text-primary">Loading the cosmos...</div>}>
-        <DashboardClient initialPosts={readingPosts} vibeVector={vibeVector} feedPosts={FEED_DATA} />
+        <DashboardClient initialPosts={readingPosts} vibeVector={vibeVector} feedPosts={FEED_DATA} archetype={decodeURIComponent(archetype)} />
       </Suspense>
     </main>
   );

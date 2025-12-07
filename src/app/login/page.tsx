@@ -11,9 +11,10 @@ function Login() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const vector = searchParams.get('vector');
+  const archetype = searchParams.get('archetype');
 
   const handleLogin = () => {
-    router.push(`/dashboard?vector=${vector || ''}`);
+    router.push(`/dashboard?vector=${vector || ''}&archetype=${archetype || ''}`);
   };
 
   return (
@@ -59,5 +60,3 @@ export default function LoginPage() {
       </Suspense>
     );
 }
-
-    

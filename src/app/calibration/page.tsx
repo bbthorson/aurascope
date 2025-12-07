@@ -259,7 +259,8 @@ export default function CalibrationPage() {
   const enterTheEther = () => {
     const vibeVector = calculateVibeVector();
     const vectorString = encodeURIComponent(JSON.stringify(vibeVector));
-    router.push(`/login?vector=${vectorString}`);
+    const archetypeTitle = encodeURIComponent(archetype.title);
+    router.push(`/login?vector=${vectorString}&archetype=${archetypeTitle}`);
   };
 
   const reset = () => {
