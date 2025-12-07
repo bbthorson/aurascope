@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { BookMarked, RefreshCw, Sparkles, LogOut } from 'lucide-react';
+import { BookMarked, RefreshCw, Sparkles, LogOut, Orbit } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import type { Post, VibeVector } from '@/types';
@@ -47,13 +47,18 @@ const itemVariants = {
   },
 };
 
-async function processInBatches<T, R>(items: T[], processFn: (item: T) => Promise<R>, batchSize: number): Promise<R[]> {
+async function processSequentially<T, R>(
+  items: T[],
+  processFn: (item: T) => Promise<R | null>
+): Promise<R[]> {
   const results: R[] = [];
-  for (let i = 0; i < items.length; i += batchSize) {
-    const batch = items.slice(i, i + batchSize);
-    const batchPromises = batch.map(processFn);
-    const batchResults = await Promise.all(batchPromises);
-    results.push(...batchResults);
+  for (const item of items) {
+    const result = await processFn(item);
+    if (result) {
+      results.push(result);
+    }
+    // Add a small delay to avoid hitting rate limits
+    await new Promise(resolve => setTimeout(resolve, 200));
   }
   return results;
 }
@@ -77,7 +82,7 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
       const timelinePosts = response.data.feed.filter(p => p.post.viewer?.repost === undefined && (p.post.record as any).text);
 
       // 2. Define the classification function for a single post
-      const classifyPost = async (p: FeedViewPost) => {
+      const classifyPost = async (p: FeedViewPost): Promise<Post | null> => {
         try {
           const result = await classifyBlueskyPost({ text: (p.post.record as any).text });
           return {
@@ -92,8 +97,8 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
         }
       };
       
-      // 3. Classify posts in batches to avoid rate limiting
-      const classifiedPosts = (await processInBatches(timelinePosts, classifyPost, 5)).filter(p => p !== null) as Post[];
+      // 3. Classify posts sequentially to avoid rate limiting
+      const classifiedPosts = await processSequentially(timelinePosts, classifyPost);
 
       // 4. Match posts with vibe vector
       const matchedPosts = await matchUserProfilesWithPosts({
@@ -256,12 +261,10 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
           New Reading
         </Button>
          <Button onClick={() => router.push('/calibration')} variant="outline" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
-          <RefreshCw className="mr-2 h-4 w-4" />
+          <Orbit className="mr-2 h-4 w-4" />
           Recalibrate
         </Button>
       </footer>
     </div>
   );
 }
-
-    
