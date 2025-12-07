@@ -43,6 +43,7 @@ const itemVariants = {
 
 export default function DashboardClient({ initialPosts, vibeVector }: { initialPosts: Post[]; vibeVector: VibeVector }) {
   const [posts] = useState(initialPosts);
+  const [savedPosts] = useState<Post[]>([]);
   const router = useRouter();
 
   if (!posts || posts.length === 0) {
@@ -79,6 +80,24 @@ export default function DashboardClient({ initialPosts, vibeVector }: { initialP
       </motion.div>
       
       <div className="absolute bottom-6 z-20 flex items-center gap-4">
+        <Dialog>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" size="icon" className="rounded-full">
+                      <BookMarked />
+                    </Button>
+                  </DialogTrigger>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Open Grimoire</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          <Grimoire savedPosts={savedPosts} />
+        </Dialog>
+
          <Button onClick={() => router.push('/calibration')} variant="outline" className="rounded-full">
           <RefreshCw className="mr-2 h-4 w-4" />
           Recalibrate
