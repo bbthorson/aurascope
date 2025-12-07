@@ -18,11 +18,9 @@ const getOAuthClient = () => {
     const redirectUrl = `${window.location.origin}/auth/callback`;
 
     return new OAuthClient({
+        pdsUrl: 'https://bsky.social',
         clientId: CLIENT_ID,
         redirectUrl: redirectUrl,
-        // The URL of the PDS (Personal Data Server) you are authenticating with.
-        // This is the default for the main BlueSky network.
-        pdsUrl: 'https://bsky.social',
     });
 };
 
