@@ -2,6 +2,7 @@
 import { Suspense } from 'react';
 import type { VibeVector } from '@/types';
 import { mockPosts } from '@/lib/mock-data';
+import { FEED_DATA } from '@/lib/feed-data';
 import { matchUserProfilesWithPosts } from '@/ai/flows/match-user-profiles-with-posts';
 import DashboardClient from '@/components/dashboard/DashboardClient';
 import AuraBackground from '@/components/dashboard/AuraBackground';
@@ -33,10 +34,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
   }
   
   return (
-    <main className="relative min-h-screen w-full overflow-x-hidden">
+    <main className="relative min-h-screen w-full overflow-x-hidden bg-[#FDFBF7] text-[#44403C] font-sans">
       <AuraBackground vibe={vibeVector} />
       <Suspense fallback={<div className="flex h-screen items-center justify-center text-primary">Loading the cosmos...</div>}>
-        <DashboardClient initialPosts={readingPosts} vibeVector={vibeVector} />
+        <DashboardClient initialPosts={readingPosts} vibeVector={vibeVector} feedPosts={FEED_DATA} />
       </Suspense>
     </main>
   );

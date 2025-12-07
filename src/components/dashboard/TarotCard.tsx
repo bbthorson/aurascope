@@ -27,6 +27,22 @@ export default function TarotCard({ post, isStatic = false }: { post: Post; vibe
     setIsFlipped(!isFlipped);
   };
   
+  // For the new static card design, we don't need the flip container.
+  if (isStatic) {
+    return (
+      <Card className="relative w-full p-6 overflow-hidden rounded-2xl border-2 border-stone-200 bg-white/30 backdrop-blur-sm shadow-lg">
+         <div className="absolute -inset-4 opacity-10" style={{background: `radial-gradient(circle at 10% 20%, hsl(var(--${details.color})) 0%, transparent 50%)`}}></div>
+          <CardContent className="relative z-10 p-0 text-stone-800">
+            <p className="text-xl md:text-2xl font-serif leading-relaxed">{post.text}</p>
+          </CardContent>
+          <div className="relative z-10 flex items-center justify-between mt-6">
+              <Badge variant="outline" className="border-stone-400/50 bg-transparent text-stone-500">{post.planet_label}</Badge>
+              <PlanetIcon className={cn("h-8 w-8", `text-${details.color}`)} />
+          </div>
+      </Card>
+    )
+  }
+
   return (
     <div
       className={cn("h-[450px] w-full max-w-sm mx-auto", !isStatic && "cursor-pointer group")}

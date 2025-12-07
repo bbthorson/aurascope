@@ -33,6 +33,13 @@
     --ring: 224 10% 20%;
     
     --radius: 0.5rem;
+
+    /* Planetary colors for dashboard */
+    --mars: 0 70% 60%; 
+    --venus: 340 70% 80%;
+    --mercury: 60 70% 70%;
+    --moon: 210 60% 75%;
+    --saturn: 45 65% 65%;
   }
 
   .dark {
@@ -64,7 +71,6 @@
     --input: 224 10% 20%;
     --ring: 40 60% 80%;
 
-    /* Retaining planetary colors for dashboard */
     --mars: 0 70% 60%; 
     --venus: 340 70% 80%;
     --mercury: 60 70% 70%;

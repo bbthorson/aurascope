@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import { BookMarked, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
-import type { Post, VibeVector } from '@/types';
+import type { Post } from '@/types';
 import TarotCard from '@/components/dashboard/TarotCard';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import Grimoire from '@/components/dashboard/Grimoire';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import SocialFeed from '@/components/community/SocialFeed';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -41,7 +42,7 @@ const itemVariants = {
 };
 
 
-export default function DashboardClient({ initialPosts, vibeVector }: { initialPosts: Post[]; vibeVector: VibeVector }) {
+export default function DashboardClient({ initialPosts, vibeVector, feedPosts }: { initialPosts: Post[]; vibeVector: any; feedPosts: any[] }) {
   const [posts] = useState(initialPosts);
   const [savedPosts] = useState<Post[]>([]);
   const router = useRouter();
@@ -51,7 +52,7 @@ export default function DashboardClient({ initialPosts, vibeVector }: { initialP
       <div className="flex h-screen w-full flex-col items-center justify-center gap-4 text-center">
         <h2 className="text-3xl font-headline text-glow">The Ether is Quiet</h2>
         <p className="text-muted-foreground">You've seen all there is to see for now. <br /> Come back later for a new reading.</p>
-        <Button onClick={() => router.push('/calibration')} variant="outline" className="mt-4">
+        <Button onClick={() => router.push('/calibration')} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
           <RefreshCw className="mr-2 h-4 w-4" />
           Recalibrate
         </Button>
@@ -60,32 +61,43 @@ export default function DashboardClient({ initialPosts, vibeVector }: { initialP
   }
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col items-center justify-center p-4 sm:p-6 md:p-8">
-      <div className="absolute top-6 left-6 z-20 text-left">
-        <h1 className="font-headline text-3xl text-glow">Your Reading</h1>
-        <p className="text-muted-foreground">A transmission from the cosmos, just for you.</p>
+    <div className="relative flex min-h-screen w-full flex-col p-4 sm:p-6 md:p-8">
+      <header className="relative z-10 w-full max-w-7xl mx-auto py-8">
+        <h1 className="font-serif text-5xl italic">Your Reading</h1>
+        <p className="text-stone-500 mt-2">A transmission from the cosmos, curated for your unique resonance.</p>
+      </header>
+
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 w-full max-w-7xl mx-auto gap-16">
+        {/* Left Column: The Reading */}
+        <motion.div 
+          className="flex flex-col gap-8"
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          {posts.map((post) => (
+            <motion.div key={post.uri} variants={itemVariants}>
+              <TarotCard post={post} vibeVector={vibeVector} isStatic={true} />
+            </motion.div>
+          ))}
+        </motion.div>
+
+        {/* Right Column: The Atmosphere */}
+        <div className="hidden lg:block relative">
+          <div className="sticky top-8">
+             <h2 className="font-serif text-3xl italic text-stone-600 mb-4">The Atmosphere</h2>
+             <SocialFeed posts={feedPosts} />
+          </div>
+        </div>
       </div>
       
-      <motion.div 
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full max-w-7xl pt-24"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        {posts.map((post) => (
-          <motion.div key={post.uri} variants={itemVariants}>
-            <TarotCard post={post} vibeVector={vibeVector} />
-          </motion.div>
-        ))}
-      </motion.div>
-      
-      <div className="absolute bottom-6 z-20 flex items-center gap-4">
+      <footer className="relative z-10 flex items-center justify-center gap-4 py-12">
         <Dialog>
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <DialogTrigger asChild>
-                    <Button variant="outline" size="icon" className="rounded-full">
+                    <Button variant="outline" size="icon" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
                       <BookMarked />
                     </Button>
                   </DialogTrigger>
@@ -98,11 +110,11 @@ export default function DashboardClient({ initialPosts, vibeVector }: { initialP
           <Grimoire savedPosts={savedPosts} />
         </Dialog>
 
-         <Button onClick={() => router.push('/calibration')} variant="outline" className="rounded-full">
+         <Button onClick={() => router.push('/calibration')} variant="outline" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
           <RefreshCw className="mr-2 h-4 w-4" />
           Recalibrate
         </Button>
-      </div>
+      </footer>
     </div>
   );
 }
