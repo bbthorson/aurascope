@@ -19,13 +19,11 @@ const getOAuthClient = () => {
 
     return new OAuthClient({
         pdsUrl: 'https://bsky.social',
-        clientId: CLIENT_ID,
-        redirectUrl: redirectUrl,
         clientMetadata: {
-            name: 'Aurascopes',
-            description: 'The Stars to Filter the Chaos. An experimental web app that reframes your digital content experience.',
-            url: window.location.origin,
-            logo: `${window.location.origin}/logo.png`, // Assuming a logo exists at this path
+            client_id: CLIENT_ID,
+            redirect_uris: [redirectUrl],
+            client_name: 'Aurascopes',
+            logo_uri: `${window.location.origin}/logo.png`, // Assuming a logo exists at this path
         }
     });
 };
