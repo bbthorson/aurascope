@@ -17,14 +17,13 @@ export default function DashboardPage() {
   const [archetype, setArchetype] = useState<string>('');
 
   useEffect(() => {
-    // This effect handles both session and vibe vector checks to prevent race conditions.
+    // Session is still loading, wait.
     if (session === undefined) {
-      // Session is still loading, do nothing yet.
       return;
     }
 
-    if (!session) {
-      // If session is null after loading, redirect to login.
+    // If session is loaded and is null, user is not logged in.
+    if (session === undefined) {
       router.replace('/login');
       return;
     }
