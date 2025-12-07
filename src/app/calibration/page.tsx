@@ -295,8 +295,8 @@ export default function CalibrationPage() {
   const renderPhase1 = () => (
     <motion.div key="p1" initial={{opacity: 0}} animate={{opacity: 1}} exit={{opacity: 0}} transition={{duration: 1}} className="space-y-12">
       <div className="text-center space-y-4">
-        <h2 className="text-3xl font-serif text-stone-800 tracking-tight">The Sacred Mirror</h2>
-        <p className="text-stone-500 font-serif italic text-sm">I don't just know the stars; I know you.</p>
+        <h2 className="text-3xl font-serif text-stone-800 tracking-tight">The Alignment</h2>
+        <p className="text-stone-500 font-serif italic text-sm">To know the stars, we must first know you.</p>
       </div>
       
       <div className="space-y-8 px-4 max-w-xs mx-auto">

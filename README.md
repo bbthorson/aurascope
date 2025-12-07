@@ -6,11 +6,11 @@ Aurascopes is an experimental web application that reframes your digital content
 
 ## How It Works
 
-The experience is built around a two-part journey: The Calibration and The Reading.
+The experience is built around a two-part journey: The Alignment and The Reading.
 
-### 1. The Calibration
+### 1. The Alignment
 
-The journey begins with a multi-step onboarding process called **"The Sacred Mirror."** This is a deterministic persona generator that uses a "Three Layers of Self" model to create a unique psychographic profile for the user, called a "vibe vector."
+The journey begins with a multi-step onboarding process called **"The Alignment."** This is a deterministic persona generator that uses a "Three Layers of Self" model to create a unique psychographic profile for the user, called a "vibe vector."
 
 *   **Layer 1: The Essence (Zodiac Element):** Based on your birth date, we determine your core element (Fire, Earth, Air, or Water), which sets the aesthetic theme.
 *   **Layer 2: The Polarity (Psychographic Sliders):** Through a series of questions, we measure your energetic polarity (Inward, Balanced, or Outward). This determines the *adjective* of your archetype.

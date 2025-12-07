@@ -4,15 +4,15 @@ export const FEED_DATA = [
     "id": "bsky-post-001",
     "type": "official",
     "author": {
-      "handle": "@sacredmirror.app",
-      "displayName": "The Sacred Mirror",
-      "avatar": "https://api.dicebear.com/7.x/initials/svg?seed=SM&backgroundColor=44403c",
+      "handle": "@aurascopes.app",
+      "displayName": "Aurascopes",
+      "avatar": "https://api.dicebear.com/7.x/initials/svg?seed=A&backgroundColor=44403c",
       "verified": true
     },
     "content": {
       "text": "The stars are not silent; they are merely waiting for you to listen. \n\nBatch 3 invites are rolling out now. Check your notifications.",
       "link": {
-        "url": "https://sacredmirror.app",
+        "url": "https://aurascopes.app",
         "title": "Begin Alignment",
         "description": "Discover your elemental archetype."
       }
@@ -34,7 +34,7 @@ export const FEED_DATA = [
       "verified": false
     },
     "content": {
-      "text": "I’ve never felt so seen by an algorithm. I got 'The Smoldering Sovereign' (Fire + Authority). \n\nThe hold-to-confirm mechanic gave me chills. 🕯️",
+      "text": "I’ve never felt so seen by an algorithm. I got 'The Smoldering Sovereign' (Fire + Authority). \n\nThe hold-to-confirm mechanic in Aurascopes gave me chills. 🕯️",
       "image": "https://placehold.co/600x400/F5E6D3/44403C?text=The+Smoldering+Sovereign"
     },
     "metrics": {
@@ -74,7 +74,7 @@ export const FEED_DATA = [
       "verified": false
     },
     "content": {
-      "text": "Really digging the 'Intentional Friction' trend in new wellness apps. \n\nSacred Mirror forces you to hold the button for 3 seconds to submit. It forces you to actually mean it. Fast UI is overrated.",
+      "text": "Really digging the 'Intentional Friction' trend in new wellness apps. \n\nAurascopes forces you to hold the button for 3 seconds to submit. It forces you to actually mean it. Fast UI is overrated.",
       "tags": ["#ux", "#design"]
     },
     "metrics": {
