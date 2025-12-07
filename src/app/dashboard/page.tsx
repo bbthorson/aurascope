@@ -12,7 +12,7 @@ import { useSession } from '@/lib/session-context';
 export default function DashboardPage() {
   const router = useRouter();
   const { session } = useSession();
-  const [isLoading, setIsLoading] = useState(true);
+  const [checkingSession, setCheckingSession] = useState(true);
   const [vibeVector, setVibeVector] = useState<VibeVector | null>(null);
   const [archetype, setArchetype] = useState<string>('');
 
@@ -37,20 +37,22 @@ export default function DashboardPage() {
       try {
         setVibeVector(JSON.parse(storedVector));
         setArchetype(storedArchetype);
-        setIsLoading(false);
       } catch (e) {
         console.error('Failed to parse vibe vector from storage', e);
         // Data is corrupted, force recalibration.
         router.replace('/calibration');
+        return;
       }
     } else {
       // If there's a session but no vector, user needs to calibrate.
       router.replace('/calibration');
+      return;
     }
+    setCheckingSession(false);
   }, [session, router]);
 
 
-  if (isLoading || !vibeVector) {
+  if (checkingSession || !vibeVector) {
     return <div className="flex h-screen items-center justify-center text-primary bg-background">Loading the cosmos...</div>;
   }
 
