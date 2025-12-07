@@ -114,7 +114,6 @@ const getElement = (sign: string) => {
 
 export default function CalibrationPage() {
   const [step, setStep] = useState(0);
-  const [loading, setLoading] = useState(false);
   const router = useRouter();
   
   // User State
@@ -247,13 +246,7 @@ export default function CalibrationPage() {
     if (step === 2) {
       calculateResult();
     }
-    
-    if (step === 0) {
-      setLoading(true);
-      setTimeout(() => { setLoading(false); setStep(s => s + 1); }, 2500);
-    } else {
-      setStep(s => s + 1);
-    }
+    setStep(s => s + 1);
   };
 
   const enterTheEther = () => {
@@ -273,22 +266,6 @@ export default function CalibrationPage() {
     });
   };
   
-  if (loading) {
-    return (
-        <div className={`min-h-screen w-full bg-gradient-to-br ${user.elementConfig.theme} flex flex-col items-center justify-center p-6 transition-colors duration-1000`}>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="text-center space-y-4"
-            >
-              <Sparkles className={`w-8 h-8 mx-auto ${user.elementConfig.accent} animate-pulse`} />
-              <p className={`font-serif text-lg ${user.elementConfig.accent} italic`}>Listening to the sky...</p>
-            </motion.div>
-        </div>
-    )
-  }
-
   // ==========================================
   // 4. RENDER PHASES
   // ==========================================
@@ -511,3 +488,5 @@ export default function CalibrationPage() {
     </main>
   );
 }
+
+    
