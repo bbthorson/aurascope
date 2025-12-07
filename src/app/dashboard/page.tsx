@@ -1,3 +1,4 @@
+
 import { Suspense } from 'react';
 import type { VibeVector } from '@/types';
 import { mockPosts } from '@/lib/mock-data';
@@ -8,7 +9,8 @@ import AuraBackground from '@/components/dashboard/AuraBackground';
 export default async function DashboardPage({ searchParams }: { searchParams: { [key: string]: string | string[] | undefined } }) {
   const vectorString = searchParams.vector as string;
   let vibeVector: VibeVector;
-  let sortedPosts = mockPosts.sort((a, b) => b.vibe_score - a.vibe_score).slice(0, 9); // Default fallback
+  // Default to showing 3 posts.
+  let readingPosts = mockPosts.sort((a, b) => b.vibe_score - a.vibe_score).slice(0, 3); 
 
   try {
     vibeVector = JSON.parse(decodeURIComponent(vectorString));
@@ -23,17 +25,18 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
       posts: mockPosts,
     });
     if (matchedPosts && matchedPosts.length > 0) {
-      sortedPosts = matchedPosts.slice(0, 9);
+      // Create a reading with the top 3 matched posts.
+      readingPosts = matchedPosts.slice(0, 3);
     }
   } catch (aiError) {
     console.error('AI matching failed, using default sorted posts.', aiError);
   }
   
   return (
-    <main className="relative h-screen w-full overflow-hidden">
+    <main className="relative min-h-screen w-full overflow-x-hidden">
       <AuraBackground vibe={vibeVector} />
-      <Suspense fallback={<div className="flex h-full items-center justify-center text-primary">Loading the cosmos...</div>}>
-        <DashboardClient initialPosts={sortedPosts} vibeVector={vibeVector} />
+      <Suspense fallback={<div className="flex h-screen items-center justify-center text-primary">Loading the cosmos...</div>}>
+        <DashboardClient initialPosts={readingPosts} vibeVector={vibeVector} />
       </Suspense>
     </main>
   );

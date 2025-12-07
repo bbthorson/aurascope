@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -9,26 +10,26 @@ import { Mars, Venus, Mercury, Moon, Saturn, PlanetIconProps } from '@/component
 import { cn } from '@/lib/utils';
 
 const planetDetails: { [key: string]: { icon: React.FC<PlanetIconProps>; color: string; style: string, explanation: string } } = {
-  Mars: { icon: Mars, color: 'mars', style: 'border-mars text-mars shadow-mars/40', explanation: "Mars represents action and drive. You need this energy." },
-  Venus: { icon: Venus, color: 'venus', style: 'border-venus text-venus shadow-venus/40', explanation: "Venus is about love and beauty. You need this energy." },
-  Mercury: { icon: Mercury, color: 'mercury', style: 'border-mercury text-mercury shadow-mercury/40', explanation: "Mercury governs communication and chaos. You need this energy." },
-  Moon: { icon: Moon, color: 'moon', style: 'border-moon text-moon shadow-moon/40', explanation: "The Moon rules emotions and intuition. You need this energy." },
-  Saturn: { icon: Saturn, color: 'saturn', style: 'border-saturn text-saturn shadow-saturn/40', explanation: "Saturn is about structure and discipline. You need this energy." },
+  Mars: { icon: Mars, color: 'mars', style: 'border-mars text-mars shadow-mars/40', explanation: "This message carries the energy of action and drive." },
+  Venus: { icon: Venus, color: 'venus', style: 'border-venus text-venus shadow-venus/40', explanation: "This message carries the energy of love and beauty." },
+  Mercury: { icon: Mercury, color: 'mercury', style: 'border-mercury text-mercury shadow-mercury/40', explanation: "This message carries the energy of communication and chaos." },
+  Moon: { icon: Moon, color: 'moon', style: 'border-moon text-moon shadow-moon/40', explanation: "This message carries the energy of emotion and intuition." },
+  Saturn: { icon: Saturn, color: 'saturn', style: 'border-saturn text-saturn shadow-saturn/40', explanation: "This message carries the energy of structure and discipline." },
 };
 
-export default function TarotCard({ post, vibeVector, isStacked = false, isStatic = false }: { post: Post; vibeVector: VibeVector; isStacked?: boolean; isStatic?: boolean; }) {
+export default function TarotCard({ post, isStatic = false }: { post: Post; vibeVector: VibeVector; isStatic?: boolean; }) {
   const [isFlipped, setIsFlipped] = useState(false);
   const details = planetDetails[post.planet_label] || planetDetails.Mercury;
   const PlanetIcon = details.icon;
 
   const handleFlip = () => {
-    if (isStacked || isStatic) return;
+    if (isStatic) return;
     setIsFlipped(!isFlipped);
   };
   
   return (
     <div
-      className={cn("h-full w-full cursor-pointer", !isStatic)}
+      className={cn("h-[450px] w-full max-w-sm mx-auto", !isStatic && "cursor-pointer group")}
       onClick={handleFlip}
       style={{ perspective: 1000 }}
     >
@@ -54,19 +55,21 @@ export default function TarotCard({ post, vibeVector, isStacked = false, isStati
                 <Badge variant="outline" className="border-current/50 bg-transparent">{post.planet_label}</Badge>
                 <PlanetIcon className="h-8 w-8" />
             </div>
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">Click to see why</div>
           </Card>
         </div>
 
         {/* Card Back */}
         <div className="absolute h-full w-full" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>
             <Card className={cn(
-                "relative h-full w-full flex flex-col items-center justify-center p-6 rounded-3xl border-2 bg-background/80 backdrop-blur-sm",
+                "relative h-full w-full flex flex-col items-center justify-center text-center p-6 rounded-3xl border-2 bg-background/80 backdrop-blur-sm",
                 details.style
             )}>
                  <div className="absolute -inset-2 opacity-20" style={{background: `radial-gradient(circle at 30% 80%, hsl(var(--${details.color})) 0%, transparent 40%)`}}></div>
                  <PlanetIcon className="h-16 w-16 mb-6" />
-                 <p className="relative z-10 text-center text-lg leading-loose font-headline">This post was selected because you are seeking <span className="text-current font-bold">{details.planet_label}</span> energy right now.</p>
-                 <p className="relative z-10 mt-4 text-center text-muted-foreground">{details.explanation}</p>
+                 <p className="relative z-10 text-lg leading-loose font-headline">This was selected for its <span className="text-current font-bold">{details.planet_label}</span> energy.</p>
+                 <p className="relative z-10 mt-4 text-muted-foreground">{details.explanation}</p>
+                 <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs text-muted-foreground">Click to flip back</div>
             </Card>
         </div>
       </motion.div>
