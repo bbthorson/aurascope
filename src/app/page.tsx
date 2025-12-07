@@ -152,7 +152,7 @@ export default function AurascopesLanding() {
         <div className="flex gap-8 text-[10px] tracking-[0.2em] uppercase text-[#78716C]">
           <Link href="/manifesto" className="hover:text-[#44403C]">Manifesto</Link>
           <Link href="/privacy" className="hover:text-[#44403C]">Privacy</Link>
-          <a href="#" className="hover:text-[#44403C]">Contact</a>
+          <Link href="/contact" className="hover:text-[#44403C]">Contact</Link>
         </div>
         <div className="text-[10px] text-[#A8A29E]">
           © 2025 Bird Candy
