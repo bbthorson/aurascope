@@ -3,15 +3,11 @@
 
 import { OAuthClient } from '@atproto/oauth-client';
 
-const CLIENT_ID = 'did:plc:ewf7v7wu3ifqnes6h3kyh7n2';
+export const CLIENT_ID = 'did:plc:ewf7v7wu3ifqnes6h3kyh7n2';
 
-let oauthClient: OAuthClient | undefined
-
-export function getOAuthClient() {
-  if (oauthClient) return oauthClient
-
+export const getOAuthClient = () => {
   const redirectUrl = `${window.location.origin}/auth/callback`;
-  oauthClient = new OAuthClient({
+  return new OAuthClient({
     pdsUrl: 'https://bsky.social',
     clientMetadata: {
       client_id: CLIENT_ID,
@@ -20,6 +16,5 @@ export function getOAuthClient() {
       logo_uri: `${window.location.origin}/logo.png`,
       token_endpoint_auth_method: 'none',
     },
-  })
-  return oauthClient
-}
+  });
+};

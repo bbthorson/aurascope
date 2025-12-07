@@ -2,9 +2,10 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { AtpSession, AtpSessionEvent, AtpAgent } from '@atproto/api';
+import { AtpAgent } from '@atproto/api';
 import { getOAuthClient } from '@/lib/bsky-oauth';
 import type { Session } from '@/types';
+import type { OAuthClient } from '@atproto/oauth-client';
 
 type SessionContextType = {
   session: Session | undefined;
@@ -21,9 +22,15 @@ export const useSession = () => useContext(SessionContext);
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | undefined>();
   const [atp, setAtp] = useState<AtpAgent | undefined>();
+  const [oauthClient, setOAuthClient] = useState<OAuthClient | null>(null);
 
   useEffect(() => {
-    const oauthClient = getOAuthClient();
+    // Initialize the client only on the client-side
+    setOAuthClient(getOAuthClient());
+  }, []);
+
+  useEffect(() => {
+    if (!oauthClient) return;
 
     const updateSession = async () => {
       const currentSession = await oauthClient.getSession();
@@ -31,15 +38,15 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     };
 
     // an event is emitted by the client when the session changes
-    oauthClient.events.on('session', updateSession);
+    const sessionSubscription = oauthClient.events.on('session', updateSession);
 
     // initial check
     updateSession();
 
     return () => {
-      oauthClient.events.off('session', updateSession);
+      sessionSubscription.remove();
     };
-  }, []);
+  }, [oauthClient]);
 
   useEffect(() => {
     if (!session) {
@@ -47,9 +54,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    const atp = new AtpAgent({ service: 'https://bsky.social' });
-    atp.resumeSession(session);
-    setAtp(atp);
+    const agent = new AtpAgent({ service: 'https://bsky.social' });
+    agent.resumeSession(session);
+    setAtp(agent);
   }, [session]);
 
   return (
