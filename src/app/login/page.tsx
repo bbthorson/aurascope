@@ -6,15 +6,22 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { motion } from 'framer-motion';
+import { login } from '@/lib/bsky-oauth';
 
 function Login() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const vector = searchParams.get('vector');
-  const archetype = searchParams.get('archetype');
+  const vector = searchParams.get('vector') || '';
+  const archetype = searchParams.get('archetype') || '';
 
-  const handleLogin = () => {
-    router.push(`/dashboard?vector=${vector || ''}&archetype=${archetype || ''}`);
+  const handleLogin = async () => {
+    try {
+      // The login function will handle redirecting the user to BlueSky
+      await login(vector, archetype);
+    } catch (error) {
+      console.error('Login failed:', error);
+      // You could show a toast or error message here
+    }
   };
 
   return (
@@ -44,7 +51,7 @@ function Login() {
               Login with BlueSky
             </Button>
             <p className="text-center text-xs text-foreground/40">
-              This is a demo. No real BlueSky account is required.
+              You will be redirected to BlueSky to authorize this app.
             </p>
           </CardContent>
         </Card>
