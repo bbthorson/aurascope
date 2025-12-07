@@ -1,6 +1,7 @@
+
 'use client';
 
-import { Suspense, useState } from 'react';
+import { Suspense, useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -21,14 +22,10 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 function Login() {
-  const searchParams = useSearchParams();
   const router = useRouter();
-  const { login } = useSession();
+  const { login, session } = useSession();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  
-  const vector = searchParams.get('vector') || '';
-  const archetype = searchParams.get('archetype') || '';
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -37,17 +34,20 @@ function Login() {
       password: '',
     },
   });
+  
+  // If user is already logged in, send them to the dashboard.
+  useEffect(() => {
+    if (session) {
+        router.replace('/dashboard');
+    }
+  }, [session, router]);
+
 
   const onSubmit = async (data: LoginFormValues) => {
     setIsSubmitting(true);
     try {
       await login(data);
-      // Store vibe vector and archetype for the dashboard
-      if (vector && archetype) {
-        sessionStorage.setItem('vibeVector', vector);
-        sessionStorage.setItem('archetype', archetype);
-      }
-      router.replace(`/dashboard?vector=${vector}&archetype=${archetype}`);
+      // On successful login, the effect hook will redirect to dashboard.
     } catch (error) {
       console.error('Login failed:', error);
       toast({
