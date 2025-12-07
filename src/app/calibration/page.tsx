@@ -233,15 +233,6 @@ export default function CalibrationPage() {
     }
   }, [user.birthDate]);
   
-  useEffect(() => {
-    // Automatically advance from MCQs once all are answered
-    if (step === 2 && user.mc.q1 && user.mc.q2 && user.mc.q3) {
-      const timer = setTimeout(() => handleNext(), 1200);
-      return () => clearTimeout(timer);
-    }
-  }, [user.mc, step]);
-
-
   const handleNext = () => {
     if (step === 2) {
       calculateResult();
@@ -373,7 +364,12 @@ export default function CalibrationPage() {
             <div className="grid grid-cols-1 gap-3">
               {q.options.map((opt) => (
                 <button key={opt.val} 
-                  onClick={() => setUser(u => ({...u, mc: {...u.mc, [q.id]: opt.val}}))} 
+                  onClick={() => {
+                    setUser(u => ({...u, mc: {...u.mc, [q.id]: opt.val}}));
+                    if (Object.values({...user.mc, [q.id]: opt.val}).every(Boolean)) {
+                      setTimeout(() => handleNext(), 1200);
+                    }
+                  }}
                   className={`
                     group flex items-center w-full py-3 px-4 text-sm font-sans tracking-wide transition-all border-l-2 
                     ${user.mc[q.id as keyof typeof user.mc] === opt.val 
