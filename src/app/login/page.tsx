@@ -2,7 +2,7 @@
 'use client';
 
 import { Suspense, useState, useEffect } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -35,8 +35,9 @@ function Login() {
     },
   });
   
-  // If user is already logged in, send them to the dashboard.
   useEffect(() => {
+    // If user is already logged in, send them to the dashboard.
+    // The dashboard will handle logic for calibration if needed.
     if (session) {
         router.replace('/dashboard');
     }
@@ -48,6 +49,7 @@ function Login() {
     try {
       await login(data);
       // On successful login, the effect hook will redirect to dashboard.
+      router.push('/dashboard');
     } catch (error) {
       console.error('Login failed:', error);
       toast({

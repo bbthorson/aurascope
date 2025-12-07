@@ -17,38 +17,38 @@ export default function DashboardPage() {
   const [archetype, setArchetype] = useState<string>('');
 
   useEffect(() => {
-    // Ensure this only runs on the client
-    if (typeof window !== 'undefined') {
-      const storedVector = sessionStorage.getItem('vibeVector');
-      const storedArchetype = sessionStorage.getItem('archetype');
+    // This effect handles both session and vibe vector checks to prevent race conditions.
+    if (session === undefined) {
+      // Session is still loading, do nothing yet.
+      return;
+    }
 
-      if (storedVector && storedArchetype) {
-        try {
-          setVibeVector(JSON.parse(storedVector));
-          setArchetype(storedArchetype);
-        } catch (e) {
-          console.error('Failed to parse vibe vector from storage', e);
-          router.replace('/calibration');
-        }
-      } else {
-        // If there's no vector, user needs to calibrate
+    if (!session) {
+      // If session is null after loading, redirect to login.
+      router.replace('/login');
+      return;
+    }
+    
+    // If we have a session, check for the vibe vector.
+    const storedVector = sessionStorage.getItem('vibeVector');
+    const storedArchetype = sessionStorage.getItem('archetype');
+
+    if (storedVector && storedArchetype) {
+      try {
+        setVibeVector(JSON.parse(storedVector));
+        setArchetype(storedArchetype);
+        setIsLoading(false);
+      } catch (e) {
+        console.error('Failed to parse vibe vector from storage', e);
+        // Data is corrupted, force recalibration.
         router.replace('/calibration');
       }
-      setIsLoading(false);
-    }
-  }, [router]);
-  
-  useEffect(() => {
-    // Redirect to login if session is not available after initial check.
-    if (!session) {
-      const timer = setTimeout(() => {
-        if (!session) {
-          router.replace('/login');
-        }
-      }, 1000);
-      return () => clearTimeout(timer);
+    } else {
+      // If there's a session but no vector, user needs to calibrate.
+      router.replace('/calibration');
     }
   }, [session, router]);
+
 
   if (isLoading || !vibeVector) {
     return <div className="flex h-screen items-center justify-center text-primary bg-background">Loading the cosmos...</div>;
