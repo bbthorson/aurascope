@@ -21,6 +21,7 @@ import { useSession } from '@/lib/session-context';
 import { classifyBlueskyPost } from '@/ai/flows/classify-bluesky-posts';
 import { matchUserProfilesWithPosts } from '@/ai/flows/match-user-profiles-with-posts';
 import type { FeedViewPost } from '@atproto/api/dist/client/types/app/bsky/feed/defs';
+import type { PostView } from '@atproto/api/dist/client/types/app/bsky/feed/post';
 
 
 const containerVariants = {
@@ -45,6 +46,14 @@ const itemVariants = {
       damping: 12,
     },
   },
+};
+
+const PLANET_KEYWORDS: { [key in keyof VibeVector]: string[] } = {
+  mars: ['challenge', 'fitness', 'startup', 'hustle', 'protest', 'energy', 'debate'],
+  venus: ['art', 'music', 'beautiful', 'love', 'relationship', 'design', 'poetry'],
+  mercury: ['meme', 'funny', 'shitpost', 'weird', 'tech', 'science', 'news'],
+  moon: ['mental health', 'feeling', 'family', 'food', 'cozy', 'memory', 'dream'],
+  saturn: ['work', 'job', 'career', 'productivity', 'discipline', 'finance', 'real estate'],
 };
 
 async function processSequentially<T, R>(
@@ -77,37 +86,48 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
     setIsLoading(true);
 
     try {
-      // 1. Fetch live timeline
-      const response = await atp.app.bsky.feed.getTimeline({ limit: 50 });
-      const timelinePosts = response.data.feed.filter(p => p.post.viewer?.repost === undefined && (p.post.record as any).text);
+        // 1. Determine top planets from vibe vector
+        const sortedVibes = (Object.entries(vibeVector) as [keyof VibeVector, number][])
+            .sort((a, b) => b[1] - a[1]);
+        
+        const topPlanet = sortedVibes[0][0];
+        const secondPlanet = sortedVibes[1][0];
 
-      // 2. Define the classification function for a single post
-      const classifyPost = async (p: FeedViewPost): Promise<Post | null> => {
-        try {
-          const result = await classifyBlueskyPost({ text: (p.post.record as any).text });
-          return {
-            uri: p.post.uri,
-            text: (p.post.record as any).text,
-            created_at: (p.post.record as any).createdAt,
-            ...result
-          };
-        } catch (e) {
-          console.error("Error classifying post:", e);
-          return null;
-        }
-      };
-      
-      // 3. Classify posts sequentially to avoid rate limiting
-      const classifiedPosts = await processSequentially(timelinePosts, classifyPost);
+        // 2. Create search query from keywords
+        const searchTerms = [...PLANET_KEYWORDS[topPlanet], ...PLANET_KEYWORDS[secondPlanet]];
+        const query = searchTerms[Math.floor(Math.random() * searchTerms.length)];
 
-      // 4. Match posts with vibe vector
-      const matchedPosts = await matchUserProfilesWithPosts({
-        userVibeVector: vibeVector,
-        posts: classifiedPosts,
-      });
+        // 3. Search for posts instead of fetching timeline
+        const response = await atp.app.bsky.feed.searchPosts({ q: query, limit: 40 });
+        const searchedPosts = response.data.posts.filter(p => (p.record as any).text);
 
-      // 5. Set the reading with the top 3 matches
-      setReadingPosts(matchedPosts.slice(0, 3));
+        // 4. Define the classification function for a single post
+        const classifyPost = async (p: PostView): Promise<Post | null> => {
+            try {
+                const result = await classifyBlueskyPost({ text: (p.record as any).text });
+                return {
+                    uri: p.uri,
+                    text: (p.record as any).text,
+                    created_at: (p.record as any).createdAt,
+                    ...result
+                };
+            } catch (e) {
+                console.error("Error classifying post:", e);
+                return null;
+            }
+        };
+        
+        // 5. Classify posts sequentially
+        const classifiedPosts = await processSequentially(searchedPosts, classifyPost);
+
+        // 6. Match posts with vibe vector
+        const matchedPosts = await matchUserProfilesWithPosts({
+            userVibeVector: vibeVector,
+            posts: classifiedPosts,
+        });
+
+        // 7. Set the reading with the top 3 matches
+        setReadingPosts(matchedPosts.slice(0, 3));
 
     } catch (error) {
       console.error("Failed to generate reading:", error);
@@ -180,7 +200,7 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
     return (
       <div className="flex h-screen w-full flex-col items-center justify-center gap-4 text-center">
         <h2 className="text-3xl font-headline text-glow">The Ether is Quiet</h2>
-        <p className="text-muted-foreground">We couldn't find any resonant posts in your timeline right now. <br /> Try again in a bit.</p>
+        <p className="text-muted-foreground">We couldn't find any resonant posts for your vibe right now. <br /> Try again in a bit.</p>
         <Button onClick={() => generateReading()} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
           <RefreshCw className="mr-2 h-4 w-4" />
           Try Again
