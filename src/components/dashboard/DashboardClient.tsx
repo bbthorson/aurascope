@@ -1,9 +1,9 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { BookMarked, RefreshCw } from 'lucide-react';
+import { BookMarked, RefreshCw, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import type { Post, VibeVector } from '@/types';
@@ -18,6 +18,11 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import SocialFeed from '@/components/community/SocialFeed';
 import AuraProfile from '@/components/dashboard/AuraProfile';
 import { useToast } from '@/hooks/use-toast';
+import { useSession } from '@/lib/session-context';
+import { classifyBlueskyPost } from '@/ai/flows/classify-bluesky-posts';
+import { matchUserProfilesWithPosts } from '@/ai/flows/match-user-profiles-with-posts';
+import type { FeedViewPost } from '@atproto/api/dist/client/types/app/bsky/feed/defs';
+
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -44,12 +49,69 @@ const itemVariants = {
 };
 
 
-export default function DashboardClient({ initialPosts, vibeVector, feedPosts, archetype }: { initialPosts: Post[]; vibeVector: VibeVector; feedPosts: any[], archetype: string }) {
-  const [posts] = useState(initialPosts);
+export default function DashboardClient({ vibeVector, feedPosts, archetype }: { vibeVector: VibeVector; feedPosts: any[], archetype: string }) {
+  const [readingPosts, setReadingPosts] = useState<Post[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [savedPosts, setSavedPosts] = useState<Post[]>([]);
   const router = useRouter();
   const { toast } = useToast();
+  const { session, atp } = useSession();
 
+  const generateReading = useCallback(async () => {
+    if (!atp) return;
+    setIsLoading(true);
+
+    try {
+      // 1. Fetch live timeline
+      const response = await atp.app.bsky.feed.getTimeline({ limit: 50 });
+      const timelinePosts = response.data.feed;
+
+      // 2. Classify posts in parallel
+      const classificationPromises = timelinePosts
+        .filter(p => p.post.viewer?.repost === undefined && p.post.record.text) // Filter out reposts and posts without text
+        .map(async (p: FeedViewPost) => {
+            try {
+                const result = await classifyBlueskyPost({ text: (p.post.record as any).text });
+                return {
+                    uri: p.post.uri,
+                    text: (p.post.record as any).text,
+                    created_at: (p.post.record as any).createdAt,
+                    ...result
+                };
+            } catch (e) {
+                console.error("Error classifying post:", e);
+                return null;
+            }
+      });
+      const classifiedPosts = (await Promise.all(classificationPromises)).filter(p => p !== null) as Post[];
+      
+      // 3. Match posts with vibe vector
+      const matchedPosts = await matchUserProfilesWithPosts({
+        userVibeVector: vibeVector,
+        posts: classifiedPosts,
+      });
+
+      // 4. Set the reading with the top 3 matches
+      setReadingPosts(matchedPosts.slice(0, 3));
+
+    } catch (error) {
+      console.error("Failed to generate reading:", error);
+      toast({
+        variant: "destructive",
+        title: "Could not fetch the cosmos",
+        description: "There was an error fetching your reading. Please try again.",
+      });
+    } finally {
+        setIsLoading(false);
+    }
+  }, [atp, vibeVector, toast]);
+
+  useEffect(() => {
+    if (session) {
+      generateReading();
+    }
+  }, [session, generateReading]);
+  
   useEffect(() => {
     const storedPosts = localStorage.getItem('aurascopes-grimoire');
     if (storedPosts) {
@@ -75,14 +137,36 @@ export default function DashboardClient({ initialPosts, vibeVector, feedPosts, a
     });
   };
 
-  if (!posts || posts.length === 0) {
+  if (!session) {
+    return (
+      <div className="flex h-screen w-full flex-col items-center justify-center gap-4 text-center">
+        <h2 className="text-3xl font-headline text-glow">Authentication Required</h2>
+        <p className="text-muted-foreground">Please login to view your reading.</p>
+        <Button onClick={() => router.push('/login')} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
+          Login
+        </Button>
+      </div>
+    )
+  }
+
+  if (isLoading) {
+      return (
+          <div className="flex h-screen w-full flex-col items-center justify-center gap-4 text-center">
+              <Sparkles className="w-12 h-12 text-primary animate-spin-slow" />
+              <h2 className="text-2xl font-serif italic text-primary">Generating your Reading...</h2>
+              <p className="text-stone-500">The ether is buzzing. Please wait a moment.</p>
+          </div>
+      )
+  }
+
+  if (!isLoading && readingPosts.length === 0) {
     return (
       <div className="flex h-screen w-full flex-col items-center justify-center gap-4 text-center">
         <h2 className="text-3xl font-headline text-glow">The Ether is Quiet</h2>
-        <p className="text-muted-foreground">You've seen all there is to see for now. <br /> Come back later for a new reading.</p>
-        <Button onClick={() => router.push('/calibration')} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
+        <p className="text-muted-foreground">We couldn't find any resonant posts in your timeline right now. <br /> Try again in a bit.</p>
+        <Button onClick={() => generateReading()} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
           <RefreshCw className="mr-2 h-4 w-4" />
-          Recalibrate
+          Try Again
         </Button>
       </div>
     )
@@ -103,7 +187,7 @@ export default function DashboardClient({ initialPosts, vibeVector, feedPosts, a
           initial="hidden"
           animate="visible"
         >
-          {posts.map((post) => (
+          {readingPosts.map((post) => (
             <motion.div key={post.uri} variants={itemVariants}>
               <TarotCard post={post} vibeVector={vibeVector} isStatic={true} onSavePost={handleSavePost} />
             </motion.div>

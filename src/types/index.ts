@@ -1,3 +1,5 @@
+import type { AtpSessionData } from '@atproto/api';
+
 export type VibeVector = {
   mars: number;
   venus: number;
@@ -25,3 +27,5 @@ export type Post = {
   vibe_score: number;
   created_at: string;
 };
+
+export type Session = AtpSessionData;

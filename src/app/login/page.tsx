@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { motion } from 'framer-motion';
-import { login } from '@/lib/bsky-oauth';
+import { getOAuthClient } from '@/lib/bsky-oauth';
 
 function Login() {
   const router = useRouter();
@@ -16,8 +16,16 @@ function Login() {
 
   const handleLogin = async () => {
     try {
-      // The login function will handle redirecting the user to BlueSky
-      await login(vector, archetype);
+      // Store the vibe vector and archetype in session storage to retrieve after login
+      sessionStorage.setItem('vibeVector', vector);
+      sessionStorage.setItem('archetype', archetype);
+
+      // This will redirect the user to the BlueSky authorization page
+      await getOAuthClient().login({
+          // Scopes define the permissions your app is requesting
+          // We need feed reading access.
+          scopes: ['app.bsky.feed.read'], 
+      });
     } catch (error) {
       console.error('Login failed:', error);
       // You could show a toast or error message here

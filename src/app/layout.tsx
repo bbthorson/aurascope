@@ -3,6 +3,7 @@ import { Lato, Cormorant_Garamond } from 'next/font/google';
 import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 import { cn } from '@/lib/utils';
+import { SessionProvider } from '@/lib/session-context';
 
 const lato = Lato({
   subsets: ['latin'],
@@ -29,7 +30,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={cn('font-body antialiased', lato.variable, cormorant.variable)}>
-        {children}
+        <SessionProvider>
+            {children}
+        </SessionProvider>
         <Toaster />
       </body>
     </html>
