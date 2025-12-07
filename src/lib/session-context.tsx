@@ -27,7 +27,7 @@ const agent = new AtpAgent({
 type SessionContextType = {
   session: Session | undefined;
   atp: AtpAgent | undefined;
-  login: (creds: { identifier: string; password: any }) => Promise<void>;
+  login: (creds: { identifier: string; password: string }) => Promise<void>;
   logout: () => void;
 };
 
@@ -63,7 +63,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     checkSession();
   }, [checkSession]);
 
-  const login = async (creds: { identifier: string; password: any }) => {
+  const login = async (creds: { identifier: string; password: string }) => {
     await agent.login(creds);
     setSession(agent.session);
   };

@@ -25,7 +25,7 @@ export default function Grimoire({ savedPosts }: { savedPosts: Post[] }) {
       <DialogHeader>
         <DialogTitle className="font-headline text-3xl text-glow">Grimoire</DialogTitle>
         <DialogDescription>
-          A collection of the energies you've chosen to keep.
+          A collection of the energies you&apos;ve chosen to keep.
         </DialogDescription>
       </DialogHeader>
       <ScrollArea className="h-[60vh] pr-4">

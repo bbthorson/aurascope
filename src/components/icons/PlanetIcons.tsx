@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-export interface PlanetIconProps extends React.SVGProps<SVGSVGElement> {}
+export type PlanetIconProps = React.SVGProps<SVGSVGElement>;
 
 export const Mars = ({ className, ...props }: PlanetIconProps) => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={cn("text-mars", className)} {...props}>

@@ -16,7 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 
 const loginSchema = z.object({
   identifier: z.string().min(1, { message: 'Bluesky handle is required' }),
-  password: z.any().refine(val => val && val.length > 0, { message: 'App Password is required' }),
+  password: z.string().min(1, { message: 'App Password is required' }),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;

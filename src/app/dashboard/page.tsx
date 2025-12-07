@@ -4,7 +4,6 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { VibeVector } from '@/types';
-import { FEED_DATA } from '@/lib/feed-data';
 import DashboardClient from '@/components/dashboard/DashboardClient';
 import AuraBackground from '@/components/dashboard/AuraBackground';
 import { useSession } from '@/lib/session-context';
@@ -59,7 +58,7 @@ function Dashboard() {
   return (
     <main className="relative min-h-screen w-full overflow-x-hidden bg-[#FDFBF7] text-[#44403C] font-sans">
       <AuraBackground vibe={vibeVector} />
-      <DashboardClient vibeVector={vibeVector} feedPosts={FEED_DATA} archetype={archetype} />
+      <DashboardClient vibeVector={vibeVector} feedPosts={[]} archetype={archetype} />
     </main>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { BookMarked, RefreshCw, Sparkles, LogOut, Orbit } from 'lucide-react';
+import { BookMarked, RefreshCw, Sparkles, LogOut, Orbit, Settings } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import type { Post, VibeVector } from '@/types';
@@ -20,8 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useSession } from '@/lib/session-context';
 import { classifyBlueskyPost } from '@/ai/flows/classify-bluesky-posts';
 import { matchUserProfilesWithPosts } from '@/ai/flows/match-user-profiles-with-posts';
-import type { FeedViewPost } from '@atproto/api/dist/client/types/app/bsky/feed/defs';
-import type { PostView } from '@atproto/api/dist/client/types/app/bsky/feed/post';
+import { AppBskyFeedDefs, AppBskyFeedPost } from '@atproto/api';
 
 
 const containerVariants = {
@@ -56,24 +55,7 @@ const PLANET_KEYWORDS: { [key in keyof VibeVector]: string[] } = {
   saturn: ['work', 'job', 'career', 'productivity', 'discipline', 'finance', 'real estate'],
 };
 
-async function processSequentially<T, R>(
-  items: T[],
-  processFn: (item: T) => Promise<R | null>
-): Promise<R[]> {
-  const results: R[] = [];
-  for (const item of items) {
-    const result = await processFn(item);
-    if (result) {
-      results.push(result);
-    }
-    // Add a small delay to avoid hitting rate limits
-    await new Promise(resolve => setTimeout(resolve, 200));
-  }
-  return results;
-}
-
-
-export default function DashboardClient({ vibeVector, feedPosts, archetype }: { vibeVector: VibeVector; feedPosts: any[], archetype: string }) {
+export default function DashboardClient({ vibeVector, feedPosts, archetype }: { vibeVector: VibeVector; feedPosts: AppBskyFeedDefs.PostView[], archetype: string }) {
   const [readingPosts, setReadingPosts] = useState<Post[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [savedPosts, setSavedPosts] = useState<Post[]>([]);
@@ -99,17 +81,18 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
 
         // 3. Search for posts instead of fetching timeline
         const response = await atp.app.bsky.feed.searchPosts({ q: query, limit: 40 });
-        const searchedPosts = response.data.posts.filter(p => (p.record as any).text);
+        const searchedPosts = response.data.posts.filter(p => (p.record as AppBskyFeedPost.Record).text);
 
         // 4. Define the classification function for a single post
-        const classifyPost = async (p: PostView): Promise<Post | null> => {
+        const classifyPost = async (p: AppBskyFeedDefs.PostView): Promise<Post | null> => {
             try {
-                const result = await classifyBlueskyPost({ text: (p.record as any).text });
+                const result = await classifyBlueskyPost({ text: (p.record as AppBskyFeedPost.Record).text });
                 return {
                     uri: p.uri,
-                    text: (p.record as any).text,
-                    created_at: (p.record as any).createdAt,
-                    ...result
+                    text: (p.record as AppBskyFeedPost.Record).text,
+                    created_at: (p.record as AppBskyFeedPost.Record).createdAt,
+                    planet_label: result.planetLabel as Post['planet_label'],
+                    vibe_score: result.vibeScore,
                 };
             } catch (e) {
                 console.error("Error classifying post:", e);
@@ -117,8 +100,9 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
             }
         };
         
-        // 5. Classify posts sequentially
-        const classifiedPosts = await processSequentially(searchedPosts, classifyPost);
+        // 5. Classify posts in parallel
+        const classificationPromises = searchedPosts.map(classifyPost);
+        const classifiedPosts = (await Promise.all(classificationPromises)).filter((p): p is Post => p !== null);
 
         // 6. Match posts with vibe vector
         const matchedPosts = await matchUserProfilesWithPosts({
@@ -127,7 +111,7 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
         });
 
         // 7. Set the reading with the top 3 matches
-        setReadingPosts(matchedPosts.slice(0, 3));
+        setReadingPosts(matchedPosts.slice(0, 3) as Post[]);
 
     } catch (error) {
       console.error("Failed to generate reading:", error);
@@ -200,7 +184,7 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
     return (
       <div className="flex h-screen w-full flex-col items-center justify-center gap-4 text-center">
         <h2 className="text-3xl font-headline text-glow">The Ether is Quiet</h2>
-        <p className="text-muted-foreground">We couldn't find any resonant posts for your vibe right now. <br /> Try again in a bit.</p>
+        <p className="text-muted-foreground">We couldn&apos;t find any resonant posts for your vibe right now. <br /> Try again in a bit.</p>
         <Button onClick={() => generateReading()} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
           <RefreshCw className="mr-2 h-4 w-4" />
           Try Again
@@ -216,18 +200,32 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
             <h1 className="font-serif text-5xl italic">Your Reading</h1>
             <p className="text-stone-500 mt-2">A transmission from the cosmos, curated for your unique resonance.</p>
         </div>
-        <TooltipProvider>
-            <Tooltip>
-                <TooltipTrigger asChild>
-                    <Button onClick={handleLogout} variant="ghost" size="icon" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
-                        <LogOut />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                    <p>Logout</p>
-                </TooltipContent>
-            </Tooltip>
-        </TooltipProvider>
+        <div className="flex items-center gap-2">
+          <TooltipProvider>
+              <Tooltip>
+                  <TooltipTrigger asChild>
+                      <Button onClick={() => router.push('/settings')} variant="ghost" size="icon" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
+                          <Settings />
+                      </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                      <p>Settings</p>
+                  </TooltipContent>
+              </Tooltip>
+          </TooltipProvider>
+          <TooltipProvider>
+              <Tooltip>
+                  <TooltipTrigger asChild>
+                      <Button onClick={handleLogout} variant="ghost" size="icon" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
+                          <LogOut />
+                      </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                      <p>Logout</p>
+                  </TooltipContent>
+              </Tooltip>
+          </TooltipProvider>
+        </div>
       </header>
 
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 w-full max-w-7xl mx-auto gap-16">
@@ -240,7 +238,7 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
         >
           {readingPosts.map((post) => (
             <motion.div key={post.uri} variants={itemVariants}>
-              <TarotCard post={post} vibeVector={vibeVector} isStatic={true} onSavePost={handleSavePost} />
+              <TarotCard post={post} isStatic={true} onSavePost={handleSavePost} />
             </motion.div>
           ))}
         </motion.div>
@@ -251,7 +249,7 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
              <AuraProfile archetype={archetype} vibeVector={vibeVector} />
              <div>
                 <h2 className="font-serif text-3xl italic text-stone-600 mb-4">The Atmosphere</h2>
-                <SocialFeed posts={feedPosts} />
+                <SocialFeed posts={feedPosts.map((post) => ({ post }))} />
              </div>
           </div>
         </div>

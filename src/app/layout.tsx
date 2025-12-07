@@ -20,6 +20,7 @@ const cormorant = Cormorant_Garamond({
 export const metadata: Metadata = {
   title: 'Aurascopes',
   description: 'The Stars to Filter the Chaos.',
+  manifest: '/manifest.json',
 };
 
 export default function RootLayout({
@@ -29,6 +30,18 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+        <head>
+            <meta name="application-name" content="Aurascopes" />
+            <meta name="apple-mobile-web-app-capable" content="yes" />
+            <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+            <meta name="apple-mobile-web-app-title" content="Aurascopes" />
+            <meta name="format-detection" content="telephone=no" />
+            <meta name="mobile-web-app-capable" content="yes" />
+            <meta name="msapplication-config" content="/icons/browserconfig.xml" />
+            <meta name="msapplication-TileColor" content="#050505" />
+            <meta name="msapplication-tap-highlight" content="no" />
+            <meta name="theme-color" content="#050505" />
+        </head>
       <body className={cn('font-body antialiased', lato.variable, cormorant.variable)}>
         <SessionProvider>
             {children}

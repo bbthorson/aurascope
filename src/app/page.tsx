@@ -43,7 +43,7 @@ export default function AurascopesLanding() {
             <span className="not-italic text-[#78716C]">You know the rhythm.</span>
           </h1>
           <p className="text-lg md:text-xl font-light text-[#78716C] max-w-md mx-auto leading-relaxed">
-            Stop letting algorithms guess who you are. Aurascopes fuses ancient astrology with modern psychographics to reveal your true pattern.
+            Stop letting algorithms guess who you are. Aurascopes fuses ancient astrology with modern psychographics to filter your social feeds, showing you only the content that truly resonates with your unique energy.
           </p>
           
           <div className="pt-8">
@@ -99,7 +99,7 @@ export default function AurascopesLanding() {
                 <div>
                   <h3 className="font-serif text-xl mb-2">3. The Pattern</h3>
                   <p className="text-sm font-light leading-relaxed text-[#78716C]">
-                    We generate a visual Aurascope—a map of your interests, tailored to your specific energy signature.
+                    We generate a visual Aurascope—a map of your interests, tailored to your specific energy signature. This Aurascope is then used to filter your social feeds, curating a feed of content that is truly aligned with you.
                   </p>
                 </div>
               </div>
@@ -138,7 +138,7 @@ export default function AurascopesLanding() {
       <section className="py-24 bg-[#E7E5E4] text-center px-6">
         <div className="max-w-2xl mx-auto space-y-6">
           <p className="text-2xl md:text-3xl font-serif italic leading-relaxed text-[#44403C]">
-            "Finally, technology that feels like magic. Aurascopes didn't just tell me who I was; it asked me who I wanted to be."
+            &quot;Finally, technology that feels like magic. Aurascopes didn&apos;t just tell me who I was; it asked me who I wanted to be.&quot;
           </p>
           <p className="text-xs font-bold tracking-[0.2em] uppercase text-[#78716C]">
             — Elena R., The Architect

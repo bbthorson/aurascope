@@ -51,22 +51,6 @@ export async function matchUserProfilesWithPosts(
   return matchUserProfilesWithPostsFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'matchUserProfilesWithPostsPrompt',
-  input: {schema: MatchUserProfilesWithPostsInputSchema},
-  output: {schema: MatchUserProfilesWithPostsOutputSchema},
-  prompt: `You are an expert in matching user profiles with social media posts.
-
-Given a user profile (vibe vector) and a list of social media posts, you will return a list of posts that are most relevant to the user.
-
-You will sort the posts by their vibe_score, with the highest score first. You will only return posts that match the planets that the user has high affinity for (ie. high values in their vibe vector).
-
-User Vibe Vector: {{{userVibeVector}}}
-Posts: {{{posts}}}
-
-Return only the posts that are most relevant to the user, sorted by vibe_score.`,
-});
-
 const matchUserProfilesWithPostsFlow = ai.defineFlow(
   {
     name: 'matchUserProfilesWithPostsFlow',

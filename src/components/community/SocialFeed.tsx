@@ -1,37 +1,40 @@
 
 import { MessageCircle, Repeat, Heart } from 'lucide-react';
 import { Card } from '@/components/ui/card';
+import { FeedViewPost } from '@atproto/api/dist/client/types/app/bsky/feed/defs';
+import Image from 'next/image';
+import { AppBskyFeedPost, AppBskyEmbedImages } from '@atproto/api';
 
 // Simple Render Component for the Feed
-export default function SocialFeed({ posts }: { posts: any[] }) {
+export default function SocialFeed({ posts }: { posts: FeedViewPost[] }) {
     return (
         <div className="space-y-4 w-full max-w-sm mx-auto h-[70vh] overflow-y-auto pr-4">
             {posts.map(post => (
-                <Card key={post.id} className="bg-white/30 backdrop-blur-sm p-4 border-stone-200 shadow-sm">
+                <Card key={post.post.uri} className="bg-white/30 backdrop-blur-sm p-4 border-stone-200 shadow-sm">
                     <div className="flex items-start gap-3">
-                        <img src={post.author.avatar} alt="avatar" className="w-10 h-10 rounded-full bg-stone-200" />
+                        <Image src={post.post.author.avatar as string} alt="avatar" className="w-10 h-10 rounded-full bg-stone-200" width={40} height={40} />
                         <div className="flex-1">
                             <div className="flex items-center gap-2">
-                                <span className="font-bold text-stone-800 text-sm">{post.author.displayName}</span>
-                                <span className="text-stone-400 text-xs">{post.author.handle}</span>
+                                <span className="font-bold text-stone-800 text-sm">{post.post.author.displayName}</span>
+                                <span className="text-stone-400 text-xs">@{post.post.author.handle}</span>
                             </div>
-                            <p className="mt-1 text-stone-700 text-sm leading-relaxed whitespace-pre-wrap">{post.content.text}</p>
+                            <p className="mt-1 text-stone-700 text-sm leading-relaxed whitespace-pre-wrap">{(post.post.record as AppBskyFeedPost.Record).text}</p>
                             
-                            {post.content.image && (
+                            {AppBskyEmbedImages.isView(post.post.embed) && post.post.embed.images.length > 0 && (
                                 <div className="mt-3 rounded-lg overflow-hidden border border-stone-200">
-                                    <img src={post.content.image} alt="content" className="w-full h-auto opacity-90" />
+                                    <Image src={post.post.embed.images[0].thumb} alt="content" className="w-full h-auto opacity-90" width={400} height={300} />
                                 </div>
                             )}
 
                             <div className="mt-3 flex gap-6 text-stone-400">
                                 <div className="flex items-center gap-1 text-xs hover:text-stone-600 cursor-pointer">
-                                    <MessageCircle size={12} /> {post.metrics.replies}
+                                    <MessageCircle size={12} /> {post.post.replyCount}
                                 </div>
                                 <div className="flex items-center gap-1 text-xs hover:text-stone-600 cursor-pointer">
-                                    <Repeat size={12} /> {post.metrics.reposts}
+                                    <Repeat size={12} /> {post.post.repostCount}
                                 </div>
                                 <div className="flex items-center gap-1 text-xs hover:text-stone-600 cursor-pointer">
-                                    <Heart size={12} /> {post.metrics.likes}
+                                    <Heart size={12} /> {post.post.likeCount}
                                 </div>
                             </div>
                         </div>

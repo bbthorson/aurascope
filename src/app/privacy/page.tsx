@@ -18,12 +18,12 @@ export default function PrivacyPage() {
 
         <div className="space-y-6 text-base font-light leading-relaxed text-stone-700 prose">
             <p>
-                Aurascopes ("we," "us," or "our") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our application.
+                Aurascopes (&quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our application.
             </p>
 
             <h2 className="text-2xl font-serif text-stone-800">1. Information We Collect</h2>
             <p>
-                The information we collect is solely for the purpose of generating your personalized "Aurascope" and curating content. This includes:
+                The information we collect is solely for the purpose of generating your personalized &quot;Aurascope&quot; and curating content. This includes:
             </p>
             <ul>
                 <li><strong>Calibration Data:</strong> Your birth date, time, and the answers you provide during the onboarding ritual. This data is used to generate your unique vibe vector and is not stored long-term in a personally identifiable way.</li>

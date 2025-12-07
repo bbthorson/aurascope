@@ -3,8 +3,9 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Sparkles, Feather, Fingerprint, RefreshCw } from 'lucide-react';
+import { Feather, Fingerprint, RefreshCw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import zodiacReference from '@/lib/zodiac_reference.json';
 
 // ==========================================
 // 1. THE DATA CANVAS (Expanded Logic)
@@ -93,12 +94,26 @@ const ARCHETYPE_DICTIONARY = {
 // 2. HELPER FUNCTIONS
 // ==========================================
 
-const getZodiacSign = (day: number, month: number) => {
-  const days = [21, 20, 21, 20, 21, 21, 23, 23, 23, 23, 22, 22];
-  const signs = ["Aquarius", "Pisces", "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn"];
-  if (month === 0 && day <= 20) return "Capricorn";
-  if (day < days[month]) return signs[month];
-  return signs[(month + 1) % 12];
+const getZodiacSign = (birthDate: string) => {
+  const date = new Date(birthDate);
+  const month = date.getUTCMonth() + 1;
+  const day = date.getUTCDate();
+  const formattedDate = `${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+  for (const sign of zodiacReference) {
+    const { start, end } = sign.date_range;
+    if (start > end) { // Spans across different years, e.g., Capricorn
+      if (formattedDate >= start || formattedDate <= end) {
+        return sign.sign;
+      }
+    } else {
+      if (formattedDate >= start && formattedDate <= end) {
+        return sign.sign;
+      }
+    }
+  }
+
+  return null;
 };
 
 const getElement = (sign: string) => {
@@ -226,10 +241,11 @@ export default function CalibrationPage() {
 
   useEffect(() => {
     if (user.birthDate) {
-      const date = new Date(user.birthDate);
-      const sign = getZodiacSign(date.getUTCDate(), date.getUTCMonth());
-      const config = getElement(sign);
-      setUser(u => ({ ...u, sign, elementConfig: config }));
+      const sign = getZodiacSign(user.birthDate);
+      if (sign) {
+        const config = getElement(sign);
+        setUser(u => ({ ...u, sign, elementConfig: config }));
+      }
     }
   }, [user.birthDate]);
   
@@ -441,7 +457,7 @@ export default function CalibrationPage() {
 
         <div className="text-center max-w-sm mx-auto space-y-8">
             <p className="font-serif text-lg leading-relaxed text-stone-700 italic">
-              "Now, let us use this key to unlock your personal corner of the cosmos."
+              &quot;Now, let us use this key to unlock your personal corner of the cosmos.&quot;
             </p>
             <button onClick={enterTheEther} className="border border-stone-800 text-stone-800 rounded-full px-6 py-2 text-sm font-bold tracking-widest hover:bg-stone-800 hover:text-white transition-colors">
               [ Enter the Ether ]
@@ -484,5 +500,3 @@ export default function CalibrationPage() {
     </main>
   );
 }
-
-    

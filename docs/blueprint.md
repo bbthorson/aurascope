@@ -1,9 +1,12 @@
 # **App Name**: Aurascopes
 
+## Core Value Proposition:
+Aurascopes is a social feed filtering layer that uses a blend of ancient astrology and modern psychographics to curate a personalized content experience. It allows users to stop letting algorithms guess who they are and instead receive a feed of content that truly resonates with their unique energy.
+
 ## Core Features:
 
-- Calibration Onboarding: Guide users through an interactive onboarding process (The Calibration) to create a psychographic profile via an armillary sphere interface.
-- Planetary Suit Feed: Curate real-time Bluesky posts into "Planetary Suits" based on the user's astrological profile and current needs, using the AT Protocol.
+- Calibration Onboarding: Guide users through an interactive onboarding process (The Calibration) to create a psychographic profile (their "Aurascope").
+- Social Feed Filtering: Curate real-time posts from social feeds (starting with Bluesky) into "Planetary Suits" based on the user's Aurascope and current needs, using the AT Protocol.
 - Post Classification: Employ an AI tool to classify incoming posts into planetary buckets (Mars, Venus, Mercury, Moon, Saturn) based on their content.
 - Vibe Score Matching: Match user profiles (vibe_vector) with relevant posts from the post pool based on vibe_score for personalized content delivery.
 - Grimoire Saving: Allow users to save interesting "cards" i.e. posts to a saved area named "Grimoire".
