@@ -18,6 +18,7 @@ export function getOAuthClient() {
       redirect_uris: [redirectUrl],
       client_name: 'Aurascopes',
       logo_uri: `${window.location.origin}/logo.png`,
+      token_endpoint_auth_method: 'none',
     },
   })
   return oauthClient
