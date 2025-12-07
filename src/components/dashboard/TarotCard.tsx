@@ -6,8 +6,9 @@ import { motion } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import type { Post, VibeVector } from '@/types';
-import { Mars, Venus, Mercury, Moon, Saturn, PlanetIconProps } from '@/components/icons/PlanetIcons';
+import { Mars, Venus, Mercury, Moon, Saturn, PlanetIconProps, Bookmark } from '@/components/icons/PlanetIcons';
 import { cn } from '@/lib/utils';
+import { Button } from '../ui/button';
 
 const planetDetails: { [key: string]: { icon: React.FC<PlanetIconProps>; color: string; style: string, explanation: string } } = {
   Mars: { icon: Mars, color: 'mars', style: 'border-mars text-mars shadow-mars/40', explanation: "This message carries the energy of action and drive." },
@@ -17,7 +18,7 @@ const planetDetails: { [key: string]: { icon: React.FC<PlanetIconProps>; color: 
   Saturn: { icon: Saturn, color: 'saturn', style: 'border-saturn text-saturn shadow-saturn/40', explanation: "This message carries the energy of structure and discipline." },
 };
 
-export default function TarotCard({ post, isStatic = false }: { post: Post; vibeVector: VibeVector; isStatic?: boolean; }) {
+export default function TarotCard({ post, isStatic = false, onSavePost }: { post: Post; vibeVector: VibeVector; isStatic?: boolean; onSavePost?: (post: Post) => void; }) {
   const [isFlipped, setIsFlipped] = useState(false);
   const details = planetDetails[post.planet_label] || planetDetails.Mercury;
   const PlanetIcon = details.icon;
@@ -27,11 +28,22 @@ export default function TarotCard({ post, isStatic = false }: { post: Post; vibe
     setIsFlipped(!isFlipped);
   };
   
-  // For the new static card design, we don't need the flip container.
   if (isStatic) {
     return (
-      <Card className="relative w-full p-6 overflow-hidden rounded-2xl border-2 border-stone-200 bg-white/30 backdrop-blur-sm shadow-lg">
+      <Card className="group relative w-full p-6 overflow-hidden rounded-2xl border-2 border-stone-200 bg-white/30 backdrop-blur-sm shadow-lg">
          <div className="absolute -inset-4 opacity-10" style={{background: `radial-gradient(circle at 10% 20%, hsl(var(--${details.color})) 0%, transparent 50%)`}}></div>
+         
+         {onSavePost && (
+            <Button 
+              size="icon"
+              variant="ghost"
+              className="absolute top-4 right-4 z-20 h-8 w-8 rounded-full text-stone-400 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-stone-800/10 hover:text-stone-700"
+              onClick={() => onSavePost(post)}
+            >
+              <Bookmark className="h-5 w-5" />
+            </Button>
+         )}
+
           <CardContent className="relative z-10 p-0 text-stone-800">
             <p className="text-xl md:text-2xl font-serif leading-relaxed">{post.text}</p>
           </CardContent>

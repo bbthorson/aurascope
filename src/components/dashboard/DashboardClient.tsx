@@ -1,9 +1,9 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { BookMarked, RefreshCw } from 'lucide-react';
+import { BookMarked, RefreshCw, Bookmark } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import type { Post } from '@/types';
@@ -16,6 +16,7 @@ import {
 import Grimoire from '@/components/dashboard/Grimoire';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import SocialFeed from '@/components/community/SocialFeed';
+import { useToast } from '@/hooks/use-toast';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -44,8 +45,34 @@ const itemVariants = {
 
 export default function DashboardClient({ initialPosts, vibeVector, feedPosts }: { initialPosts: Post[]; vibeVector: any; feedPosts: any[] }) {
   const [posts] = useState(initialPosts);
-  const [savedPosts] = useState<Post[]>([]);
+  const [savedPosts, setSavedPosts] = useState<Post[]>([]);
   const router = useRouter();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const storedPosts = localStorage.getItem('aurascopes-grimoire');
+    if (storedPosts) {
+        setSavedPosts(JSON.parse(storedPosts));
+    }
+  }, []);
+
+  const handleSavePost = (postToSave: Post) => {
+    const isAlreadySaved = savedPosts.some(p => p.uri === postToSave.uri);
+    if (isAlreadySaved) {
+        toast({
+            title: "Already in Grimoire",
+            description: "You have already saved this reading.",
+        });
+        return;
+    }
+    const newSavedPosts = [...savedPosts, postToSave];
+    setSavedPosts(newSavedPosts);
+    localStorage.setItem('aurascopes-grimoire', JSON.stringify(newSavedPosts));
+    toast({
+        title: "Reading Saved",
+        description: "The message has been added to your Grimoire.",
+    });
+  };
 
   if (!posts || posts.length === 0) {
     return (
@@ -77,7 +104,7 @@ export default function DashboardClient({ initialPosts, vibeVector, feedPosts }:
         >
           {posts.map((post) => (
             <motion.div key={post.uri} variants={itemVariants}>
-              <TarotCard post={post} vibeVector={vibeVector} isStatic={true} />
+              <TarotCard post={post} vibeVector={vibeVector} isStatic={true} onSavePost={handleSavePost} />
             </motion.div>
           ))}
         </motion.div>
