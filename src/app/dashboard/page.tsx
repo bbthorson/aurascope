@@ -9,7 +9,7 @@ import DashboardClient from '@/components/dashboard/DashboardClient';
 import AuraBackground from '@/components/dashboard/AuraBackground';
 import { useSession } from '@/lib/session-context';
 
-export default function DashboardPage() {
+function Dashboard() {
   const router = useRouter();
   const { session } = useSession();
   const [isReady, setIsReady] = useState(false);
@@ -23,7 +23,7 @@ export default function DashboardPage() {
     }
 
     // If session is loaded and is null, user is not logged in.
-    if (session === undefined) {
+    if (!session) {
       router.replace('/login');
       return;
     }
@@ -52,15 +52,22 @@ export default function DashboardPage() {
 
 
   if (!isReady || !vibeVector) {
-    return <div className="flex h-screen items-center justify-center text-primary bg-background">Loading the cosmos...</div>;
+    // This is the loading state
+    return null;
   }
 
   return (
     <main className="relative min-h-screen w-full overflow-x-hidden bg-[#FDFBF7] text-[#44403C] font-sans">
       <AuraBackground vibe={vibeVector} />
-      <Suspense fallback={<div className="flex h-screen items-center justify-center text-primary">Loading the cosmos...</div>}>
-        <DashboardClient vibeVector={vibeVector} feedPosts={FEED_DATA} archetype={archetype} />
-      </Suspense>
+      <DashboardClient vibeVector={vibeVector} feedPosts={FEED_DATA} archetype={archetype} />
     </main>
   );
+}
+
+export default function DashboardPage() {
+    return (
+        <Suspense fallback={<div className="flex h-screen items-center justify-center text-primary bg-background">Loading the cosmos...</div>}>
+            <Dashboard />
+        </Suspense>
+    )
 }
