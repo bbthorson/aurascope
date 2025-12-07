@@ -2,9 +2,11 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { AtpAgent } from '@atproto/api';
+import { AtpAgent, AtpSessionData, AtpSessionEvent } from '@atproto/api';
+import { OAuthClient } from '@atproto/oauth-client';
 import type { Session } from '@/types';
-import { oauthClient } from './bsky-oauth';
+import { CLIENT_ID } from './bsky-oauth';
+
 
 type SessionContextType = {
   session: Session | undefined;
@@ -23,6 +25,17 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [atp, setAtp] = useState<AtpAgent | undefined>();
 
   useEffect(() => {
+    const oauthClient = new OAuthClient({
+      pdsUrl: 'https://bsky.social',
+      clientMetadata: {
+        client_id: CLIENT_ID,
+        redirect_uris: [`${window.location.origin}/auth/callback`],
+        client_name: 'Aurascopes',
+        logo_uri: `${window.location.origin}/logo.png`,
+        token_endpoint_auth_method: 'none',
+      },
+    });
+
     const updateSession = async () => {
       try {
         const currentSession = await oauthClient.getSession();
