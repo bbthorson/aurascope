@@ -12,15 +12,15 @@ The experience is built around a two-part journey: The Alignment and The Reading
 
 The journey begins with a multi-step onboarding process called **"The Alignment."** This is a deterministic persona generator that uses a "Three Layers of Self" model to create a unique psychographic profile for the user, called a "vibe vector."
 
-*   **Layer 1: The Essence (Zodiac Element):** Based on your birth date, we determine your core element (Fire, Earth, Air, or Water), which sets the aesthetic theme.
-*   **Layer 2: The Polarity (Psychographic Sliders):** Through a series of questions, we measure your energetic polarity (Inward, Balanced, or Outward). This determines the *adjective* of your archetype.
-*   **Layer 3: The Role (Abstract Questions):** Through a set of multiple-choice questions, we determine your dominant role (e.g., Sage, Weaver, Alchemist). This determines the *noun* of your archetype.
+*   **Layer 1: The Essence (Zodiac Element):** Based on your birth date, we determine your core element (Fire, Earth, Air, or Water).
+*   **Layer 2: The Polarity (Psychographic Sliders):** Through a series of questions, we measure your energetic polarity (Inward, Balanced, or Outward).
+*   **Layer 3: The Role (Abstract Questions):** Through a set of multiple-choice questions, we determine your dominant role (e.g., Sage, Weaver, Alchemist).
 
-The result is a unique title like "The Smoldering Alchemist" or "The Breezy Weaver" and a corresponding "vibe vector" that represents your digital aura.
+The result is a unique archetype title like "The Smoldering Alchemist" and a corresponding "vibe vector" that represents your digital aura, which is then used to find resonant content.
 
 ### 2. The Reading
 
-Once your vibe vector is calculated, you "enter the ether." The application uses this vector to match you with relevant content from a mock feed of BlueSky posts.
+Once your vibe vector is calculated, you "enter the ether." The application uses this vector to perform a targeted search on the BlueSky network and classifies the results using AI.
 
 Instead of a feed, you are presented with a focused **Reading** of just three posts that resonate most strongly with your profile. This transforms content consumption from a passive scroll into an act of focused reflection.
 
@@ -33,7 +33,8 @@ This project is built with a modern, component-based architecture.
 *   **Styling:** [Tailwind CSS](https://tailwindcss.com/)
 *   **UI Components:** [ShadCN UI](https://ui.shadcn.com/)
 *   **Animations:** [Framer Motion](https://www.framer.com/motion/)
-*   **AI/Matching Logic:** [Genkit](https://firebase.google.com/docs/genkit) (used for the `matchUserProfilesWithPosts` flow)
+*   **BlueSky Integration:** [@atproto/api](https://www.npmjs.com/package/@atproto/api)
+*   **AI/Matching Logic:** [Genkit](https://firebase.google.com/docs/genkit)
 
 ## Getting Started
 
