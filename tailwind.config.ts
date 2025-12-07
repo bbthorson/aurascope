@@ -1,3 +1,4 @@
+
 import type { Config } from 'tailwindcss';
 
 const config = {
@@ -21,6 +22,7 @@ const config = {
       fontFamily: {
         body: ['var(--font-lato)'],
         headline: ['var(--font-cormorant)'],
+        serif: ['var(--font-cormorant)'],
       },
       colors: {
         border: 'hsl(var(--border))',
@@ -79,12 +81,20 @@ const config = {
         'float': {
             '0%, 100%': { transform: 'translateY(0px)' },
             '50%': { transform: 'translateY(-10px)' },
-        }
+        },
+        'pulse-slow': {
+          '50%': { opacity: '.5' },
+        },
+        'spin-slow-reverse': {
+          to: { transform: 'rotate(-360deg)' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         'float': 'float 6s ease-in-out infinite',
+        'pulse-slow': 'pulse-slow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        'spin-slow-reverse': 'spin-slow-reverse 20s linear infinite',
       },
     },
   },
