@@ -8,7 +8,7 @@ const compat = new FlatCompat();
 
 const eslintConfig = [
   {
-    ignores: [".next/**", "next-env.d.ts"],
+    ignores: [".next/**", "next-env.d.ts", "public/**"],
   },
   ...compat.extends("next/core-web-vitals"),
   {
@@ -33,6 +33,12 @@ const eslintConfig = [
       },
     },
   },
+  {
+    files: ["*.cjs"],
+    rules: {
+      "@typescript-eslint/no-require-imports": "off",
+    },
+  }
 ];
 
 export default eslintConfig;

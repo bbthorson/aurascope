@@ -1,93 +1,24 @@
 
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Feather, Fingerprint, RefreshCw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import zodiacReference from '@/lib/zodiac_reference.json';
+import { useTranslation } from '@/hooks/use-translation';
 
 // ==========================================
-// 1. THE DATA CANVAS (Expanded Logic)
+// 1. TYPE DEFINITIONS
 // ==========================================
 
-const ZODIAC_DATA = {
-  fire: { 
-    element: "Fire", 
-    signs: ["Aries", "Leo", "Sagittarius"], 
-    theme: "from-[#FDFBF7] via-[#FFF7ED] to-[#F5E6D3]", 
-    accent: "text-amber-700",
-    bgAccent: "bg-amber-700",
-    sliders: [
-      { id: "s1", label: "Where does your spirit recharge?", left: "In Silence", right: "In The Spotlight" }, 
-      { id: "s2", label: "When the path is blocked...", left: "I Wait", right: "I Burn Through" }, 
-      { id: "s3", label: "How do you seek truth?", left: "Through Study", right: "Through Experience" }
-    ] 
-  },
-  earth: { 
-    element: "Earth", 
-    signs: ["Taurus", "Virgo", "Capricorn"], 
-    theme: "from-[#FDFBF7] via-[#F0FDF4] to-[#E2E8E4]", 
-    accent: "text-emerald-800", 
-    bgAccent: "bg-emerald-800",
-    sliders: [
-      { id: "s1", label: "How do you view the unknown?", left: "With Caution", right: "With Hunger" }, 
-      { id: "s2", label: "Your ideal connection is...", left: "Deep & Private", right: "Wide & Open" }, 
-      { id: "s3", label: "Your gift to the world is...", left: "Structure", right: "Action" }
-    ] 
-  },
-  air: { 
-    element: "Air", 
-    signs: ["Gemini", "Libra", "Aquarius"], 
-    theme: "from-[#FDFBF7] via-[#F5F3FF] to-[#E0E7FF]", 
-    accent: "text-indigo-800", 
-    bgAccent: "bg-indigo-800",
-    sliders: [
-      { id: "s1", label: "Your mind prefers...", left: "One Deep Truth", right: "Infinite Possibilities" }, 
-      { id: "s2", label: "You respect...", left: "The Ancestors", right: "The Rebels" }, 
-      { id: "s3", label: "In conflict, you are...", left: "The Peacekeeper", right: "The Provocateur" }
-    ] 
-  },
-  water: { 
-    element: "Water", 
-    signs: ["Cancer", "Scorpio", "Pisces"], 
-    theme: "from-[#FDFBF7] via-[#FAF5FF] to-[#EADDFF]", 
-    accent: "text-violet-900", 
-    bgAccent: "bg-violet-900",
-    sliders: [
-      { id: "s1", label: "How do you carry emotion?", left: "I Hold It", right: "I Release It" }, 
-      { id: "s2", label: "Your sanctuary is...", left: "Quiet", right: "Alive" }, 
-      { id: "s3", label: "You navigate by...", left: "Logic", right: "Intuition" }
-    ] 
-  }
-};
-
-const MC_QUESTIONS = [
-  { id: "q1", text: "The week ends. The noise fades. Where do your feet take you?", options: [{ val: "A", text: "To a place of deep listening." }, { val: "B", text: "To a place of shared energy." }, { val: "C", text: "To a place of silence." }, { val: "D", text: "To a place of invention." }] },
-  { id: "q2", text: "Which of these feels heavy with meaning in your hand?", options: [{ val: "A", text: "The knife (Transformation)" }, { val: "B", text: "The lens (Observation)" }, { val: "C", text: "The map (Discovery)" }, { val: "D", text: "The key (Access)" }] },
-  { id: "q3", text: "What do you wish to leave behind?", options: [{ val: "A", text: "Understanding" }, { val: "B", "text": "Beauty" }, { val: "C", text: "Healing" }, { val: "D", text: "Victory" }] }
-];
-
-// The Combinatorial Logic Dictionary
-const ARCHETYPE_DICTIONARY = {
-  adjectives: {
-    Fire: { inward: "Smoldering", balanced: "Glowing", outward: "Blazing" },
-    Earth: { inward: "Rooted", balanced: "Grounded", outward: "Unshakable" },
-    Air:   { inward: "Whispering", balanced: "Breezy", outward: "Tempestuous" },
-    Water: { inward: "Abyssal", balanced: "Flowing", outward: "Tidal" }
-  },
-  nouns: {
-    A: "Sage",       // Wisdom focused
-    B: "Weaver",     // Connection focused
-    C: "Alchemist",  // Transformation focused
-    D: "Sovereign"   // Authority focused
-  },
-  descriptions: {
-    A: "You seek truth above all else. Your path is one of observation and deep synthesis.",
-    B: "You exist in the spaces between people. Your power lies in binding things together.",
-    C: "You are never static. You turn the lead of daily life into the gold of experience.",
-    D: "You bring order to chaos. You do not wait for permission to build your world."
-  }
+type ZodiacData = { [key: string]: { element: string; theme: string; accent: string; bgAccent: string; sliders: Slider[] } };
+type Slider = { id: string; label: string; left: string; right: string };
+type MCQuestion = { id: string; text: string; options: { val: string; text: string }[] };
+type ArchetypeDictionary = {
+  adjectives: { [key: string]: { inward: string; balanced: string; outward: string } };
+  nouns: { [key: string]: string };
+  descriptions: { [key: string]: string };
 };
 
 // ==========================================
@@ -116,18 +47,25 @@ const getZodiacSign = (birthDate: string) => {
   return null;
 };
 
-const getElement = (sign: string) => {
-  if (["Aries", "Leo", "Sagittarius"].includes(sign)) return ZODIAC_DATA.fire;
-  if (["Taurus", "Virgo", "Capricorn"].includes(sign)) return ZODIAC_DATA.earth;
-  if (["Gemini", "Libra", "Aquarius"].includes(sign)) return ZODIAC_DATA.air;
-  return ZODIAC_DATA.water;
-};
-
 // ==========================================
 // 3. MAIN COMPONENT
 // ==========================================
 
 export default function CalibrationPage() {
+  const { t } = useTranslation();
+  const ZODIAC_DATA = t('zodiac') as unknown as ZodiacData;
+  const MC_QUESTIONS = t('mcQuestions') as unknown as MCQuestion[];
+  const ARCHETYPE_DICTIONARY = t('archetypeDictionary') as unknown as ArchetypeDictionary;
+
+
+  const getElement = useCallback((sign: string) => {
+    if (["Aries", "Leo", "Sagittarius"].includes(sign)) return ZODIAC_DATA.fire;
+    if (["Taurus", "Virgo", "Capricorn"].includes(sign)) return ZODIAC_DATA.earth;
+    if (["Gemini", "Libra", "Aquarius"].includes(sign)) return ZODIAC_DATA.air;
+    return ZODIAC_DATA.water;
+  }, [ZODIAC_DATA]);
+
+
   const [step, setStep] = useState(0);
   const router = useRouter();
   
@@ -247,7 +185,7 @@ export default function CalibrationPage() {
         setUser(u => ({ ...u, sign, elementConfig: config }));
       }
     }
-  }, [user.birthDate]);
+  }, [user.birthDate, getElement]);
   
   const handleNext = () => {
     if (step === 2) {
@@ -280,13 +218,13 @@ export default function CalibrationPage() {
   const renderPhase1 = () => (
     <motion.div key="p1" initial={{opacity: 0}} animate={{opacity: 1}} exit={{opacity: 0}} transition={{duration: 1}} className="space-y-12">
       <div className="text-center space-y-4">
-        <h2 className="text-3xl font-serif text-stone-800 tracking-tight">The Alignment</h2>
-        <p className="text-stone-500 font-serif italic text-sm">To know the stars, we must first know you.</p>
+        <h2 className="text-3xl font-serif text-stone-800 tracking-tight">{t('calibration.phase1.title')}</h2>
+        <p className="text-stone-500 font-serif italic text-sm">{t('calibration.phase1.subtitle')}</p>
       </div>
       
       <div className="space-y-8 px-4 max-w-xs mx-auto">
         <div className="group relative">
-            <label className="text-[10px] font-bold tracking-[0.2em] text-stone-400 absolute -top-4 left-0 uppercase">Date of Arrival</label>
+            <label className="text-[10px] font-bold tracking-[0.2em] text-stone-400 absolute -top-4 left-0 uppercase">{t('calibration.phase1.dateOfArrival')}</label>
             <input type="date" className="w-full bg-transparent border-b border-stone-300 py-2 text-stone-800 font-serif text-xl focus:outline-none focus:border-stone-500 transition-colors text-center" 
               onChange={(e) => setUser({...user, birthDate: e.target.value})} 
             />
@@ -294,15 +232,15 @@ export default function CalibrationPage() {
         
         <div className="grid grid-cols-2 gap-8">
             <div className="group relative">
-                <label className="text-[10px] font-bold tracking-[0.2em] text-stone-400 absolute -top-4 left-0 uppercase">Moment</label>
+                <label className="text-[10px] font-bold tracking-[0.2em] text-stone-400 absolute -top-4 left-0 uppercase">{t('calibration.phase1.moment')}</label>
                 <input type="time" className="w-full bg-transparent border-b border-stone-300 py-2 text-stone-800 font-serif text-lg focus:outline-none focus:border-stone-500 transition-colors text-center" 
                    onChange={(e) => setUser({...user, birthTime: e.target.value})} 
                 />
             </div>
             <div className="group relative">
-                <label className="text-[10px] font-bold tracking-[0.2em] text-stone-400 absolute -top-4 left-0 uppercase">Origin</label>
+                <label className="text-[10px] font-bold tracking-[0.2em] text-stone-400 absolute -top-4 left-0 uppercase">{t('calibration.phase1.origin')}</label>
                 <div className="flex items-center justify-center">
-                  <input type="text" placeholder="City or Zip" maxLength={5} className="w-full bg-transparent border-b border-stone-300 py-2 text-stone-800 font-serif text-lg focus:outline-none focus:border-stone-500 transition-colors placeholder:text-stone-300 text-center" />
+                  <input type="text" placeholder={t('calibration.phase1.cityOrZip')} maxLength={5} className="w-full bg-transparent border-b border-stone-300 py-2 text-stone-800 font-serif text-lg focus:outline-none focus:border-stone-500 transition-colors placeholder:text-stone-300 text-center" />
                 </div>
             </div>
         </div>
@@ -310,7 +248,7 @@ export default function CalibrationPage() {
 
       <div className="pt-8 flex justify-center">
         <button disabled={!user.birthDate} onClick={handleNext} className="group flex flex-col items-center gap-3 text-stone-400 hover:text-stone-800 transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
-            <span className="text-[10px] tracking-[0.3em] uppercase font-medium">Begin Alignment</span>
+            <span className="text-[10px] tracking-[0.3em] uppercase font-medium">{t('calibration.phase1.beginAlignment')}</span>
             <Feather size={20} className="group-hover:-translate-y-1 transition-transform duration-700 ease-out" />
         </button>
       </div>
@@ -320,14 +258,14 @@ export default function CalibrationPage() {
   const renderPhase2 = () => (
     <motion.div key="p2" initial={{opacity: 0}} animate={{opacity: 1}} exit={{opacity: 0}} transition={{duration: 1}} className="space-y-12">
       <div className="text-center space-y-3">
-        <h2 className="text-2xl font-serif text-stone-800">Reflecting your {user.sign} nature.</h2>
-        <p className="text-stone-500 text-xs leading-relaxed max-w-xs mx-auto">
-          The stars gave you <span className={`font-semibold ${user.elementConfig.accent}`}>{user.elementConfig.element}</span> energy. <br/>Now, show us how you wield it.
-        </p>
+        <h2 className="text-2xl font-serif text-stone-800">{t('calibration.phase2.reflectingNature', { sign: user.sign })}</h2>
+        <p className="text-stone-500 text-xs leading-relaxed max-w-xs mx-auto"
+          dangerouslySetInnerHTML={{ __html: t('calibration.phase2.elementEnergy', { element: `<span class="font-semibold ${user.elementConfig.accent}">${user.elementConfig.element}</span>` }) }}
+        />
       </div>
 
       <div className="space-y-12 px-2">
-        {user.elementConfig.sliders.map((s) => (
+        {user.elementConfig.sliders.map((s: Slider) => (
           <div key={s.id} className="space-y-5">
             <p className="text-center font-serif text-lg text-stone-700">{s.label}</p>
             <div className="flex items-center gap-4 text-[9px] tracking-[0.15em] text-stone-400 uppercase font-bold">
@@ -361,7 +299,7 @@ export default function CalibrationPage() {
             </svg>
             <Fingerprint size={28} strokeWidth={1} className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 ${holdProgress > 0 ? 'text-stone-800 scale-110' : 'text-stone-300'} transition-all duration-500`} />
         </div>
-        <p className="text-[10px] tracking-[0.25em] text-stone-400 uppercase animate-pulse">Hold to Seal Intention</p>
+        <p className="text-[10px] tracking-[0.25em] text-stone-400 uppercase animate-pulse">{t('calibration.phase2.holdToSeal')}</p>
       </div>
     </motion.div>
   );
@@ -369,12 +307,12 @@ export default function CalibrationPage() {
   const renderPhase3 = () => (
     <motion.div key="p3" initial={{opacity: 0}} animate={{opacity: 1}} exit={{opacity: 0}} transition={{duration: 1}} className="space-y-10">
       <div className="text-center space-y-2">
-        <h2 className="text-2xl font-serif text-stone-800">The Final Threads.</h2>
-        <p className="text-stone-400 text-xs tracking-widest uppercase">Select what calls to you</p>
+        <h2 className="text-2xl font-serif text-stone-800">{t('calibration.phase3.title')}</h2>
+        <p className="text-stone-400 text-xs tracking-widest uppercase">{t('calibration.phase3.subtitle')}</p>
       </div>
 
       <div className="space-y-8">
-        {MC_QUESTIONS.map((q) => (
+        {MC_QUESTIONS.map((q: MCQuestion) => (
           <div key={q.id} className="space-y-4">
             <p className="text-stone-800 font-serif text-lg text-center leading-tight">{q.text}</p>
             <div className="grid grid-cols-1 gap-3">
@@ -404,7 +342,7 @@ export default function CalibrationPage() {
       <div className="pt-8 flex justify-center h-16">
          {(!user.mc.q1 || !user.mc.q2 || !user.mc.q3) && 
             <button disabled className="text-[10px] tracking-[0.3em] uppercase text-stone-400">
-                Reveal The Pattern
+                {t('calibration.phase3.revealPattern')}
             </button>
          }
       </div>
@@ -415,7 +353,7 @@ export default function CalibrationPage() {
     <motion.div key="p4" initial={{opacity: 0}} animate={{opacity: 1}} exit={{opacity: 0}} transition={{duration: 1}} className="space-y-8 w-full">
         <div className="text-center space-y-4">
             <div className="inline-block px-4 py-1 border border-stone-800/20 rounded-full text-[9px] tracking-[0.25em] uppercase text-stone-600 mb-2 bg-white/20 backdrop-blur-sm">
-              Analysis Complete
+              {t('calibration.result.analysisComplete')}
             </div>
             <h2 className="text-4xl md:text-5xl font-serif text-stone-800 leading-tight">{archetype.title}</h2>
             <div className="flex justify-center items-center gap-2 text-stone-500 text-[10px] tracking-[0.2em] uppercase">
@@ -457,15 +395,15 @@ export default function CalibrationPage() {
 
         <div className="text-center max-w-sm mx-auto space-y-8">
             <p className="font-serif text-lg leading-relaxed text-stone-700 italic">
-              &quot;Now, let us use this key to unlock your personal corner of the cosmos.&quot;
+              {t('calibration.result.unlockCosmos')}
             </p>
             <button onClick={enterTheEther} className="border border-stone-800 text-stone-800 rounded-full px-6 py-2 text-sm font-bold tracking-widest hover:bg-stone-800 hover:text-white transition-colors">
-              [ Enter the Ether ]
+              {t('calibration.result.enterTheEther')}
             </button>
             <div className="h-px w-12 bg-stone-300 mx-auto"></div>
             <button onClick={reset} className="flex items-center justify-center gap-2 mx-auto text-stone-400 hover:text-stone-600 transition-colors">
               <RefreshCw size={14} />
-              <span className="text-xs">Start Over</span>
+              <span className="text-xs">{t('calibration.result.startOver')}</span>
             </button>
         </div>
     </motion.div>

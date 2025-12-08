@@ -77,7 +77,7 @@ export default function AurascopesLanding() {
               <div className="group flex gap-6 opacity-50 hover:opacity-100 transition-opacity">
                 <div className="mt-1"><Star className="text-[#D6C0A6]" /></div>
                 <div>
-                  <h3 className="font-serif text-xl mb-2">1. The Origin</h3>
+                  <h3 className="font-serif text-xl mb-2"><span className="select-none">1. </span>The Origin</h3>
                   <p className="text-sm font-light leading-relaxed text-[#78716C]">
                     We calculate your natal chart based on the precise moment and coordinate of your arrival.
                   </p>
@@ -87,7 +87,7 @@ export default function AurascopesLanding() {
               <div className="group flex gap-6 opacity-100 transition-opacity">
                 <div className="mt-1"><Activity className="text-[#A67C52]" /></div>
                 <div>
-                  <h3 className="font-serif text-xl mb-2">2. The Resonance</h3>
+                  <h3 className="font-serif text-xl mb-2"><span className="select-none">2. </span>The Resonance</h3>
                   <p className="text-sm font-light leading-relaxed text-[#78716C]">
                     You adjust the harmonic sliders. If you are a Scorpio, do you seek silence or intensity? You tell us.
                   </p>
@@ -97,7 +97,7 @@ export default function AurascopesLanding() {
               <div className="group flex gap-6 opacity-50 hover:opacity-100 transition-opacity">
                 <div className="mt-1"><Fingerprint className="text-[#D6C0A6]" /></div>
                 <div>
-                  <h3 className="font-serif text-xl mb-2">3. The Pattern</h3>
+                  <h3 className="font-serif text-xl mb-2"><span className="select-none">3. </span>The Pattern</h3>
                   <p className="text-sm font-light leading-relaxed text-[#78716C]">
                     We generate a visual Aurascope—a map of your interests, tailored to your specific energy signature. This Aurascope is then used to filter your social feeds, curating a feed of content that is truly aligned with you.
                   </p>

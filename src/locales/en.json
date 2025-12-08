@@ -1,0 +1,88 @@
+{
+  "calibration": {
+    "phase1": {
+      "title": "The Alignment",
+      "subtitle": "To know the stars, we must first know you.",
+      "dateOfArrival": "Date of Arrival",
+      "moment": "Moment",
+      "origin": "Origin",
+      "cityOrZip": "City or Zip",
+      "beginAlignment": "Begin Alignment"
+    },
+    "phase2": {
+      "reflectingNature": "Reflecting your {{sign}} nature.",
+      "elementEnergy": "The stars gave you <1>{{element}}</1> energy. <br/>Now, show us how you wield it.",
+      "holdToSeal": "Hold to Seal Intention"
+    },
+    "phase3": {
+      "title": "The Final Threads.",
+      "subtitle": "Select what calls to you",
+      "revealPattern": "Reveal The Pattern"
+    },
+    "result": {
+      "analysisComplete": "Analysis Complete",
+      "unlockCosmos": "Now, let us use this key to unlock your personal corner of the cosmos.",
+      "enterTheEther": "[ Enter the Ether ]",
+      "startOver": "Start Over"
+    }
+  },
+  "zodiac": {
+    "fire": {
+      "element": "Fire",
+      "sliders": [
+        { "id": "s1", "label": "Where does your spirit recharge?", "left": "In Silence", "right": "In The Spotlight" },
+        { "id": "s2", "label": "When the path is blocked...", "left": "I Wait", "right": "I Burn Through" },
+        { "id": "s3", "label": "How do you seek truth?", "left": "Through Study", "right": "Through Experience" }
+      ]
+    },
+    "earth": {
+      "element": "Earth",
+      "sliders": [
+        { "id": "s1", "label": "How do you view the unknown?", "left": "With Caution", "right": "With Hunger" },
+        { "id": "s2", "label": "Your ideal connection is...", "left": "Deep & Private", "right": "Wide & Open" },
+        { "id": "s3", "label": "Your gift to the world is...", "left": "Structure", "right": "Action" }
+      ]
+    },
+    "air": {
+      "element": "Air",
+      "sliders": [
+        { "id": "s1", "label": "Your mind prefers...", "left": "One Deep Truth", "right": "Infinite Possibilities" },
+        { "id": "s2", "label": "You respect...", "left": "The Ancestors", "right": "The Rebels" },
+        { "id": "s3", "label": "In conflict, you are...", "left": "The Peacekeeper", "right": "The Provocateur" }
+      ]
+    },
+    "water": {
+      "element": "Water",
+      "sliders": [
+        { "id": "s1", "label": "How do you carry emotion?", "left": "I Hold It", "right": "I Release It" },
+        { "id": "s2", "label": "Your sanctuary is...", "left": "Quiet", "right": "Alive" },
+        { "id": "s3", "label": "You navigate by...", "left": "Logic", "right": "Intuition" }
+      ]
+    }
+  },
+  "mcQuestions": [
+    { "id": "q1", "text": "The week ends. The noise fades. Where do your feet take you?", "options": [{ "val": "A", "text": "To a place of deep listening." }, { "val": "B", "text": "To a place of shared energy." }, { "val": "C", "text": "To a place of silence." }, { "val": "D", "text": "To a place of invention." }] },
+    { "id": "q2", "text": "Which of these feels heavy with meaning in your hand?", "options": [{ "val": "A", "text": "The knife (Transformation)" }, { "val": "B", "text": "The lens (Observation)" }, { "val": "C", "text": "The map (Discovery)" }, { "val": "D", "text": "The key (Access)" }] },
+    { "id": "q3", "text": "What do you wish to leave behind?", "options": [{ "val": "A", "text": "Understanding" }, { "val": "B", "text": "Beauty" }, { "val": "C", "text": "Healing" }, { "val": "D", "text": "Victory" }] }
+  ],
+  "archetypeDictionary": {
+    "adjectives": {
+      "Fire": { "inward": "Smoldering", "balanced": "Glowing", "outward": "Blazing" },
+      "Earth": { "inward": "Rooted", "balanced": "Grounded", "outward": "Unshakable" },
+      "Air":   { "inward": "Whispering", "balanced": "Breezy", "outward": "Tempestuous" },
+      "Water": { "inward": "Abyssal", "balanced": "Flowing", "outward": "Tidal" }
+    },
+    "nouns": {
+      "A": "Sage",
+      "B": "Weaver",
+      "C": "Alchemist",
+      "D": "Sovereign"
+    },
+    "descriptions": {
+      "A": "You seek truth above all else. Your path is one of observation and deep synthesis.",
+      "B": "You exist in the spaces between people. Your power lies in binding things together.",
+      "C": "You are never static. You turn the lead of daily life into the gold of experience.",
+      "D": "You bring order to chaos. You do not wait for permission to build your world."
+    }
+  }
+}

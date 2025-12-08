@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { BookMarked, RefreshCw, Sparkles, LogOut, Orbit, Settings } from 'lucide-react';
+import { BookMarked, RefreshCw, Sparkles, Orbit } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import type { Post, VibeVector } from '@/types';
@@ -21,6 +21,7 @@ import { useSession } from '@/lib/session-context';
 import { classifyBlueskyPost } from '@/ai/flows/classify-bluesky-posts';
 import { matchUserProfilesWithPosts } from '@/ai/flows/match-user-profiles-with-posts';
 import { AppBskyFeedDefs, AppBskyFeedPost } from '@atproto/api';
+import Sidebar from '../ui/sidebar';
 
 
 const containerVariants = {
@@ -55,33 +56,38 @@ const PLANET_KEYWORDS: { [key in keyof VibeVector]: string[] } = {
   saturn: ['work', 'job', 'career', 'productivity', 'discipline', 'finance', 'real estate'],
 };
 
-export default function DashboardClient({ vibeVector, feedPosts, archetype }: { vibeVector: VibeVector; feedPosts: AppBskyFeedDefs.PostView[], archetype: string }) {
+export default function DashboardClient({ vibeVector, archetype }: { vibeVector: VibeVector; archetype: string }) {
   const [readingPosts, setReadingPosts] = useState<Post[]>([]);
+  const [atmospherePosts, setAtmospherePosts] = useState<AppBskyFeedDefs.PostView[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [savedPosts, setSavedPosts] = useState<Post[]>([]);
   const router = useRouter();
   const { toast } = useToast();
-  const { session, atp, logout } = useSession();
+  const { session, atp } = useSession();
 
-  const generateReading = useCallback(async () => {
+  const generateReading = useCallback(async (broadenSearch = false) => {
     if (!atp?.session) return;
     setIsLoading(true);
 
     try {
-        // 1. Determine top planets from vibe vector
-        const sortedVibes = (Object.entries(vibeVector) as [keyof VibeVector, number][])
-            .sort((a, b) => b[1] - a[1]);
+        let searchTerms: string[] = [];
+        if (broadenSearch) {
+            searchTerms = Object.values(PLANET_KEYWORDS).flat();
+        } else {
+            const sortedVibes = (Object.entries(vibeVector) as [keyof VibeVector, number][])
+                .sort((a, b) => b[1] - a[1]);
+            
+            const topPlanet = sortedVibes[0][0];
+            const secondPlanet = sortedVibes[1][0];
+            searchTerms = [...PLANET_KEYWORDS[topPlanet], ...PLANET_KEYWORDS[secondPlanet]];
+        }
         
-        const topPlanet = sortedVibes[0][0];
-        const secondPlanet = sortedVibes[1][0];
-
-        // 2. Create search query from keywords
-        const searchTerms = [...PLANET_KEYWORDS[topPlanet], ...PLANET_KEYWORDS[secondPlanet]];
         const query = searchTerms[Math.floor(Math.random() * searchTerms.length)];
 
         // 3. Search for posts instead of fetching timeline
         const response = await atp.app.bsky.feed.searchPosts({ q: query, limit: 40 });
         const searchedPosts = response.data.posts.filter(p => (p.record as AppBskyFeedPost.Record).text);
+        setAtmospherePosts(searchedPosts);
 
         // 4. Define the classification function for a single post
         const classifyPost = async (p: AppBskyFeedDefs.PostView): Promise<Post | null> => {
@@ -128,17 +134,8 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
   useEffect(() => {
     if (session) {
       generateReading();
-    } else {
-        // If there's no session, we shouldn't be on this page.
-        // Redirect to login after a short delay to allow session check.
-        const timer = setTimeout(() => {
-            if (!session) {
-                router.replace('/login');
-            }
-        }, 1000);
-        return () => clearTimeout(timer);
     }
-  }, [session, generateReading, router]);
+  }, [session, generateReading]);
   
   useEffect(() => {
     const storedPosts = localStorage.getItem('aurascopes-grimoire');
@@ -165,14 +162,9 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
     });
   };
 
-  const handleLogout = () => {
-    logout();
-    router.push('/');
-  }
-
   if (isLoading) {
       return (
-          <div className="flex h-screen w-full flex-col items-center justify-center gap-4 text-center">
+          <div className="flex h-screen w-full flex-col items-center justify-center gap-4 text-center pl-20">
               <Sparkles className="w-12 h-12 text-primary animate-spin-slow" />
               <h2 className="text-2xl font-serif italic text-primary">Generating your Reading...</h2>
               <p className="text-stone-500">The ether is buzzing. Please wait a moment.</p>
@@ -182,49 +174,34 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
 
   if (!isLoading && readingPosts.length === 0) {
     return (
-      <div className="flex h-screen w-full flex-col items-center justify-center gap-4 text-center">
+      <div className="flex h-screen w-full flex-col items-center justify-center gap-4 text-center pl-20">
         <h2 className="text-3xl font-headline text-glow">The Ether is Quiet</h2>
         <p className="text-muted-foreground">We couldn&apos;t find any resonant posts for your vibe right now. <br /> Try again in a bit.</p>
-        <Button onClick={() => generateReading()} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
-          <RefreshCw className="mr-2 h-4 w-4" />
-          Try Again
-        </Button>
+        <div className="flex gap-4">
+            <Button onClick={() => generateReading()} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
+              <RefreshCw className="mr-2 h-4 w-4" />
+              Try Again
+            </Button>
+            <Button onClick={() => generateReading(true)} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
+                <Sparkles className="mr-2 h-4 w-4" />
+                Broaden Search
+            </Button>
+            <Button onClick={() => router.push('/calibration')} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
+                <Orbit className="mr-2 h-4 w-4" />
+                Recalibrate
+            </Button>
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col p-4 sm:p-6 md:p-8">
+    <div className="relative flex min-h-screen w-full flex-col p-4 sm:p-6 md:p-8 pl-28">
+      <Sidebar />
       <header className="relative z-10 w-full max-w-7xl mx-auto py-8 flex justify-between items-start">
         <div>
             <h1 className="font-serif text-5xl italic">Your Reading</h1>
             <p className="text-stone-500 mt-2">A transmission from the cosmos, curated for your unique resonance.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <TooltipProvider>
-              <Tooltip>
-                  <TooltipTrigger asChild>
-                      <Button onClick={() => router.push('/settings')} variant="ghost" size="icon" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
-                          <Settings />
-                      </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                      <p>Settings</p>
-                  </TooltipContent>
-              </Tooltip>
-          </TooltipProvider>
-          <TooltipProvider>
-              <Tooltip>
-                  <TooltipTrigger asChild>
-                      <Button onClick={handleLogout} variant="ghost" size="icon" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
-                          <LogOut />
-                      </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                      <p>Logout</p>
-                  </TooltipContent>
-              </Tooltip>
-          </TooltipProvider>
         </div>
       </header>
 
@@ -249,7 +226,7 @@ export default function DashboardClient({ vibeVector, feedPosts, archetype }: { 
              <AuraProfile archetype={archetype} vibeVector={vibeVector} />
              <div>
                 <h2 className="font-serif text-3xl italic text-stone-600 mb-4">The Atmosphere</h2>
-                <SocialFeed posts={feedPosts.map((post) => ({ post }))} />
+                <SocialFeed posts={atmospherePosts.map((post) => ({ post }))} />
              </div>
           </div>
         </div>

@@ -7,11 +7,11 @@ import type { VibeVector } from '@/types';
 import DashboardClient from '@/components/dashboard/DashboardClient';
 import AuraBackground from '@/components/dashboard/AuraBackground';
 import { useSession } from '@/lib/session-context';
+import { Sparkles } from 'lucide-react';
 
 function Dashboard() {
   const router = useRouter();
   const { session } = useSession();
-  const [isReady, setIsReady] = useState(false);
   const [vibeVector, setVibeVector] = useState<VibeVector | null>(null);
   const [archetype, setArchetype] = useState<string>('');
 
@@ -35,7 +35,6 @@ function Dashboard() {
       try {
         setVibeVector(JSON.parse(storedVector));
         setArchetype(storedArchetype);
-        setIsReady(true);
       } catch (e) {
         console.error('Failed to parse vibe vector from storage', e);
         // Data is corrupted, force recalibration.
@@ -50,15 +49,20 @@ function Dashboard() {
   }, [session, router]);
 
 
-  if (!isReady || !vibeVector) {
-    // This is the loading state
-    return null;
+  if (!vibeVector) {
+    return (
+        <div className="flex h-screen w-full flex-col items-center justify-center gap-4 text-center">
+            <Sparkles className="w-12 h-12 text-primary animate-spin-slow" />
+            <h2 className="text-2xl font-serif italic text-primary">Aligning with the cosmos...</h2>
+            <p className="text-stone-500">Please wait a moment while we prepare your dashboard.</p>
+        </div>
+    );
   }
 
   return (
     <main className="relative min-h-screen w-full overflow-x-hidden bg-[#FDFBF7] text-[#44403C] font-sans">
       <AuraBackground vibe={vibeVector} />
-      <DashboardClient vibeVector={vibeVector} feedPosts={[]} archetype={archetype} />
+      <DashboardClient vibeVector={vibeVector} archetype={archetype} />
     </main>
   );
 }

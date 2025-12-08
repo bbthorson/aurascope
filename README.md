@@ -24,6 +24,15 @@ Once your vibe vector is calculated, you "enter the ether." The application uses
 
 Instead of a feed, you are presented with a focused **Reading** of just three posts that resonate most strongly with your profile. This transforms content consumption from a passive scroll into an act of focused reflection.
 
+The dashboard also includes an **Atmosphere** feed, which provides a broader stream of content based on your energetic profile.
+
+## Features
+
+*   **Persistent Navigation:** A sidebar provides easy access to the dashboard, settings, and grimoire.
+*   **Populated "Atmosphere" Feed:** The social feed on the dashboard now shows the posts that are fetched from Bluesky.
+*   **Settings Page:** The settings page allows users to recalibrate their `vibeVector`.
+*   **Enhanced "Empty State" for Readings:** When no reading is found, the user is presented with more options, including "Try Again", "Broaden Search", and "Recalibrate".
+
 ## Tech Stack
 
 This project is built with a modern, component-based architecture.
