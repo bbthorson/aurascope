@@ -18,10 +18,9 @@ import SocialFeed from '@/components/community/SocialFeed';
 import AuraProfile from '@/components/dashboard/AuraProfile';
 import { useToast } from '@/hooks/use-toast';
 import { useSession } from '@/lib/session-context';
-import { classifyBlueskyPost } from '@/ai/flows/classify-bluesky-posts';
-import { matchUserProfilesWithPosts } from '@/ai/flows/match-user-profiles-with-posts';
 import { AppBskyFeedDefs, AppBskyFeedPost } from '@atproto/api';
 import Sidebar from '../ui/sidebar';
+import { FeedManager } from '@/lib/feed-manager';
 
 
 const containerVariants = {
@@ -48,14 +47,6 @@ const itemVariants = {
   },
 };
 
-const PLANET_KEYWORDS: { [key in keyof VibeVector]: string[] } = {
-  mars: ['challenge', 'fitness', 'startup', 'hustle', 'protest', 'energy', 'debate'],
-  venus: ['art', 'music', 'beautiful', 'love', 'relationship', 'design', 'poetry'],
-  mercury: ['meme', 'funny', 'shitpost', 'weird', 'tech', 'science', 'news'],
-  moon: ['mental health', 'feeling', 'family', 'food', 'cozy', 'memory', 'dream'],
-  saturn: ['work', 'job', 'career', 'productivity', 'discipline', 'finance', 'real estate'],
-};
-
 export default function DashboardClient({ vibeVector, archetype }: { vibeVector: VibeVector; archetype: string }) {
   const [readingPosts, setReadingPosts] = useState<Post[]>([]);
   const [atmospherePosts, setAtmospherePosts] = useState<AppBskyFeedDefs.PostView[]>([]);
@@ -65,64 +56,31 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
   const { toast } = useToast();
   const { session, atp } = useSession();
 
-  const generateReading = useCallback(async (broadenSearch = false) => {
-    if (!atp?.session) return;
+  const generateReading = useCallback(async () => {
+    if (!atp?.session || !atp) return;
     setIsLoading(true);
 
     try {
-        let searchTerms: string[] = [];
-        if (broadenSearch) {
-            searchTerms = Object.values(PLANET_KEYWORDS).flat();
-        } else {
-            const sortedVibes = (Object.entries(vibeVector) as [keyof VibeVector, number][])
-                .sort((a, b) => b[1] - a[1]);
-            
-            const topPlanet = sortedVibes[0][0];
-            const secondPlanet = sortedVibes[1][0];
-            searchTerms = [...PLANET_KEYWORDS[topPlanet], ...PLANET_KEYWORDS[secondPlanet]];
-        }
+        const feedManager = new FeedManager(atp);
+
+        // 1. Ingest (Aggregate)
+        // Fetch posts from timeline and cohort feeds
+        const aggregatedPosts = await feedManager.aggregateFeeds({ limit: 50 });
         
-        const query = searchTerms[Math.floor(Math.random() * searchTerms.length)];
+        // Convert to simplified view for Atmosphere if needed, or just use as is
+        // We filter out posts without text
+        const validPosts = aggregatedPosts.filter(p =>
+          (p.post.record as AppBskyFeedPost.Record)?.text
+        );
 
-        // 3. Search for posts instead of fetching timeline
-        const response = await atp.app.bsky.feed.searchPosts({ q: query, limit: 40 });
-        const searchedPosts = response.data.posts.filter(p => (p.record as AppBskyFeedPost.Record).text);
-        setAtmospherePosts(searchedPosts);
+        setAtmospherePosts(validPosts.map(p => p.post));
 
-        // 4. Define the classification function for a single post
-        const classifyPost = async (p: AppBskyFeedDefs.PostView): Promise<Post | null> => {
-            try {
-                const result = await classifyBlueskyPost({ text: (p.record as AppBskyFeedPost.Record).text });
-                return {
-                    uri: p.uri,
-                    text: (p.record as AppBskyFeedPost.Record).text,
-                    created_at: (p.record as AppBskyFeedPost.Record).createdAt,
-                    planet_label: result.planetLabel as Post['planet_label'],
-                    vibe_score: result.vibeScore,
-                    author: {
-                        handle: p.author.handle,
-                        displayName: p.author.displayName,
-                        avatar: p.author.avatar,
-                    }
-                };
-            } catch (e) {
-                console.error("Error classifying post:", e);
-                return null;
-            }
-        };
-        
-        // 5. Classify posts in parallel
-        const classificationPromises = searchedPosts.map(classifyPost);
-        const classifiedPosts = (await Promise.all(classificationPromises)).filter((p): p is Post => p !== null);
+        // 2. Curate (Score/Filter)
+        // This replaces the search & manual classification loop
+        const curatedPosts = await feedManager.curateFeed(validPosts, vibeVector);
 
-        // 6. Match posts with vibe vector
-        const matchedPosts = await matchUserProfilesWithPosts({
-            userVibeVector: vibeVector,
-            posts: classifiedPosts,
-        });
-
-        // 7. Set the reading with the top 3 matches
-        setReadingPosts(matchedPosts.slice(0, 3) as Post[]);
+        // 3. Set the reading
+        setReadingPosts(curatedPosts.slice(0, 3));
 
     } catch (error) {
       console.error("Failed to generate reading:", error);
