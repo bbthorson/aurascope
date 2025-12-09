@@ -7,7 +7,17 @@
    - Network:      http://192.168.0.2:3000
 
  ✓ Starting...
- ✓ Ready in 1502ms
- ○ Compiling /dashboard ...
- ✓ Compiled /dashboard in 15.2s
- GET /dashboard 200 in 17818ms
+Attention: Next.js now collects completely anonymous telemetry regarding usage.
+This information is used to shape Next.js' roadmap and prioritize features.
+You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+https://nextjs.org/telemetry
+
+ ✓ Ready in 1566ms
+ ○ Compiling /login ...
+ ✓ Compiled /login in 9.3s
+ GET /login 200 in 10828ms
+ ○ Compiling /verify-ui ...
+ ✓ Compiled /verify-ui in 3.3s
+ GET /verify-ui 200 in 4184ms
+ GET /login 200 in 258ms
+ GET /verify-ui 200 in 911ms
