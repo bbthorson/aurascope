@@ -30,8 +30,11 @@ function Login() {
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      identifier: '',
-      password: '',
+      // CAUTION: process.env.NEXT_PUBLIC_* variables are exposed to the browser.
+      // Use these ONLY for local development/testing to pre-fill credentials.
+      // Do NOT set these in a production build if you don't want them exposed.
+      identifier: process.env.NEXT_PUBLIC_BSKY_HANDLE || '',
+      password: process.env.NEXT_PUBLIC_BSKY_PASSWORD || '',
     },
   });
   
