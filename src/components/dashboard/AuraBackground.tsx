@@ -31,7 +31,7 @@ export default function AuraBackground({ vibe, isFullScreen = false }: { vibe: V
   
   return (
     <motion.div
-      className={cn("absolute inset-0 z-0 overflow-hidden", isFullScreen && "transition-opacity duration-1000")}
+      className={cn("fixed inset-0 z-0 overflow-hidden", isFullScreen && "transition-opacity duration-1000")}
       initial={isFullScreen ? { opacity: 0, scale: 0.2 } : { opacity: 1, scale: 1 }}
       animate={isFullScreen ? { opacity: 1, scale: 1 } : {}}
       transition={isFullScreen ? { duration: 1.5, ease: [0.22, 1, 0.36, 1] } : {}}

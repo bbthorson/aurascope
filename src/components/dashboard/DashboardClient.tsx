@@ -19,7 +19,6 @@ import AuraProfile from '@/components/dashboard/AuraProfile';
 import { useToast } from '@/hooks/use-toast';
 import { useSession } from '@/lib/session-context';
 import { AppBskyFeedDefs, AppBskyFeedPost } from '@atproto/api';
-import Sidebar from '../ui/sidebar';
 import { FeedManager } from '@/lib/feed-manager';
 
 
@@ -127,8 +126,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
 
   if (isLoading) {
       return (
-          <div className="relative flex min-h-screen w-full flex-col p-8 pl-28">
-            <Sidebar />
+          <div className="relative flex min-h-screen w-full flex-col p-8">
             <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
                 <Sparkles className="w-12 h-12 text-primary animate-spin-slow" />
                 <h2 className="text-2xl font-serif italic text-primary">Generating your Reading...</h2>
@@ -140,8 +138,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
 
   if (!isLoading && readingPosts.length === 0) {
     return (
-      <div className="relative flex min-h-screen w-full flex-col p-8 pl-28">
-        <Sidebar />
+      <div className="relative flex min-h-screen w-full flex-col p-8">
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
             <h2 className="text-3xl font-headline text-glow">The Ether is Quiet</h2>
             <p className="text-muted-foreground">We couldn&apos;t find any resonant posts for your vibe right now. <br /> Try again in a bit.</p>
@@ -165,8 +162,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
   }
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col p-8 pl-28">
-      <Sidebar />
+    <div className="relative flex min-h-screen w-full flex-col p-8">
       <header className="relative z-10 w-full max-w-7xl mx-auto py-8 flex justify-between items-start">
         <div>
             <h1 className="font-serif text-5xl italic">Your Reading</h1>
