@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { BookMarked, MessageCircle } from 'lucide-react';
 import type { Post } from '@/types';
 import { Mars, Venus, Mercury, Moon, Saturn, PlanetIconProps } from '@/components/icons/PlanetIcons';
+import Image from 'next/image';
 
 const cardFlipVariants = {
     front: {
@@ -98,7 +99,22 @@ export default function TarotCard({ post, isStatic = false, onSavePost }: { post
                     onClick={handleCardClick}
                 >
                      <div className="absolute inset-0 bg-grid-slate-900/[0.05]"></div>
-                     <div className="flex-grow p-8 overflow-y-auto">
+                     <div className="flex-grow p-8 overflow-y-auto flex flex-col">
+                        <div className="flex items-center gap-3 mb-4">
+                            {post.author.avatar && (
+                                <Image
+                                    src={post.author.avatar}
+                                    alt={post.author.displayName || post.author.handle}
+                                    width={32}
+                                    height={32}
+                                    className="rounded-full border border-stone-800/20"
+                                />
+                            )}
+                            <div className="flex flex-col">
+                                <span className="text-sm font-semibold text-stone-200">{post.author.displayName || post.author.handle}</span>
+                                <span className="text-xs text-stone-400">@{post.author.handle}</span>
+                            </div>
+                        </div>
                         <p className="text-lg leading-loose font-serif text-stone-300">{post.text}</p>
                     </div>
                     {!isStatic && (

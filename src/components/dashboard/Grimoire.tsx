@@ -10,6 +10,7 @@ import type { Post } from '@/types';
 import { Mars, Venus, Mercury, Moon, Saturn, PlanetIconProps } from '@/components/icons/PlanetIcons';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '../ui/card';
+import Image from 'next/image';
 
 const planetDetails: { [key: string]: { icon: React.FC<PlanetIconProps>; } } = {
   Mars: { icon: Mars },
@@ -36,7 +37,21 @@ export default function Grimoire({ savedPosts }: { savedPosts: Post[] }) {
               const PlanetIcon = details.icon;
               return (
                  <Card key={post.uri} className="p-4 bg-secondary/30">
-                  <p className="mb-4">{post.text}</p>
+                    <div className="flex items-center gap-2 mb-3">
+                        {post.author.avatar && (
+                             <Image
+                                src={post.author.avatar}
+                                alt={post.author.displayName || post.author.handle}
+                                width={24}
+                                height={24}
+                                className="rounded-full"
+                            />
+                        )}
+                        <span className="text-xs text-muted-foreground font-semibold">
+                            {post.author.displayName || post.author.handle}
+                        </span>
+                    </div>
+                  <p className="mb-4 text-sm">{post.text}</p>
                   <div className="flex items-center justify-between">
                     <Badge variant="outline">{post.planet_label}</Badge>
                     <PlanetIcon className="h-5 w-5 text-muted-foreground" />
@@ -49,7 +64,7 @@ export default function Grimoire({ savedPosts }: { savedPosts: Post[] }) {
           <div className="flex h-full items-center justify-center text-center text-muted-foreground">
             Your Grimoire is empty.
             <br />
-            Swipe right on cards to save them.
+            Flip a Tarot card and save it to your Grimoire.
           </div>
         )}
       </ScrollArea>

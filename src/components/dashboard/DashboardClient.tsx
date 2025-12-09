@@ -169,40 +169,52 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
 
   if (isLoading) {
       return (
-          <div className="flex h-screen w-full flex-col items-center justify-center gap-4 text-center pl-20">
-              <Sparkles className="w-12 h-12 text-primary animate-spin-slow" />
-              <h2 className="text-2xl font-serif italic text-primary">Generating your Reading...</h2>
-              <p className="text-stone-500">The ether is buzzing. Please wait a moment.</p>
+          <div className="relative flex min-h-screen w-full flex-col p-4 sm:p-6 md:p-8 pl-0 md:pl-28">
+            <div className="hidden md:block">
+              <Sidebar />
+            </div>
+            <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+                <Sparkles className="w-12 h-12 text-primary animate-spin-slow" />
+                <h2 className="text-2xl font-serif italic text-primary">Generating your Reading...</h2>
+                <p className="text-stone-500">The ether is buzzing. Please wait a moment.</p>
+            </div>
           </div>
       )
   }
 
   if (!isLoading && readingPosts.length === 0) {
     return (
-      <div className="flex h-screen w-full flex-col items-center justify-center gap-4 text-center pl-20">
-        <h2 className="text-3xl font-headline text-glow">The Ether is Quiet</h2>
-        <p className="text-muted-foreground">We couldn&apos;t find any resonant posts for your vibe right now. <br /> Try again in a bit.</p>
-        <div className="flex gap-4">
-            <Button onClick={() => generateReading()} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
-              <RefreshCw className="mr-2 h-4 w-4" />
-              Try Again
-            </Button>
-            <Button onClick={() => generateReading(true)} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
-                <Sparkles className="mr-2 h-4 w-4" />
-                Broaden Search
-            </Button>
-            <Button onClick={() => router.push('/calibration')} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
-                <Orbit className="mr-2 h-4 w-4" />
-                Recalibrate
-            </Button>
+      <div className="relative flex min-h-screen w-full flex-col p-4 sm:p-6 md:p-8 pl-0 md:pl-28">
+        <div className="hidden md:block">
+            <Sidebar />
+        </div>
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+            <h2 className="text-3xl font-headline text-glow">The Ether is Quiet</h2>
+            <p className="text-muted-foreground">We couldn&apos;t find any resonant posts for your vibe right now. <br /> Try again in a bit.</p>
+            <div className="flex gap-4">
+                <Button onClick={() => generateReading()} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
+                <RefreshCw className="mr-2 h-4 w-4" />
+                Try Again
+                </Button>
+                <Button onClick={() => generateReading(true)} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
+                    <Sparkles className="mr-2 h-4 w-4" />
+                    Broaden Search
+                </Button>
+                <Button onClick={() => router.push('/calibration')} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
+                    <Orbit className="mr-2 h-4 w-4" />
+                    Recalibrate
+                </Button>
+            </div>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col p-4 sm:p-6 md:p-8 pl-28">
-      <Sidebar />
+    <div className="relative flex min-h-screen w-full flex-col p-4 sm:p-6 md:p-8 pl-0 md:pl-28">
+      <div className="hidden md:block">
+        <Sidebar />
+      </div>
       <header className="relative z-10 w-full max-w-7xl mx-auto py-8 flex justify-between items-start">
         <div>
             <h1 className="font-serif text-5xl italic">Your Reading</h1>
