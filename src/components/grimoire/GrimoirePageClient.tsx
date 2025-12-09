@@ -88,7 +88,7 @@ export default function GrimoirePageClient() {
     };
 
     return (
-        <div className="relative flex min-h-screen w-full flex-col p-8 bg-[#050505]">
+        <div className="relative flex w-full flex-col p-8">
             <header className="relative z-10 w-full max-w-7xl mx-auto py-8 mb-8">
                 <h1 className="font-serif text-5xl italic text-stone-200">Grimoire</h1>
                 <p className="text-stone-500 mt-2">A collection of the energies you&apos;ve chosen to keep.</p>

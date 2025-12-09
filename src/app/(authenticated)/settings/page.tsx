@@ -8,7 +8,7 @@ export default function SettingsPage() {
   const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] text-[#44403C] font-sans">
+    <div>
       <header className="p-8 flex items-center gap-4">
         <h1 className="text-2xl font-serif italic">Settings</h1>
       </header>

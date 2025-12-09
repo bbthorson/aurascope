@@ -60,7 +60,7 @@ function Dashboard() {
   }
 
   return (
-    <main className="relative min-h-screen w-full overflow-x-hidden bg-[#FDFBF7] text-[#44403C] font-sans">
+    <main className="relative w-full overflow-x-hidden">
       <AuraBackground vibe={vibeVector} />
       <DashboardClient vibeVector={vibeVector} archetype={archetype} />
     </main>
