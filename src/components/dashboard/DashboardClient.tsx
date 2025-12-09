@@ -99,6 +99,11 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
                     created_at: (p.record as AppBskyFeedPost.Record).createdAt,
                     planet_label: result.planetLabel as Post['planet_label'],
                     vibe_score: result.vibeScore,
+                    author: {
+                        handle: p.author.handle,
+                        displayName: p.author.displayName,
+                        avatar: p.author.avatar,
+                    }
                 };
             } catch (e) {
                 console.error("Error classifying post:", e);

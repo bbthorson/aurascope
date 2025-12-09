@@ -26,6 +26,11 @@ export type Post = {
   planet_label: 'Mars' | 'Venus' | 'Mercury' | 'Moon' | 'Saturn';
   vibe_score: number;
   created_at: string;
+  author: {
+    handle: string;
+    displayName?: string;
+    avatar?: string;
+  };
 };
 
 export type Session = AtpSessionData;
