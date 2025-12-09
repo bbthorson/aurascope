@@ -90,7 +90,7 @@ export default function TarotCard({ post, isStatic = false, onSavePost }: { post
                         This was selected for its <span className="text-current font-bold">{post.planet_label}</span> energy.
                     </p>
                     <p className="relative z-10 mt-4 text-muted-foreground">{details.explanation}</p>
-                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs text-muted-foreground">Click to flip back</div>
+                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs text-muted-foreground">Click to reveal reading</div>
                </Card>
 
                 {/* Back of the card */}
@@ -120,12 +120,12 @@ export default function TarotCard({ post, isStatic = false, onSavePost }: { post
                     {!isStatic && (
                         <div className="flex-shrink-0 flex items-center justify-center gap-2 p-4 border-t border-stone-800/20 bg-black/10">
                             {onSavePost && 
-                                <Button onClick={() => onSavePost(post)} variant="ghost" size="sm" className="rounded-full text-stone-400 hover:bg-white/10 hover:text-white">
+                                <Button onClick={(e) => { e.stopPropagation(); onSavePost(post); }} variant="ghost" size="sm" className="rounded-full text-stone-400 hover:bg-white/10 hover:text-white">
                                     <BookMarked className="mr-2 h-4 w-4" />
                                     Save to Grimoire
                                 </Button>
                             }
-                           <Button asChild variant="ghost" size="sm" className="rounded-full text-stone-400 hover:bg-white/10 hover:text-white">
+                           <Button asChild variant="ghost" size="sm" className="rounded-full text-stone-400 hover:bg-white/10 hover:text-white" onClick={(e) => e.stopPropagation()}>
                                 <a href={`https://bsky.app/profile/${post.author.handle}/post/${post.uri.split('/').pop()}`} target="_blank" rel="noopener noreferrer">
                                     <MessageCircle className="mr-2 h-4 w-4" />
                                     View on Bluesky
@@ -133,7 +133,7 @@ export default function TarotCard({ post, isStatic = false, onSavePost }: { post
                             </Button>
                         </div>
                     )}
-                     <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs text-muted-foreground">Click to flip</div>
+                     <div className="absolute top-4 left-1/2 -translate-x-1/2 text-xs text-muted-foreground">Click to flip back</div>
                 </Card>
             </motion.div>
         </div>

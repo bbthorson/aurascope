@@ -184,7 +184,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
         >
           {readingPosts.map((post) => (
             <motion.div key={post.uri} variants={itemVariants}>
-              <TarotCard post={post} isStatic={true} onSavePost={handleSavePost} />
+              <TarotCard post={post} onSavePost={handleSavePost} />
             </motion.div>
           ))}
         </motion.div>
