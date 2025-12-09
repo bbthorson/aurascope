@@ -28,6 +28,11 @@ const MatchUserProfilesWithPostsInputSchema = z.object({
         planet_label: z.string(),
         vibe_score: z.number(),
         created_at: z.string(),
+        author: z.object({
+          handle: z.string(),
+          displayName: z.string().optional(),
+          avatar: z.string().optional(),
+        }),
       })
     )
     .describe('The list of posts to match against the user profile.'),
@@ -41,6 +46,11 @@ const MatchUserProfilesWithPostsOutputSchema = z.array(
     planet_label: z.string(),
     vibe_score: z.number(),
     created_at: z.string(),
+    author: z.object({
+      handle: z.string(),
+      displayName: z.string().optional(),
+      avatar: z.string().optional(),
+    }),
   })
 );
 export type MatchUserProfilesWithPostsOutput = z.infer<typeof MatchUserProfilesWithPostsOutputSchema>;
