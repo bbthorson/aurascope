@@ -89,10 +89,8 @@ export default function GrimoirePageClient() {
     };
 
     return (
-        <div className="relative flex min-h-screen w-full flex-col p-4 sm:p-6 md:p-8 pl-0 md:pl-28 bg-[#050505]">
-            <div className="hidden md:block">
-                <SidebarComponent />
-            </div>
+        <div className="relative flex min-h-screen w-full flex-col p-8 pl-28 bg-[#050505]">
+            <SidebarComponent />
 
             <header className="relative z-10 w-full max-w-7xl mx-auto py-8 mb-8">
                 <h1 className="font-serif text-5xl italic text-stone-200">Grimoire</h1>
