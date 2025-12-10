@@ -2,13 +2,12 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import type { FC } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { BookMarked, MessageCircle } from 'lucide-react';
 import type { Post } from '@/types';
-import { Mars, Venus, Mercury, Moon, Saturn, PlanetIconProps } from '@/components/icons/PlanetIcons';
 import Image from 'next/image';
+import { getPlanetDetails } from '@/lib/planet-utils';
 
 const cardFlipVariants = {
     front: {
@@ -19,49 +18,11 @@ const cardFlipVariants = {
     },
 };
 
-const PLANET_DETAILS: {
-    [key: string]: {
-        icon: FC<PlanetIconProps>;
-        color: string;
-        style: string;
-        explanation: string;
-    };
-} = {
-    Mars: {
-        icon: Mars,
-        color: 'red-500',
-        style: 'shadow-lg shadow-red-500/20',
-        explanation: 'Energetic and assertive, Mars brings themes of action, conflict, and ambition.',
-    },
-    Venus: {
-        icon: Venus,
-        color: 'pink-400',
-        style: 'shadow-lg shadow-pink-400/20',
-        explanation: 'The planet of love and beauty, Venus governs harmony, relationships, and aesthetics.',
-    },
-    Mercury: {
-        icon: Mercury,
-        color: 'yellow-500',
-        style: 'shadow-lg shadow-yellow-500/20',
-        explanation: 'Communication is Mercury’s domain, ruling over intellect, expression, and travel.',
-    },
-    Moon: {
-        icon: Moon,
-        color: 'sky-300',
-        style: 'shadow-lg shadow-sky-300/20',
-        explanation: 'Representing our inner world, the Moon influences emotions, instincts, and memory.',
-    },
-    Saturn: {
-        icon: Saturn,
-        color: 'stone-500',
-        style: 'shadow-lg shadow-stone-500/20',
-        explanation: 'Saturn is the planet of structure and discipline, teaching lessons of responsibility and commitment.',
-    },
-};
-
 export default function TarotCard({ post, isStatic = false, onSavePost }: { post: Post, isStatic?: boolean, onSavePost?: (post: Post) => void }) {
     const [isFlipped, setIsFlipped] = useState(false);
-    const details = PLANET_DETAILS[post.planet_label];
+
+    // Use the shared utility
+    const details = getPlanetDetails(post.planet_label);
     const PlanetIcon = details.icon;
 
     const handleCardClick = () => {
@@ -84,10 +45,33 @@ export default function TarotCard({ post, isStatic = false, onSavePost }: { post
                     onClick={handleCardClick}
                 >
                     <div className="absolute inset-0 bg-grid-slate-900/[0.05]"></div>
-                    <div className="absolute -inset-2 opacity-20" style={{background: `radial-gradient(circle at 30% 80%, hsl(var(--${details.color})) 0%, transparent 40%)`}}></div>
-                    <PlanetIcon className="h-16 w-16 mb-6" />
+                    {/* Note: In previous version, details.color was used in inline style.
+                        planet-utils defines color like 'red-500'.
+                        We can reconstruct the gradient if we want, or rely on details.style shadow.
+                        For consistency with new components, we might want to use CSS vars, but TarotCard is legacy/list view style.
+                        Let's keep the gradient but use the CSS variable approach if we can,
+                        OR map 'red-500' to a color.
+                        The previous code was: `hsl(var(--${details.color}))`.
+                        Since `details.color` is `red-500` in the new utils (same as old local const),
+                        this implies `--red-500` exists.
+                        Wait, `CardDeck` uses `--mars` etc.
+                        If `globals.css` does NOT have `--red-500`, the old TarotCard code was broken or I misread it.
+
+                        Old TarotCard:
+                        `style={{background: radial-gradient(circle at 30% 80%, hsl(var(--${details.color})) 0%, transparent 40%)}}`
+
+                        If `details.color` is "red-500", then `var(--red-500)`.
+                        Does Tailwind create `--red-500`? No, not by default.
+
+                        However, `planet-utils` has `color: 'red-500'`.
+                        I'll try to maintain the same logic. If it was working, it stays working.
+                        If not, I should probably switch to using the planet variable which I know exists (`--mars`).
+                    */}
+                    <div className="absolute -inset-2 opacity-20" style={{background: `radial-gradient(circle at 30% 80%, hsl(var(--${post.planet_label.toLowerCase()})) 0%, transparent 40%)`}}></div>
+
+                    <PlanetIcon className="h-16 w-16 mb-6" style={{ color: `hsl(var(--${post.planet_label.toLowerCase()}))` }} />
                     <p className="relative z-10 text-lg leading-loose font-headline">
-                        This was selected for its <span className="text-current font-bold">{post.planet_label}</span> energy.
+                        This was selected for its <span className="font-bold" style={{ color: `hsl(var(--${post.planet_label.toLowerCase()}))` }}>{post.planet_label}</span> energy.
                     </p>
                     <p className="relative z-10 mt-4 text-muted-foreground">{details.explanation}</p>
                     <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs text-muted-foreground">Click to reveal reading</div>

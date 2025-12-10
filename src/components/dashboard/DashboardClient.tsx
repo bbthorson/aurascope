@@ -1,12 +1,15 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { BookMarked, RefreshCw, Sparkles, Orbit } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import type { Post, VibeVector } from '@/types';
-import TarotCard from '@/components/dashboard/TarotCard';
+// Removed unused TarotCard import
+// import TarotCard from '@/components/dashboard/TarotCard';
+import CardDeck from '@/components/dashboard/CardDeck';
+import RitualCard from '@/components/dashboard/RitualCard';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -58,6 +61,10 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
   // Local state for the vibe vector so it can evolve
   const [localVibeVector, setLocalVibeVector] = useState<VibeVector>(vibeVector);
 
+  // Ritual State
+  const [activeCardIndex, setActiveCardIndex] = useState<number | null>(null);
+  const [processedCardIds, setProcessedCardIds] = useState<string[]>([]);
+
   const router = useRouter();
   const { toast } = useToast();
   const { session, atp } = useSession();
@@ -65,16 +72,15 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
   const generateReading = useCallback(async () => {
     if (!atp?.session || !atp) return;
     setIsLoading(true);
+    setProcessedCardIds([]); // Reset processed cards on new reading
 
     try {
       const feedManager = new FeedManager(atp);
 
       // 1. Ingest (Aggregate)
-      // Fetch posts from timeline and cohort feeds
       const aggregatedPosts = await feedManager.aggregateFeeds({ limit: 50 });
 
       // Convert to simplified view for Atmosphere if needed, or just use as is
-      // We filter out posts without text
       const validPosts = aggregatedPosts.filter(p =>
         (p.post.record as AppBskyFeedPost.Record)?.text
       );
@@ -82,7 +88,6 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
       setAtmospherePosts(validPosts.map(p => p.post));
 
       // 2. Curate (Score/Filter)
-      // Use localVibeVector here so subsequent readings reflect the "shift"
       const curatedPosts = await feedManager.curateFeed(validPosts, localVibeVector);
 
       // 3. Set the reading
@@ -112,12 +117,10 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
       setSavedPosts(JSON.parse(storedPosts));
     }
 
-    // Check for stored session vibe vector updates
     const storedVibe = sessionStorage.getItem('vibeVector');
     if (storedVibe) {
       try {
         const parsed = JSON.parse(storedVibe);
-        // Ensure it has the keys we expect
         if (typeof parsed.mars === 'number') {
           setLocalVibeVector(parsed);
         }
@@ -129,20 +132,20 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
 
   const handleSavePost = (postToSave: Post) => {
     const isAlreadySaved = savedPosts.some(p => p.uri === postToSave.uri);
-    if (isAlreadySaved) {
-      toast({
-        title: "Already in Grimoire",
-        description: "You have already saved this reading.",
-      });
-      return;
+    if (!isAlreadySaved) {
+        const newSavedPosts = [...savedPosts, postToSave];
+        setSavedPosts(newSavedPosts);
+        localStorage.setItem('aurascopes-grimoire', JSON.stringify(newSavedPosts));
+        toast({
+            title: "Reading Saved",
+            description: "The message has been added to your Grimoire.",
+        });
+    } else {
+        toast({
+            title: "Already in Grimoire",
+            description: "You have already saved this reading.",
+        });
     }
-    const newSavedPosts = [...savedPosts, postToSave];
-    setSavedPosts(newSavedPosts);
-    localStorage.setItem('aurascopes-grimoire', JSON.stringify(newSavedPosts));
-    toast({
-      title: "Reading Saved",
-      description: "The message has been added to your Grimoire.",
-    });
   };
 
   const handleInteraction = (post: AppBskyFeedDefs.PostView, type: 'like' | 'repost' | 'reply') => {
@@ -158,8 +161,6 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
       }
     }
 
-    // If we can't detect a planet, we might distribute the boost or just skip
-    // For now, let's boost "Moon" (Emotion/Intuition) as a fallback for general engagement
     if (!detectedPlanet) detectedPlanet = 'moon';
 
     // 2. Calculate Boost
@@ -186,18 +187,42 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
         }
       }
 
-      // Persist
       sessionStorage.setItem('vibeVector', JSON.stringify(next));
 
       return next;
     });
 
-    // 4. Feedback
     toast({
       title: "Your Aura Shifts...",
       description: `Engagement with ${detectedPlanet} energy has altered your resonance.`,
     });
   };
+
+  // Ritual Handlers
+  const filteredCards = readingPosts.filter(p => !processedCardIds.includes(p.uri));
+
+  const handleCardClick = (index: number) => {
+      // The deck displays `filteredCards`. Index 0 is the top card.
+      setActiveCardIndex(index);
+  };
+
+  const handleKeep = () => {
+    if (activeCardIndex !== null && filteredCards[activeCardIndex]) {
+        const card = filteredCards[activeCardIndex];
+        handleSavePost(card);
+        setProcessedCardIds(prev => [...prev, card.uri]);
+        setActiveCardIndex(null);
+    }
+  };
+
+  const handleRelease = () => {
+    if (activeCardIndex !== null && filteredCards[activeCardIndex]) {
+        const card = filteredCards[activeCardIndex];
+        setProcessedCardIds(prev => [...prev, card.uri]);
+        setActiveCardIndex(null);
+    }
+  };
+
 
   if (isLoading) {
     return (
@@ -211,8 +236,10 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
     )
   }
 
+  // If readingPosts is empty initially
   if (!isLoading && readingPosts.length === 0) {
-    return (
+     // ... (Existing empty state logic)
+     return (
       <div className="relative flex min-h-[90vh] w-full flex-col items-center justify-center p-8">
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
           <h2 className="text-3xl font-headline text-glow">The Ether is Quiet</h2>
@@ -236,6 +263,8 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
     )
   }
 
+  const isRitualComplete = processedCardIds.length >= readingPosts.length && readingPosts.length > 0;
+
   return (
     <div className="relative flex w-full flex-col">
       <header className="relative z-10 w-full max-w-7xl mx-auto py-8 flex justify-between items-start">
@@ -249,32 +278,49 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
       <div className="relative z-10 flex flex-col lg:grid lg:grid-cols-2 w-full max-w-7xl mx-auto gap-16">
 
         {/* Section 1: The Altar (Top on Mobile, Left on Desktop) */}
-        {/* Mobile: min-h-[90vh] to dominate view. Desktop: standard block */}
-        <div className="flex flex-col min-h-[90vh] lg:min-h-0 lg:block">
-           <motion.div
-            className="flex flex-col gap-8 justify-center h-full"
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-          >
-            {readingPosts.map((post) => (
-              <motion.div key={post.uri} variants={itemVariants}>
-                <TarotCard post={post} onSavePost={handleSavePost} />
-              </motion.div>
-            ))}
+        <div className="flex flex-col min-h-[50vh] lg:min-h-[70vh] justify-center">
+           <AnimatePresence mode="wait">
+            {!isRitualComplete ? (
+               <motion.div
+                key="deck"
+                className="flex flex-col gap-8 justify-center h-full"
+                variants={containerVariants}
+                initial="hidden"
+                animate="visible"
+                exit={{ opacity: 0, scale: 0.9 }}
+              >
+                <CardDeck cards={filteredCards} onCardClick={handleCardClick} />
 
-            {/* Action Buttons inside Altar for mobile context */}
-            <div className="flex items-center justify-center gap-4 py-8 lg:hidden">
-                 <Button onClick={() => generateReading()} variant="outline" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
-                  <RefreshCw className="mr-2 h-4 w-4" />
-                  New Reading
-                </Button>
-                 <Button onClick={() => router.push('/calibration')} variant="outline" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
-                  <Orbit className="mr-2 h-4 w-4" />
-                  Recalibrate
-                </Button>
-            </div>
-          </motion.div>
+                {/* Mobile Actions */}
+                <div className="flex items-center justify-center gap-4 py-8 lg:hidden">
+                    {/* ... actions ... */}
+                     <Button onClick={() => generateReading()} variant="outline" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
+                      <RefreshCw className="mr-2 h-4 w-4" />
+                      New Reading
+                    </Button>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="complete"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex flex-col items-center justify-center text-center gap-6"
+              >
+                  <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-stone-800 to-stone-900 flex items-center justify-center shadow-[0_0_30px_rgba(255,255,255,0.1)]">
+                      <Sparkles className="w-10 h-10 text-stone-200" />
+                  </div>
+                  <div>
+                    <h2 className="text-3xl font-serif italic text-stone-200">Ritual Complete</h2>
+                    <p className="text-stone-500 mt-2">The energies have been acknowledged.</p>
+                  </div>
+                   <Button onClick={() => generateReading()} variant="outline" className="rounded-full mt-4">
+                      <RefreshCw className="mr-2 h-4 w-4" />
+                      Draw Again
+                   </Button>
+              </motion.div>
+            )}
+           </AnimatePresence>
         </div>
 
         {/* Section 2: The Atmosphere (Bottom on Mobile, Right on Desktop) */}
@@ -317,6 +363,17 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
           Recalibrate
         </Button>
       </footer>
+
+      {/* Ritual Modal */}
+      <AnimatePresence>
+        {activeCardIndex !== null && filteredCards[activeCardIndex] && (
+            <RitualCard
+                post={filteredCards[activeCardIndex]}
+                onKeep={handleKeep}
+                onRelease={handleRelease}
+            />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
