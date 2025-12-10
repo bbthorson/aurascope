@@ -2,6 +2,7 @@
 
 // import { usePathname } from 'next/navigation';
 import Sidebar from '@/components/ui/sidebar';
+import { BottomNav } from '@/components/ui/bottom-nav';
 import { cn } from '@/lib/utils';
 
 export default function AuthenticatedLayout({
@@ -11,10 +12,14 @@ export default function AuthenticatedLayout({
 }) {
   return (
     <>
-      <Sidebar />
+      <div className="hidden md:flex">
+        <Sidebar />
+      </div>
+      <BottomNav />
       <div
         className={cn(
-          "pl-28 p-8 min-h-screen w-full font-sans transition-colors duration-500",
+          "min-h-screen w-full font-sans transition-colors duration-500",
+          "p-8 md:pl-28 pb-24 md:pb-8",
           "bg-[#FDFBF7] text-[#44403C]"
         )}
       >
