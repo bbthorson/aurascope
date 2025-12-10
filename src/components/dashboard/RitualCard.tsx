@@ -1,13 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, Star, Ghost } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Star, Ghost } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { getPlanetDetails } from '@/lib/planet-utils';
 import type { Post } from '@/types';
 import Image from 'next/image';
+import ParticleExplosion from '@/components/ui/particle-explosion';
 
 interface RitualCardProps {
     post: Post;
@@ -22,16 +23,40 @@ const cardFlipVariants = {
 
 export default function RitualCard({ post, onKeep, onRelease }: RitualCardProps) {
     const [isFlipped, setIsFlipped] = useState(false);
+    const [isKeeping, setIsKeeping] = useState(false);
     const details = getPlanetDetails(post.planet_label);
     const PlanetIcon = details.icon;
     const planetVar = `--${post.planet_label.toLowerCase()}`;
 
     const handleFlip = () => {
-        setIsFlipped(true);
+        if (!isKeeping) {
+            setIsFlipped(true);
+        }
     };
+
+    const handleKeep = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        setIsKeeping(true);
+    };
+
+    const handleExplosionComplete = () => {
+        setIsKeeping(false);
+        onKeep();
+    }
+
+    // Determine target direction based on screen width (simple heuristic)
+    // This runs on client side only effectively
+    const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 768;
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+            {isKeeping && (
+                <ParticleExplosion
+                    color={`hsl(var(${planetVar}))`}
+                    onComplete={handleExplosionComplete}
+                    targetDirection={isDesktop ? 'left' : 'bottom'}
+                />
+            )}
             <motion.div
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -115,7 +140,7 @@ export default function RitualCard({ post, onKeep, onRelease }: RitualCardProps)
                             <Button
                                 variant="outline"
                                 className="flex-1 bg-transparent border-stone-700 text-stone-400 hover:bg-stone-800 hover:text-stone-200"
-                                onClick={onRelease}
+                                onClick={(e) => { e.stopPropagation(); onRelease(); }}
                             >
                                 <Ghost className="mr-2 h-4 w-4" />
                                 Release
@@ -123,7 +148,7 @@ export default function RitualCard({ post, onKeep, onRelease }: RitualCardProps)
                             <Button
                                 variant="default"
                                 className="flex-1 bg-stone-100 text-stone-900 hover:bg-white"
-                                onClick={onKeep}
+                                onClick={handleKeep}
                             >
                                 <Star className="mr-2 h-4 w-4" />
                                 Keep

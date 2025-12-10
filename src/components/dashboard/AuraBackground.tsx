@@ -38,18 +38,18 @@ export default function AuraBackground({ vibe, isFullScreen = false }: { vibe: V
     >
       <motion.div
         className="absolute -inset-1/2"
-        style={{
-          background: `radial-gradient(ellipse at center, ${getGradientStops()})`,
-        }}
+        initial={false}
         animate={{
+          background: `radial-gradient(ellipse at center, ${getGradientStops()})`,
           scale: [1, 1.2, 1],
           rotate: [0, -10, 0],
           opacity: [0.1, 0.2, 0.1],
         }}
         transition={{
-          duration: 20,
-          repeat: Infinity,
-          ease: "easeInOut",
+          background: { duration: 10, ease: "linear" }, // Slow transition for color
+          scale: { duration: 20, repeat: Infinity, ease: "easeInOut" },
+          rotate: { duration: 20, repeat: Infinity, ease: "easeInOut" },
+          opacity: { duration: 20, repeat: Infinity, ease: "easeInOut" },
         }}
       />
       <div className="absolute inset-0 bg-background/50 backdrop-blur-3xl"></div>
