@@ -37,18 +37,18 @@ const containerVariants = {
   },
 };
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      type: 'spring',
-      stiffness: 100,
-      damping: 12,
-    },
-  },
-};
+// const itemVariants = {
+//   hidden: { opacity: 0, y: 20 },
+//   visible: {
+//     opacity: 1,
+//     y: 0,
+//     transition: {
+//       type: 'spring',
+//       stiffness: 100,
+//       damping: 12,
+//     },
+//   },
+// };
 
 
 
@@ -60,6 +60,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
 
   // Local state for the vibe vector so it can evolve
   const [localVibeVector, setLocalVibeVector] = useState<VibeVector>(vibeVector);
+  const [accumulatedVibeShift, setAccumulatedVibeShift] = useState<Partial<VibeVector>>({});
 
   // Ritual State
   const [activeCardIndex, setActiveCardIndex] = useState<number | null>(null);
@@ -171,31 +172,43 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
       case 'repost': boostAmount = 0.10; break;
     }
 
-    // 3. Update Vector
-    setLocalVibeVector(prev => {
-      const next = { ...prev };
-      if (detectedPlanet) {
-        next[detectedPlanet] += boostAmount;
+    // 3. Update Vector (Damped)
+    if (detectedPlanet) {
+      // Update accumulation first
+      const newAccumulation = { ...accumulatedVibeShift };
+      newAccumulation[detectedPlanet] = (newAccumulation[detectedPlanet] || 0) + boostAmount;
+      setAccumulatedVibeShift(newAccumulation);
+
+      // Check threshold (e.g., > 0.1 total shift)
+      const currentShift = newAccumulation[detectedPlanet] || 0;
+      if (currentShift > 0.1) {
+          // Apply change to actual vector
+          setLocalVibeVector(prev => {
+            const next = { ...prev };
+            next[detectedPlanet!] += currentShift;
+
+            // Normalize
+            const total = Object.values(next).reduce((sum, v) => sum + v, 0);
+            if (total > 0) {
+              for (const key in next) {
+                next[key as keyof VibeVector] /= total;
+                next[key as keyof VibeVector] = parseFloat(next[key as keyof VibeVector].toFixed(3));
+              }
+            }
+            sessionStorage.setItem('vibeVector', JSON.stringify(next));
+            return next;
+          });
+
+          // Reset accumulation for this planet
+          newAccumulation[detectedPlanet] = 0;
+          setAccumulatedVibeShift(newAccumulation);
+
+           toast({
+            title: "Your Aura Shifts...",
+            description: `Engagement with ${detectedPlanet} energy has altered your resonance.`,
+          });
       }
-
-      // Normalize
-      const total = Object.values(next).reduce((sum, v) => sum + v, 0);
-      if (total > 0) {
-        for (const key in next) {
-          next[key as keyof VibeVector] /= total;
-          next[key as keyof VibeVector] = parseFloat(next[key as keyof VibeVector].toFixed(3));
-        }
-      }
-
-      sessionStorage.setItem('vibeVector', JSON.stringify(next));
-
-      return next;
-    });
-
-    toast({
-      title: "Your Aura Shifts...",
-      description: `Engagement with ${detectedPlanet} energy has altered your resonance.`,
-    });
+    }
   };
 
   // Ritual Handlers
