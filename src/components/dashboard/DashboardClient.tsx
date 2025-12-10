@@ -60,7 +60,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
 
   const router = useRouter();
   const { toast } = useToast();
-  const { session, atp, logout } = useSession();
+  const { session, atp } = useSession();
 
   const generateReading = useCallback(async () => {
     if (!atp?.session || !atp) return;
@@ -244,14 +244,9 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
           <p className="text-stone-500 mt-2">A transmission from the cosmos, curated for your unique resonance.</p>
         </div>
         {session && (
-          <div className="flex flex-col items-end gap-2">
-            <div className="text-right">
-              <p className="text-sm font-medium text-stone-900">Authenticated as</p>
-              <p className="text-sm text-stone-500">@{session.handle}</p>
-            </div>
-            <Button variant="ghost" size="sm" onClick={logout} className="text-stone-500 hover:text-stone-900">
-              Sign out
-            </Button>
+          <div className="text-right">
+            <p className="text-sm font-medium text-stone-900">Authenticated as</p>
+            <p className="text-sm text-stone-500">@{session.handle}</p>
           </div>
         )}
       </header>
