@@ -1,6 +1,6 @@
 
-import { Post, VibeVector } from '@/types';
-import DashboardClient from '@/components/dashboard/DashboardClient';
+import { Post } from '@/types';
+
 import SocialFeed from '@/components/community/SocialFeed';
 import TarotCard from '@/components/dashboard/TarotCard';
 import Grimoire from '@/components/dashboard/Grimoire';
@@ -21,13 +21,7 @@ export default function VerifyUI() {
         },
     };
 
-    const mockVibeVector: VibeVector = {
-        mars: 0.8,
-        venus: 0.2,
-        mercury: 0.1,
-        moon: 0.5,
-        saturn: 0.3,
-    };
+
 
     return (
         <div className="p-8 bg-stone-100 min-h-screen space-y-8">
@@ -37,7 +31,7 @@ export default function VerifyUI() {
                 <h2 className="text-xl font-semibold">Tarot Card (Front & Back)</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <TarotCard post={mockPost} />
-                    <TarotCard post={{...mockPost, planet_label: 'Venus'}} />
+                    <TarotCard post={{ ...mockPost, planet_label: 'Venus' }} />
                 </div>
             </section>
 
@@ -45,23 +39,26 @@ export default function VerifyUI() {
                 <h2 className="text-xl font-semibold">Social Feed</h2>
                 <div className="max-w-md">
                     <SocialFeed posts={[
-                        { post: {
-                            uri: mockPost.uri,
-                            cid: 'cid',
-                            author: mockPost.author,
-                            record: { text: mockPost.text, createdAt: mockPost.created_at } as any,
-                            indexedAt: mockPost.created_at,
-                            likeCount: 10,
-                            replyCount: 2,
-                            repostCount: 5,
-                        } }
+                        {
+                            post: {
+                                uri: mockPost.uri,
+                                cid: 'cid',
+                                author: { ...mockPost.author, did: 'did:plc:mock' },
+                                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                                record: { text: mockPost.text, createdAt: mockPost.created_at } as any,
+                                indexedAt: mockPost.created_at,
+                                likeCount: 10,
+                                replyCount: 2,
+                                repostCount: 5,
+                            }
+                        }
                     ]} />
                 </div>
             </section>
 
             <section className="space-y-4">
                 <h2 className="text-xl font-semibold">Grimoire</h2>
-                 <Dialog>
+                <Dialog>
                     <DialogTrigger asChild>
                         <Button>Open Grimoire</Button>
                     </DialogTrigger>

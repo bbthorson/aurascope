@@ -30,47 +30,392 @@
     "fire": {
       "element": "Fire",
       "sliders": [
-        { "id": "s1", "label": "Where does your spirit recharge?", "left": "In Silence", "right": "In The Spotlight" },
-        { "id": "s2", "label": "When the path is blocked...", "left": "I Wait", "right": "I Burn Through" },
-        { "id": "s3", "label": "How do you seek truth?", "left": "Through Study", "right": "Through Experience" }
+        {
+          "id": "s1",
+          "label": "Where does your spirit recharge?",
+          "left": "In Silence",
+          "right": "In The Spotlight"
+        },
+        {
+          "id": "s2",
+          "label": "When the path is blocked...",
+          "left": "I Wait",
+          "right": "I Burn Through"
+        },
+        {
+          "id": "s3",
+          "label": "How do you seek truth?",
+          "left": "Through Study",
+          "right": "Through Experience"
+        }
       ]
     },
     "earth": {
       "element": "Earth",
       "sliders": [
-        { "id": "s1", "label": "How do you view the unknown?", "left": "With Caution", "right": "With Hunger" },
-        { "id": "s2", "label": "Your ideal connection is...", "left": "Deep & Private", "right": "Wide & Open" },
-        { "id": "s3", "label": "Your gift to the world is...", "left": "Structure", "right": "Action" }
+        {
+          "id": "s1",
+          "label": "How do you view the unknown?",
+          "left": "With Caution",
+          "right": "With Hunger"
+        },
+        {
+          "id": "s2",
+          "label": "Your ideal connection is...",
+          "left": "Deep & Private",
+          "right": "Wide & Open"
+        },
+        {
+          "id": "s3",
+          "label": "Your gift to the world is...",
+          "left": "Structure",
+          "right": "Action"
+        }
       ]
     },
     "air": {
       "element": "Air",
       "sliders": [
-        { "id": "s1", "label": "Your mind prefers...", "left": "One Deep Truth", "right": "Infinite Possibilities" },
-        { "id": "s2", "label": "You respect...", "left": "The Ancestors", "right": "The Rebels" },
-        { "id": "s3", "label": "In conflict, you are...", "left": "The Peacekeeper", "right": "The Provocateur" }
+        {
+          "id": "s1",
+          "label": "Your mind prefers...",
+          "left": "One Deep Truth",
+          "right": "Infinite Possibilities"
+        },
+        {
+          "id": "s2",
+          "label": "You respect...",
+          "left": "The Ancestors",
+          "right": "The Rebels"
+        },
+        {
+          "id": "s3",
+          "label": "In conflict, you are...",
+          "left": "The Peacekeeper",
+          "right": "The Provocateur"
+        }
       ]
     },
     "water": {
       "element": "Water",
       "sliders": [
-        { "id": "s1", "label": "How do you carry emotion?", "left": "I Hold It", "right": "I Release It" },
-        { "id": "s2", "label": "Your sanctuary is...", "left": "Quiet", "right": "Alive" },
-        { "id": "s3", "label": "You navigate by...", "left": "Logic", "right": "Intuition" }
+        {
+          "id": "s1",
+          "label": "How do you carry emotion?",
+          "left": "I Hold It",
+          "right": "I Release It"
+        },
+        {
+          "id": "s2",
+          "label": "Your sanctuary is...",
+          "left": "Quiet",
+          "right": "Alive"
+        },
+        {
+          "id": "s3",
+          "label": "You navigate by...",
+          "left": "Logic",
+          "right": "Intuition"
+        }
       ]
     }
   },
-  "mcQuestions": [
-    { "id": "q1", "text": "The week ends. The noise fades. Where do your feet take you?", "options": [{ "val": "A", "text": "To a place of deep listening." }, { "val": "B", "text": "To a place of shared energy." }, { "val": "C", "text": "To a place of silence." }, { "val": "D", "text": "To a place of invention." }] },
-    { "id": "q2", "text": "Which of these feels heavy with meaning in your hand?", "options": [{ "val": "A", "text": "The knife (Transformation)" }, { "val": "B", "text": "The lens (Observation)" }, { "val": "C", "text": "The map (Discovery)" }, { "val": "D", "text": "The key (Access)" }] },
-    { "id": "q3", "text": "What do you wish to leave behind?", "options": [{ "val": "A", "text": "Understanding" }, { "val": "B", "text": "Beauty" }, { "val": "C", "text": "Healing" }, { "val": "D", "text": "Victory" }] }
-  ],
+  "mcQuestions": {
+    "fire": [
+      {
+        "id": "q1",
+        "text": "The spark has caught. How do you feed the fire?",
+        "options": [
+          {
+            "val": "A",
+            "text": "Carefully, with structure."
+          },
+          {
+            "val": "B",
+            "text": "Wildly, with everything I have."
+          },
+          {
+            "val": "C",
+            "text": "Steadily, ensuring it lasts."
+          },
+          {
+            "val": "D",
+            "text": "I let it burn what it will."
+          }
+        ]
+      },
+      {
+        "id": "q2",
+        "text": "You are leading the charge. What do you look for?",
+        "options": [
+          {
+            "val": "A",
+            "text": "The quickest path."
+          },
+          {
+            "val": "B",
+            "text": "The most glory."
+          },
+          {
+            "val": "C",
+            "text": "The strongest allies."
+          },
+          {
+            "val": "D",
+            "text": "The hidden advantage."
+          }
+        ]
+      },
+      {
+        "id": "q3",
+        "text": "The energy fades. What remains?",
+        "options": [
+          {
+            "val": "A",
+            "text": "Ash."
+          },
+          {
+            "val": "B",
+            "text": "Warmth."
+          },
+          {
+            "val": "C",
+            "text": "A clear path."
+          },
+          {
+            "val": "D",
+            "text": "The memory of light."
+          }
+        ]
+      }
+    ],
+    "earth": [
+      {
+        "id": "q1",
+        "text": "The foundation is laid. What is the next step?",
+        "options": [
+          {
+            "val": "A",
+            "text": "Test the strength."
+          },
+          {
+            "val": "B",
+            "text": "Build higher."
+          },
+          {
+            "val": "C",
+            "text": "Invite others in."
+          },
+          {
+            "val": "D",
+            "text": "Plant the garden."
+          }
+        ]
+      },
+      {
+        "id": "q2",
+        "text": "A storm approaches. How do you prepare?",
+        "options": [
+          {
+            "val": "A",
+            "text": "Reinforce the walls."
+          },
+          {
+            "val": "B",
+            "text": "Stockpile resources."
+          },
+          {
+            "val": "C",
+            "text": "Stand your ground."
+          },
+          {
+            "val": "D",
+            "text": "Adapt the structure."
+          }
+        ]
+      },
+      {
+        "id": "q3",
+        "text": "The work is done. What is the reward?",
+        "options": [
+          {
+            "val": "A",
+            "text": "Legacy."
+          },
+          {
+            "val": "B",
+            "text": "Comfort."
+          },
+          {
+            "val": "C",
+            "text": "Respect."
+          },
+          {
+            "val": "D",
+            "text": "Silence."
+          }
+        ]
+      }
+    ],
+    "air": [
+      {
+        "id": "q1",
+        "text": "The idea takes flight. Where does it go?",
+        "options": [
+          {
+            "val": "A",
+            "text": "To the highest peak."
+          },
+          {
+            "val": "B",
+            "text": "To the farthest horizon."
+          },
+          {
+            "val": "C",
+            "text": "Into the minds of others."
+          },
+          {
+            "val": "D",
+            "text": "It changes form entirely."
+          }
+        ]
+      },
+      {
+        "id": "q2",
+        "text": "The conversation stalls. What do you introduce?",
+        "options": [
+          {
+            "val": "A",
+            "text": "A new fact."
+          },
+          {
+            "val": "B",
+            "text": "A joke."
+          },
+          {
+            "val": "C",
+            "text": "A shocking connection."
+          },
+          {
+            "val": "D",
+            "text": "A deeper question."
+          }
+        ]
+      },
+      {
+        "id": "q3",
+        "text": "The wind changes. What do you do?",
+        "options": [
+          {
+            "val": "A",
+            "text": "Adjust the sails."
+          },
+          {
+            "val": "B",
+            "text": "Ride the current."
+          },
+          {
+            "val": "C",
+            "text": "Analyze the source."
+          },
+          {
+            "val": "D",
+            "text": "Become the storm."
+          }
+        ]
+      }
+    ],
+    "water": [
+      {
+        "id": "q1",
+        "text": "The current pulls. Do you resist?",
+        "options": [
+          {
+            "val": "A",
+            "text": "Never. I flow."
+          },
+          {
+            "val": "B",
+            "text": "Only if it leads to danger."
+          },
+          {
+            "val": "C",
+            "text": "I anchor myself."
+          },
+          {
+            "val": "D",
+            "text": "I dive deeper."
+          }
+        ]
+      },
+      {
+        "id": "q2",
+        "text": "Someone is hurting. What do you offer?",
+        "options": [
+          {
+            "val": "A",
+            "text": "Presence."
+          },
+          {
+            "val": "B",
+            "text": "Advice."
+          },
+          {
+            "val": "C",
+            "text": "Distraction."
+          },
+          {
+            "val": "D",
+            "text": "Reflection."
+          }
+        ]
+      },
+      {
+        "id": "q3",
+        "text": "The mystery deepens. What do you trust?",
+        "options": [
+          {
+            "val": "A",
+            "text": "My gut."
+          },
+          {
+            "val": "B",
+            "text": "My heart."
+          },
+          {
+            "val": "C",
+            "text": "The signs."
+          },
+          {
+            "val": "D",
+            "text": "The silence."
+          }
+        ]
+      }
+    ]
+  },
   "archetypeDictionary": {
     "adjectives": {
-      "Fire": { "inward": "Smoldering", "balanced": "Glowing", "outward": "Blazing" },
-      "Earth": { "inward": "Rooted", "balanced": "Grounded", "outward": "Unshakable" },
-      "Air":   { "inward": "Whispering", "balanced": "Breezy", "outward": "Tempestuous" },
-      "Water": { "inward": "Abyssal", "balanced": "Flowing", "outward": "Tidal" }
+      "Fire": {
+        "inward": "Smoldering",
+        "balanced": "Glowing",
+        "outward": "Blazing"
+      },
+      "Earth": {
+        "inward": "Rooted",
+        "balanced": "Grounded",
+        "outward": "Unshakable"
+      },
+      "Air": {
+        "inward": "Whispering",
+        "balanced": "Breezy",
+        "outward": "Tempestuous"
+      },
+      "Water": {
+        "inward": "Abyssal",
+        "balanced": "Flowing",
+        "outward": "Tidal"
+      }
     },
     "nouns": {
       "A": "Sage",
