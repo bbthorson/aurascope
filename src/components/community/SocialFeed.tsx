@@ -1,13 +1,14 @@
+'use client';
 
 import { MessageCircle, Repeat, Heart } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { FeedViewPost } from '@atproto/api/dist/client/types/app/bsky/feed/defs';
 import Image from 'next/image';
-import { AppBskyFeedPost, AppBskyEmbedImages } from '@atproto/api';
+import { AppBskyFeedPost, AppBskyEmbedImages, AppBskyFeedDefs } from '@atproto/api';
 import { formatDistanceToNow } from 'date-fns';
 
 // Simple Render Component for the Feed
-export default function SocialFeed({ posts }: { posts: FeedViewPost[] }) {
+export default function SocialFeed({ posts, onInteraction }: { posts: FeedViewPost[], onInteraction?: (post: AppBskyFeedDefs.PostView, type: 'like' | 'repost' | 'reply') => void }) {
     return (
         <div className="space-y-4 w-full max-w-sm mx-auto h-[70vh] overflow-y-auto pr-4">
             {posts.map(post => {
@@ -40,15 +41,24 @@ export default function SocialFeed({ posts }: { posts: FeedViewPost[] }) {
                                 )}
 
                                 <div className="mt-3 flex gap-6 text-stone-400">
-                                    <div className="flex items-center gap-1 text-xs hover:text-stone-600 cursor-pointer">
+                                    <button
+                                        onClick={() => onInteraction?.(post.post, 'reply')}
+                                        className="flex items-center gap-1 text-xs hover:text-stone-600 cursor-pointer transition-colors"
+                                    >
                                         <MessageCircle size={12} /> {post.post.replyCount || 0}
-                                    </div>
-                                    <div className="flex items-center gap-1 text-xs hover:text-stone-600 cursor-pointer">
+                                    </button>
+                                    <button
+                                        onClick={() => onInteraction?.(post.post, 'repost')}
+                                        className="flex items-center gap-1 text-xs hover:text-stone-600 cursor-pointer transition-colors"
+                                    >
                                         <Repeat size={12} /> {post.post.repostCount || 0}
-                                    </div>
-                                    <div className="flex items-center gap-1 text-xs hover:text-stone-600 cursor-pointer">
+                                    </button>
+                                    <button
+                                        onClick={() => onInteraction?.(post.post, 'like')}
+                                        className="flex items-center gap-1 text-xs hover:text-stone-600 cursor-pointer transition-colors"
+                                    >
                                         <Heart size={12} /> {post.post.likeCount || 0}
-                                    </div>
+                                    </button>
                                 </div>
                             </div>
                         </div>
