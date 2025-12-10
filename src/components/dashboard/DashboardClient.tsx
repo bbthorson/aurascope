@@ -201,7 +201,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
 
   if (isLoading) {
     return (
-      <div className="relative flex w-full flex-col p-8">
+      <div className="relative flex min-h-[90vh] w-full flex-col items-center justify-center p-8">
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
           <Sparkles className="w-12 h-12 text-primary animate-spin-slow" />
           <h2 className="text-2xl font-serif italic text-primary">Generating your Reading...</h2>
@@ -213,7 +213,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
 
   if (!isLoading && readingPosts.length === 0) {
     return (
-      <div className="relative flex w-full flex-col p-8">
+      <div className="relative flex min-h-[90vh] w-full flex-col items-center justify-center p-8">
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
           <h2 className="text-3xl font-headline text-glow">The Ether is Quiet</h2>
           <p className="text-muted-foreground">We couldn&apos;t find any resonant posts for your vibe right now. <br /> Try again in a bit.</p>
@@ -245,24 +245,41 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
         </div>
       </header>
 
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 w-full max-w-7xl mx-auto gap-16">
-        {/* Left Column: The Reading */}
-        <motion.div
-          className="flex flex-col gap-8"
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-        >
-          {readingPosts.map((post) => (
-            <motion.div key={post.uri} variants={itemVariants}>
-              <TarotCard post={post} onSavePost={handleSavePost} />
-            </motion.div>
-          ))}
-        </motion.div>
+      {/* Main Grid: Vertical on Mobile, Side-by-Side on Desktop */}
+      <div className="relative z-10 flex flex-col lg:grid lg:grid-cols-2 w-full max-w-7xl mx-auto gap-16">
 
-        {/* Right Column: The Atmosphere */}
-        <div className="hidden lg:block relative">
-          <div className="sticky top-8 space-y-8">
+        {/* Section 1: The Altar (Top on Mobile, Left on Desktop) */}
+        {/* Mobile: min-h-[90vh] to dominate view. Desktop: standard block */}
+        <div className="flex flex-col min-h-[90vh] lg:min-h-0 lg:block">
+           <motion.div
+            className="flex flex-col gap-8 justify-center h-full"
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+          >
+            {readingPosts.map((post) => (
+              <motion.div key={post.uri} variants={itemVariants}>
+                <TarotCard post={post} onSavePost={handleSavePost} />
+              </motion.div>
+            ))}
+
+            {/* Action Buttons inside Altar for mobile context */}
+            <div className="flex items-center justify-center gap-4 py-8 lg:hidden">
+                 <Button onClick={() => generateReading()} variant="outline" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
+                  <RefreshCw className="mr-2 h-4 w-4" />
+                  New Reading
+                </Button>
+                 <Button onClick={() => router.push('/calibration')} variant="outline" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
+                  <Orbit className="mr-2 h-4 w-4" />
+                  Recalibrate
+                </Button>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Section 2: The Atmosphere (Bottom on Mobile, Right on Desktop) */}
+        <div className="relative">
+          <div className="lg:sticky lg:top-8 space-y-8">
             <AuraProfile archetype={archetype} vibeVector={localVibeVector} />
             <div>
               <h2 className="font-serif text-3xl italic text-stone-600 mb-4">The Atmosphere</h2>
@@ -272,7 +289,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
         </div>
       </div>
 
-      <footer className="relative z-10 flex items-center justify-center gap-4 py-12">
+      <footer className="hidden lg:flex relative z-10 items-center justify-center gap-4 py-12">
         <Dialog>
           <TooltipProvider>
             <Tooltip>
