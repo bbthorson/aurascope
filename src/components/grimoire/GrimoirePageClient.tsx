@@ -45,21 +45,21 @@ const PLANET_DETAILS: {
 };
 
 const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
+    hidden: { opacity: 0 },
+    visible: {
+        opacity: 1,
+        transition: {
+            staggerChildren: 0.1,
+        },
     },
-  },
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-  },
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+        opacity: 1,
+        y: 0,
+    },
 };
 
 export default function GrimoirePageClient() {
@@ -90,7 +90,7 @@ export default function GrimoirePageClient() {
     return (
         <div className="relative flex w-full flex-col p-8">
             <header className="relative z-10 w-full max-w-7xl mx-auto py-8 mb-8">
-                <h1 className="font-serif text-5xl italic text-stone-200">Grimoire</h1>
+                <h1 className="font-serif text-5xl italic text-primary">Grimoire</h1>
                 <p className="text-stone-500 mt-2">A collection of the energies you&apos;ve chosen to keep.</p>
             </header>
 
@@ -113,15 +113,15 @@ export default function GrimoirePageClient() {
 
                             return (
                                 <motion.div key={post.uri} variants={itemVariants}>
-                                    <Card className="flex flex-col h-full bg-white/5 backdrop-blur-xl border border-stone-800/20 overflow-hidden hover:border-stone-700/50 transition-colors">
+                                    <Card className="flex flex-col h-full bg-white/50 backdrop-blur-xl border border-stone-200/50 overflow-hidden hover:border-stone-400/50 transition-colors">
                                         <div className="absolute inset-0 bg-grid-slate-900/[0.05]"></div>
                                         <div className={`absolute top-0 right-0 p-4 opacity-10`}>
-                                             <PlanetIcon className="h-24 w-24" />
+                                            <PlanetIcon className="h-24 w-24" />
                                         </div>
 
                                         <div className="relative flex-grow p-6 flex flex-col gap-4">
                                             <div className="flex items-center justify-between">
-                                                 <div className="flex items-center gap-3">
+                                                <div className="flex items-center gap-3">
                                                     {post.author.avatar ? (
                                                         <Image
                                                             src={post.author.avatar}
@@ -134,20 +134,20 @@ export default function GrimoirePageClient() {
                                                         <div className="w-8 h-8 rounded-full bg-stone-800" />
                                                     )}
                                                     <div className="flex flex-col">
-                                                        <span className="text-sm font-semibold text-stone-200 line-clamp-1">{post.author.displayName || post.author.handle}</span>
-                                                        <span className="text-xs text-stone-400">@{post.author.handle}</span>
+                                                        <span className="text-sm font-semibold text-primary line-clamp-1">{post.author.displayName || post.author.handle}</span>
+                                                        <span className="text-xs text-stone-500">@{post.author.handle}</span>
                                                     </div>
                                                 </div>
-                                                <div className={`text-xs px-2 py-1 rounded-full border border-stone-800 bg-stone-900/50 text-stone-400 flex items-center gap-1`}>
+                                                <div className={`text-xs px-2 py-1 rounded-full border border-stone-200 bg-stone-100/50 text-stone-600 flex items-center gap-1`}>
                                                     <PlanetIcon className="h-3 w-3" />
                                                     {post.planet_label}
                                                 </div>
                                             </div>
 
-                                            <p className="text-lg font-serif text-stone-300 leading-relaxed">{post.text}</p>
+                                            <p className="text-lg font-serif text-stone-700 leading-relaxed">{post.text}</p>
                                         </div>
 
-                                        <div className="relative p-4 border-t border-stone-800/20 bg-black/10 flex items-center justify-between">
+                                        <div className="relative p-4 border-t border-stone-200/50 bg-stone-50/50 flex items-center justify-between">
                                             <Button
                                                 onClick={() => handleRemovePost(post.uri)}
                                                 variant="ghost"
@@ -158,7 +158,7 @@ export default function GrimoirePageClient() {
                                                 Remove
                                             </Button>
 
-                                            <Button asChild variant="ghost" size="sm" className="text-stone-400 hover:bg-white/10 hover:text-white">
+                                            <Button asChild variant="ghost" size="sm" className="text-stone-500 hover:bg-stone-100 hover:text-stone-900">
                                                 <a href={`https://bsky.app/profile/${post.author.handle}/post/${post.uri.split('/').pop()}`} target="_blank" rel="noopener noreferrer">
                                                     <MessageCircle className="mr-2 h-4 w-4" />
                                                     View

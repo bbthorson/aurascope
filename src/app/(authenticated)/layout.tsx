@@ -18,7 +18,7 @@ export default function AuthenticatedLayout({
       <div
         className={cn(
           "pl-28 min-h-screen w-full font-sans transition-colors duration-500",
-          isGrimoire ? "bg-[#050505] text-stone-200" : "bg-[#FDFBF7] text-[#44403C]"
+          "bg-[#FDFBF7] text-[#44403C]"
         )}
       >
         {children}
