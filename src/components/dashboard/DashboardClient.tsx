@@ -243,12 +243,6 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
           <h1 className="font-serif text-5xl italic">Your Reading</h1>
           <p className="text-stone-500 mt-2">A transmission from the cosmos, curated for your unique resonance.</p>
         </div>
-        {session && (
-          <div className="text-right">
-            <p className="text-sm font-medium text-stone-900">Authenticated as</p>
-            <p className="text-sm text-stone-500">@{session.handle}</p>
-          </div>
-        )}
       </header>
 
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 w-full max-w-7xl mx-auto gap-16">
