@@ -51,10 +51,10 @@ function Dashboard() {
 
   if (!vibeVector) {
     return (
-        <div className="flex h-screen w-full flex-col items-center justify-center gap-4 text-center">
-            <Sparkles className="w-12 h-12 text-primary animate-spin-slow" />
-            <h2 className="text-2xl font-serif italic text-primary">Aligning with the cosmos...</h2>
-            <p className="text-stone-500">Please wait a moment while we prepare your dashboard.</p>
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-[#FDFBF7] text-center text-[#44403C]">
+            <Sparkles className="w-12 h-12 text-[#44403C] animate-spin-slow" />
+            <h2 className="text-2xl font-serif italic text-[#44403C]">Aligning with the cosmos...</h2>
+            <p className="text-[#44403C]/60">Please wait a moment while we prepare your dashboard.</p>
         </div>
     );
   }
@@ -69,7 +69,7 @@ function Dashboard() {
 
 export default function DashboardPage() {
     return (
-        <Suspense fallback={<div className="flex h-screen items-center justify-center text-primary bg-background">Loading the cosmos...</div>}>
+        <Suspense fallback={<div className="fixed inset-0 z-50 flex items-center justify-center bg-[#FDFBF7] text-[#44403C]">Loading the cosmos...</div>}>
             <Dashboard />
         </Suspense>
     )
