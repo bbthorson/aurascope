@@ -66,8 +66,9 @@ function Login() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-secondary to-background flex items-center justify-center p-6 font-body">
+    <div className="min-h-screen w-full bg-gradient-to-br from-secondary to-background flex flex-col p-6 font-body">
       <motion.div
+        className="w-full max-w-lg m-auto"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, ease: 'easeOut' }}
