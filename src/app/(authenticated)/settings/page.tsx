@@ -11,10 +11,10 @@ export default function SettingsPage() {
 
   return (
     <div>
-      <header className="p-8 flex items-center gap-4">
+      <header className="flex items-center gap-4">
         <h1 className="text-2xl font-serif italic">Settings</h1>
       </header>
-      <main className="p-8 max-w-xl mx-auto">
+      <main className="max-w-xl mx-auto">
         <div className="space-y-8">
           <div className="bg-white/30 backdrop-blur-2xl border border-white/40 rounded-3xl p-8">
             <h2 className="text-xl font-serif mb-4">Account</h2>

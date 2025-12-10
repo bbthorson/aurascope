@@ -14,7 +14,7 @@ export default function AuthenticatedLayout({
       <Sidebar />
       <div
         className={cn(
-          "pl-28 min-h-screen w-full font-sans transition-colors duration-500",
+          "pl-28 p-8 min-h-screen w-full font-sans transition-colors duration-500",
           "bg-[#FDFBF7] text-[#44403C]"
         )}
       >

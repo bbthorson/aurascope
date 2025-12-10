@@ -237,7 +237,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
   }
 
   return (
-    <div className="relative flex w-full flex-col p-8">
+    <div className="relative flex w-full flex-col">
       <header className="relative z-10 w-full max-w-7xl mx-auto py-8 flex justify-between items-start">
         <div>
           <h1 className="font-serif text-5xl italic">Your Reading</h1>
