@@ -28,13 +28,6 @@ export default function ParticleExplosion({ color, onComplete, targetDirection =
 
   return (
     <div className="pointer-events-none fixed inset-0 z-[100] overflow-hidden">
-        {/* We position the explosion center roughly where the card modal 'Keep' button is.
-            Since RitualCard is centered fixed, the button is roughly center-bottom of screen?
-            Actually, the button is inside the card.
-            To make it accurate, we'd need coordinates.
-
-            For now, let's center it on the screen, assuming the card is centered.
-        */}
       <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-0 h-0">
         {particles.map((i) => (
           <Particle
@@ -52,25 +45,22 @@ export default function ParticleExplosion({ color, onComplete, targetDirection =
 function Particle({ color, targetDirection }: { index: number; color: string; targetDirection: 'left' | 'bottom' }) {
     // Randomize initial burst
     const angle = (Math.random() * 360 * Math.PI) / 180;
-    // const velocity = 50 + Math.random() * 100;
 
-    // Target position (approximate based on nav location)
-    // Desktop (Left): x: -45vw, y: -20vh (roughly)
-    // Mobile (Bottom): x: 0, y: 45vh
+    // Safety check for window access
+    const winWidth = typeof window !== 'undefined' ? window.innerWidth : 1000;
+    const winHeight = typeof window !== 'undefined' ? window.innerHeight : 1000;
 
     let targetX = 0;
     let targetY = 0;
 
     if (targetDirection === 'left') {
         // Fly towards left sidebar
-        targetX = -window.innerWidth / 2 + 40; // 40px is half sidebar width roughly
-        // Grimoire icon is roughly 3rd item down.
-        // Let's just say it goes to the left edge.
+        targetX = -winWidth / 2 + 40; // 40px is half sidebar width roughly
         targetY = (Math.random() - 0.5) * 200;
     } else {
         // Fly towards bottom nav
         targetX = (Math.random() - 0.5) * 100;
-        targetY = window.innerHeight / 2 - 40;
+        targetY = winHeight / 2 - 40;
     }
 
     return (

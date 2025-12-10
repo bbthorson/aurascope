@@ -19,7 +19,7 @@ export default function AuthenticatedLayout({
       <div
         className={cn(
           "min-h-screen w-full font-sans transition-colors duration-500",
-          "p-8 md:pl-28 pb-24 md:pb-8",
+          "p-4 md:p-8 md:pl-28 pb-24 md:pb-8",
           "bg-[#FDFBF7] text-[#44403C]"
         )}
       >

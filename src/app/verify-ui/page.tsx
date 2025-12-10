@@ -3,14 +3,11 @@
 import { useState } from 'react';
 import { Post } from '@/types';
 
-import SocialFeed from '@/components/community/SocialFeed';
 import TarotCard from '@/components/dashboard/TarotCard';
 import Grimoire from '@/components/dashboard/Grimoire';
 import CardDeck from '@/components/dashboard/CardDeck';
-import RitualCard from '@/components/dashboard/RitualCard';
 import { Dialog, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { AnimatePresence } from 'framer-motion';
 
 export default function VerifyUI() {
     const mockPost: Post = {
@@ -33,7 +30,17 @@ export default function VerifyUI() {
         { ...mockPost, uri: '4', planet_label: 'Moon' },
     ];
 
-    const [activeCardIndex, setActiveCardIndex] = useState<number | null>(null);
+    const [deckCards, setDeckCards] = useState(mockCards);
+
+    const handleKeep = () => {
+        // alert("Keep swiped");
+        setDeckCards(prev => prev.slice(1));
+    };
+
+    const handleRelease = () => {
+        // alert("Release swiped");
+        setDeckCards(prev => prev.slice(1));
+    };
 
     return (
         <div className="p-8 bg-stone-100 min-h-screen space-y-8">
@@ -41,29 +48,14 @@ export default function VerifyUI() {
 
             <section className="space-y-4 relative min-h-[500px] border p-4 bg-stone-200/20 rounded-xl">
                 <h2 className="text-xl font-semibold">Daily Draw Ritual</h2>
-                <p className="text-sm text-stone-500 mb-4">Click the deck to open the ritual modal.</p>
+                <p className="text-sm text-stone-500 mb-4">Swipe the deck to keep (right) or release (left).</p>
                 <div className="flex items-center justify-center">
                     <CardDeck
-                        cards={mockCards}
-                        onCardClick={(index) => setActiveCardIndex(index)}
+                        cards={deckCards}
+                        onKeep={handleKeep}
+                        onRelease={handleRelease}
                     />
                 </div>
-
-                <AnimatePresence>
-                    {activeCardIndex !== null && (
-                        <RitualCard
-                            post={mockCards[activeCardIndex]}
-                            onKeep={() => {
-                                alert("Keep clicked");
-                                setActiveCardIndex(null);
-                            }}
-                            onRelease={() => {
-                                alert("Release clicked");
-                                setActiveCardIndex(null);
-                            }}
-                        />
-                    )}
-                </AnimatePresence>
             </section>
 
             <section className="space-y-4">

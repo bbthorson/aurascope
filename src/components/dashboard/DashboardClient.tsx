@@ -9,7 +9,6 @@ import type { Post, VibeVector } from '@/types';
 // Removed unused TarotCard import
 // import TarotCard from '@/components/dashboard/TarotCard';
 import CardDeck from '@/components/dashboard/CardDeck';
-import RitualCard from '@/components/dashboard/RitualCard';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -63,7 +62,6 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
   const [accumulatedVibeShift, setAccumulatedVibeShift] = useState<Partial<VibeVector>>({});
 
   // Ritual State
-  const [activeCardIndex, setActiveCardIndex] = useState<number | null>(null);
   const [processedCardIds, setProcessedCardIds] = useState<string[]>([]);
 
   const router = useRouter();
@@ -214,25 +212,19 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
   // Ritual Handlers
   const filteredCards = readingPosts.filter(p => !processedCardIds.includes(p.uri));
 
-  const handleCardClick = (index: number) => {
-      // The deck displays `filteredCards`. Index 0 is the top card.
-      setActiveCardIndex(index);
-  };
-
   const handleKeep = () => {
-    if (activeCardIndex !== null && filteredCards[activeCardIndex]) {
-        const card = filteredCards[activeCardIndex];
+    // The top card is always index 0 of filteredCards
+    if (filteredCards.length > 0) {
+        const card = filteredCards[0];
         handleSavePost(card);
         setProcessedCardIds(prev => [...prev, card.uri]);
-        setActiveCardIndex(null);
     }
   };
 
   const handleRelease = () => {
-    if (activeCardIndex !== null && filteredCards[activeCardIndex]) {
-        const card = filteredCards[activeCardIndex];
+    if (filteredCards.length > 0) {
+        const card = filteredCards[0];
         setProcessedCardIds(prev => [...prev, card.uri]);
-        setActiveCardIndex(null);
     }
   };
 
@@ -291,7 +283,14 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
       <div className="relative z-10 flex flex-col lg:grid lg:grid-cols-2 w-full max-w-7xl mx-auto gap-16">
 
         {/* Section 1: The Altar (Top on Mobile, Left on Desktop) */}
-        <div className="flex flex-col min-h-[50vh] lg:min-h-[70vh] justify-center">
+        <motion.div
+            className="flex flex-col justify-center transition-all duration-500 overflow-hidden"
+            animate={{
+                minHeight: isRitualComplete ? "20vh" : "50vh",
+                opacity: 1
+            }}
+            initial={{ minHeight: "50vh" }}
+        >
            <AnimatePresence mode="wait">
             {!isRitualComplete ? (
                <motion.div
@@ -302,11 +301,14 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
                 animate="visible"
                 exit={{ opacity: 0, scale: 0.9 }}
               >
-                <CardDeck cards={filteredCards} onCardClick={handleCardClick} />
+                <CardDeck
+                    cards={filteredCards}
+                    onKeep={handleKeep}
+                    onRelease={handleRelease}
+                />
 
                 {/* Mobile Actions */}
                 <div className="flex items-center justify-center gap-4 py-8 lg:hidden">
-                    {/* ... actions ... */}
                      <Button onClick={() => generateReading()} variant="outline" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
                       <RefreshCw className="mr-2 h-4 w-4" />
                       New Reading
@@ -318,23 +320,21 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
                 key="complete"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="flex flex-col items-center justify-center text-center gap-6"
+                className="flex flex-col items-center justify-center text-center gap-6 py-8"
               >
-                  <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-stone-800 to-stone-900 flex items-center justify-center shadow-[0_0_30px_rgba(255,255,255,0.1)]">
-                      <Sparkles className="w-10 h-10 text-stone-200" />
+                  <div className="flex items-center gap-4 bg-stone-900/50 p-4 rounded-full border border-stone-800">
+                      <Sparkles className="w-6 h-6 text-stone-200" />
+                      <div>
+                        <h2 className="text-lg font-serif italic text-stone-200">Ritual Complete</h2>
+                      </div>
+                      <Button onClick={() => generateReading()} variant="ghost" size="sm" className="ml-2 hover:bg-stone-800 text-stone-400">
+                          <RefreshCw className="w-4 h-4" />
+                      </Button>
                   </div>
-                  <div>
-                    <h2 className="text-3xl font-serif italic text-stone-200">Ritual Complete</h2>
-                    <p className="text-stone-500 mt-2">The energies have been acknowledged.</p>
-                  </div>
-                   <Button onClick={() => generateReading()} variant="outline" className="rounded-full mt-4">
-                      <RefreshCw className="mr-2 h-4 w-4" />
-                      Draw Again
-                   </Button>
               </motion.div>
             )}
            </AnimatePresence>
-        </div>
+        </motion.div>
 
         {/* Section 2: The Atmosphere (Bottom on Mobile, Right on Desktop) */}
         <div className="relative">
@@ -377,16 +377,6 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
         </Button>
       </footer>
 
-      {/* Ritual Modal */}
-      <AnimatePresence>
-        {activeCardIndex !== null && filteredCards[activeCardIndex] && (
-            <RitualCard
-                post={filteredCards[activeCardIndex]}
-                onKeep={handleKeep}
-                onRelease={handleRelease}
-            />
-        )}
-      </AnimatePresence>
     </div>
   );
 }
