@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookMarked, Settings, LogOut, Orbit } from 'lucide-react';
+import { BookMarked, Settings, LogOut, Orbit, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useSession } from '@/lib/session-context';
@@ -19,9 +19,10 @@ const Sidebar = () => {
     }
 
     const navItems = [
+        { href: '/horoscope', icon: <Sparkles size={24} />, label: 'Horoscope' },
         { href: '/dashboard', icon: <Orbit size={24} />, label: 'Dashboard' },
-        { href: '/settings', icon: <Settings size={24} />, label: 'Settings' },
         { href: '/grimoire', icon: <BookMarked size={24} />, label: 'Grimoire' },
+        { href: '/settings', icon: <Settings size={24} />, label: 'Settings' },
     ];
 
     return (

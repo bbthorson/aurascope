@@ -1,0 +1,122 @@
+'use client';
+
+import { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
+import { Sparkles, ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useSession } from '@/lib/session-context';
+import { FeedManager } from '@/lib/feed-manager';
+import { generateHoroscope } from '@/ai/flows/generate-horoscope';
+import type { VibeVector } from '@/types';
+import { AppBskyFeedPost } from '@atproto/api';
+
+export default function HoroscopePageClient() {
+  const router = useRouter();
+  const { session, atp } = useSession();
+  const [loading, setLoading] = useState(true);
+  const [horoscope, setHoroscope] = useState<{ horoscope: string; theme: string } | null>(null);
+
+  const fetchHoroscope = useCallback(async () => {
+    if (!atp?.session || !atp) return;
+
+    try {
+      // Check local storage for today's horoscope to avoid re-generating on every visit
+      const today = new Date().toISOString().split('T')[0];
+      const stored = localStorage.getItem(`aurascopes-horoscope-${today}`);
+      if (stored) {
+        setHoroscope(JSON.parse(stored));
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+      const feedManager = new FeedManager(atp);
+      const posts = await feedManager.aggregateFeeds({ limit: 20 });
+
+      // Extract text from posts
+      const postTexts = posts
+        .map(p => (p.post.record as AppBskyFeedPost.Record)?.text)
+        .filter(t => t && t.length > 20) // Filter out very short posts
+        .slice(0, 10); // Take top 10
+
+      // Get user vibe
+      let vibe: VibeVector | undefined;
+      const storedVibe = sessionStorage.getItem('vibeVector');
+      if (storedVibe) {
+        try {
+            vibe = JSON.parse(storedVibe);
+        } catch (e) { console.error(e); }
+      }
+
+      // Call AI
+      const result = await generateHoroscope({
+        posts: postTexts,
+        vibe: vibe
+      });
+
+      setHoroscope(result);
+      localStorage.setItem(`aurascopes-horoscope-${today}`, JSON.stringify(result));
+
+    } catch (error) {
+      console.error("Failed to generate horoscope:", error);
+      setHoroscope({
+        horoscope: "The cosmic winds are silent right now. Listen to your own heartbeat.",
+        theme: "Inner Silence"
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, [atp]);
+
+  useEffect(() => {
+    if (session) {
+      fetchHoroscope();
+    }
+  }, [session, fetchHoroscope]);
+
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-6 text-center">
+        <Sparkles className="w-16 h-16 text-primary animate-spin-slow" />
+        <h2 className="text-3xl font-serif italic text-primary">Consulting the Stars...</h2>
+        <p className="text-stone-500 text-lg max-w-md">We are weaving the threads of the atmosphere into your daily guidance.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col items-center justify-center min-h-[70vh] w-full max-w-4xl mx-auto text-center space-y-12">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8 }}
+        className="space-y-6"
+      >
+        <span className="inline-block px-4 py-1 rounded-full border border-primary/20 bg-primary/5 text-primary text-sm font-medium tracking-wider uppercase">
+            Daily Horoscope
+        </span>
+        <h1 className="text-6xl md:text-8xl font-serif italic text-primary text-glow">
+          {horoscope?.theme}
+        </h1>
+        <p className="text-xl md:text-2xl font-serif text-stone-700 leading-relaxed max-w-2xl mx-auto">
+          {horoscope?.horoscope}
+        </p>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.8, duration: 0.8 }}
+      >
+        <Button
+            onClick={() => router.push('/dashboard')}
+            className="group text-lg px-8 py-6 rounded-full bg-stone-900 text-stone-50 hover:bg-stone-800 transition-all shadow-xl shadow-stone-900/20"
+        >
+            Reveal Your Cards
+            <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+        </Button>
+      </motion.div>
+    </div>
+  );
+}

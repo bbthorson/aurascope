@@ -42,7 +42,7 @@ function Login() {
     // If user is already logged in, send them to the dashboard.
     // The dashboard will handle logic for calibration if needed.
     if (session) {
-        router.replace('/dashboard');
+        router.replace('/horoscope');
     }
   }, [session, router]);
 
@@ -52,7 +52,7 @@ function Login() {
     try {
       await login(data);
       // On successful login, the effect hook will redirect to dashboard.
-      router.push('/dashboard');
+      router.push('/horoscope');
     } catch (error) {
       console.error('Login failed:', error);
       toast({
