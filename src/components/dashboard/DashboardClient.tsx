@@ -20,6 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useSession } from '@/lib/session-context';
 import { AppBskyFeedDefs, AppBskyFeedPost } from '@atproto/api';
 import { FeedManager } from '@/lib/feed-manager';
+import { PLANET_KEYWORDS } from '@/lib/constants';
 
 
 const containerVariants = {
@@ -46,18 +47,7 @@ const itemVariants = {
   },
 };
 
-// Heuristic to get planet from text (same as FeedManager, duplicated for client-side validitiy checks if needed, 
-// strictly we should move this to a shared util, but for now we'll just check if the backend did it or assume default)
-// Actually, we can just bump the relevant vibe based on keywords if we don't have the planet label, 
-// OR we can assume the feed curation logic tagged it. 
-// For this MVP, we will try to find the planet label if available, or just bump all slightly + specific one if keyword found.
-const PLANET_KEYWORDS: Record<string, string[]> = {
-  mars: ['fire', 'action', 'conflict', 'energy', 'drive', 'ambition', 'courage'],
-  venus: ['love', 'art', 'beauty', 'creativity', 'pleasure', 'harmony', 'relationship'],
-  mercury: ['chaos', 'meme', 'communication', 'intellect', 'humor', 'information', 'change'],
-  moon: ['emotion', 'feeling', 'intuition', 'home', 'nurturing', 'memory'],
-  saturn: ['work', 'responsibility', 'discipline', 'structure', 'limitation', 'achievement']
-};
+
 
 export default function DashboardClient({ vibeVector, archetype }: { vibeVector: VibeVector; archetype: string }) {
   const [readingPosts, setReadingPosts] = useState<Post[]>([]);
@@ -70,7 +60,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
 
   const router = useRouter();
   const { toast } = useToast();
-  const { session, atp } = useSession();
+  const { session, atp, logout } = useSession();
 
   const generateReading = useCallback(async () => {
     if (!atp?.session || !atp) return;
@@ -253,6 +243,17 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
           <h1 className="font-serif text-5xl italic">Your Reading</h1>
           <p className="text-stone-500 mt-2">A transmission from the cosmos, curated for your unique resonance.</p>
         </div>
+        {session && (
+          <div className="flex flex-col items-end gap-2">
+            <div className="text-right">
+              <p className="text-sm font-medium text-stone-900">Authenticated as</p>
+              <p className="text-sm text-stone-500">@{session.handle}</p>
+            </div>
+            <Button variant="ghost" size="sm" onClick={logout} className="text-stone-500 hover:text-stone-900">
+              Sign out
+            </Button>
+          </div>
+        )}
       </header>
 
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 w-full max-w-7xl mx-auto gap-16">
