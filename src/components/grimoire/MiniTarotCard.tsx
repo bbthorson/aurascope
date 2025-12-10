@@ -1,0 +1,82 @@
+'use client';
+
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Trash2, MessageCircle } from 'lucide-react';
+import type { Post } from '@/types';
+import Image from 'next/image';
+import { getPlanetDetails } from '@/lib/planet-utils';
+
+interface MiniTarotCardProps {
+    post: Post;
+    onRemove: (uri: string) => void;
+}
+
+export default function MiniTarotCard({ post, onRemove }: MiniTarotCardProps) {
+    const details = getPlanetDetails(post.planet_label);
+    const PlanetIcon = details.icon;
+
+    // Map tailwind color names to actual classes for text safely
+    // Since we can't rely on dynamic class construction without safelisting
+    const getTextClass = (label: string) => {
+        switch(label) {
+            case 'Mars': return 'text-red-500';
+            case 'Venus': return 'text-pink-400';
+            case 'Mercury': return 'text-yellow-500';
+            case 'Moon': return 'text-sky-300';
+            case 'Saturn': return 'text-stone-500';
+            default: return 'text-stone-500';
+        }
+    };
+
+    const textColorClass = getTextClass(post.planet_label);
+
+    return (
+        <Card className="flex flex-col w-full break-inside-avoid mb-6 bg-white/60 backdrop-blur-sm border border-stone-200/60 overflow-hidden hover:border-stone-400/50 hover:shadow-md transition-all duration-300">
+            {/* Header / Author */}
+            <div className="p-3 flex items-center justify-between border-b border-stone-100/50 bg-stone-50/30">
+                 <div className="flex items-center gap-2 overflow-hidden">
+                    {post.author.avatar ? (
+                        <Image
+                            src={post.author.avatar}
+                            alt={post.author.displayName || post.author.handle}
+                            width={24}
+                            height={24}
+                            className="rounded-full border border-stone-200 shrink-0"
+                        />
+                    ) : (
+                        <div className="w-6 h-6 rounded-full bg-stone-200 shrink-0" />
+                    )}
+                    <div className="flex flex-col min-w-0">
+                        <span className="text-xs font-semibold text-stone-700 truncate">{post.author.displayName || post.author.handle}</span>
+                    </div>
+                </div>
+                <div className={`flex items-center gap-1 ${textColorClass}`}>
+                   <PlanetIcon className="h-4 w-4" />
+                </div>
+            </div>
+
+            {/* Content */}
+            <div className="p-4">
+                 <p className="text-sm font-serif text-stone-700 leading-relaxed whitespace-pre-wrap">{post.text}</p>
+            </div>
+
+            {/* Footer / Actions */}
+            <div className="p-2 border-t border-stone-100/50 bg-stone-50/30 flex items-center justify-end gap-1">
+                 <Button asChild variant="ghost" size="icon" className="h-7 w-7 text-stone-400 hover:text-stone-700 hover:bg-stone-100">
+                    <a href={`https://bsky.app/profile/${post.author.handle}/post/${post.uri.split('/').pop()}`} target="_blank" rel="noopener noreferrer">
+                        <MessageCircle className="h-3.5 w-3.5" />
+                    </a>
+                </Button>
+                <Button
+                    onClick={() => onRemove(post.uri)}
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7 text-stone-400 hover:text-red-500 hover:bg-red-50"
+                >
+                    <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+            </div>
+        </Card>
+    );
+}
