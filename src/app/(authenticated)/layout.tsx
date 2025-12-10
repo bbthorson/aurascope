@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+// import { usePathname } from 'next/navigation';
 import Sidebar from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 
@@ -9,9 +9,6 @@ export default function AuthenticatedLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
-  const isGrimoire = pathname?.includes('/grimoire');
-
   return (
     <>
       <Sidebar />
