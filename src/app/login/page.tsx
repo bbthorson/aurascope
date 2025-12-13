@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { motion } from 'framer-motion';
 import { useSession } from '@/lib/session-context';
 import { useToast } from '@/hooks/use-toast';
+import { ExternalLink } from 'lucide-react';
 
 const loginSchema = z.object({
   identifier: z.string().min(1, { message: 'Bluesky handle is required' }),
@@ -80,8 +81,15 @@ function Login() {
           <CardContent className="space-y-6 p-8 pt-0">
             <p className="text-center text-foreground/80">
               Enter your BlueSky handle and an{' '}
-              <a href="https://bsky.app/settings/passwords" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">
+              <a
+                href="https://bsky.app/settings/passwords"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-primary inline-flex items-center gap-1 group"
+                aria-label="App Password (opens in a new tab)"
+              >
                 App Password
+                <ExternalLink className="size-3 text-muted-foreground group-hover:text-primary transition-colors" aria-hidden="true" />
               </a>{' '}
               to connect.
             </p>
