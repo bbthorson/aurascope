@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookMarked, RefreshCw, Sparkles, Orbit } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -59,7 +59,9 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
 
   // Local state for the vibe vector so it can evolve
   const [localVibeVector, setLocalVibeVector] = useState<VibeVector>(vibeVector);
-  const [accumulatedVibeShift, setAccumulatedVibeShift] = useState<Partial<VibeVector>>({});
+
+  // Optimization: Use useRef for accumulation to avoid re-renders on every interaction
+  const accumulatedVibeShift = useRef<Partial<VibeVector>>({});
 
   // Ritual State
   const [processedCardIds, setProcessedCardIds] = useState<string[]>([]);
@@ -147,7 +149,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
     }
   };
 
-  const handleInteraction = (post: AppBskyFeedDefs.PostView, type: 'like' | 'repost' | 'reply') => {
+  const handleInteraction = useCallback((post: AppBskyFeedDefs.PostView, type: 'like' | 'repost' | 'reply') => {
     // 1. Determine Planet
     const text = (post.record as AppBskyFeedPost.Record).text || '';
     let detectedPlanet: keyof VibeVector | null = null;
@@ -172,13 +174,11 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
 
     // 3. Update Vector (Damped)
     if (detectedPlanet) {
-      // Update accumulation first
-      const newAccumulation = { ...accumulatedVibeShift };
-      newAccumulation[detectedPlanet] = (newAccumulation[detectedPlanet] || 0) + boostAmount;
-      setAccumulatedVibeShift(newAccumulation);
+      // Update accumulation ref
+      accumulatedVibeShift.current[detectedPlanet] = (accumulatedVibeShift.current[detectedPlanet] || 0) + boostAmount;
 
       // Check threshold (e.g., > 0.1 total shift)
-      const currentShift = newAccumulation[detectedPlanet] || 0;
+      const currentShift = accumulatedVibeShift.current[detectedPlanet] || 0;
       if (currentShift > 0.1) {
           // Apply change to actual vector
           setLocalVibeVector(prev => {
@@ -198,8 +198,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
           });
 
           // Reset accumulation for this planet
-          newAccumulation[detectedPlanet] = 0;
-          setAccumulatedVibeShift(newAccumulation);
+          accumulatedVibeShift.current[detectedPlanet] = 0;
 
            toast({
             title: "Your Aura Shifts...",
@@ -207,7 +206,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
           });
       }
     }
-  };
+  }, [toast]);
 
   // Ritual Handlers
   const filteredCards = readingPosts.filter(p => !processedCardIds.includes(p.uri));
@@ -227,6 +226,9 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
         setProcessedCardIds(prev => [...prev, card.uri]);
     }
   };
+
+  // Memoize posts for SocialFeed to prevent re-renders when other state changes
+  const feedPosts = useMemo(() => atmospherePosts.map((post) => ({ post })), [atmospherePosts]);
 
 
   if (isLoading) {
@@ -342,7 +344,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
             <AuraProfile archetype={archetype} vibeVector={localVibeVector} />
             <div>
               <h2 className="font-serif text-3xl italic text-stone-600 mb-4">The Atmosphere</h2>
-              <SocialFeed posts={atmospherePosts.map((post) => ({ post }))} onInteraction={handleInteraction} />
+              <SocialFeed posts={feedPosts} onInteraction={handleInteraction} />
             </div>
           </div>
         </div>
