@@ -7,9 +7,10 @@ import Image from 'next/image';
 import { AppBskyFeedPost, AppBskyEmbedImages, AppBskyFeedDefs } from '@atproto/api';
 import { formatDistanceToNow } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
+import { memo } from 'react';
 
 // Simple Render Component for the Feed
-export default function SocialFeed({ posts, onInteraction }: { posts: FeedViewPost[], onInteraction?: (post: AppBskyFeedDefs.PostView, type: 'like' | 'repost' | 'reply') => void }) {
+const SocialFeed = memo(function SocialFeed({ posts, onInteraction }: { posts: FeedViewPost[], onInteraction?: (post: AppBskyFeedDefs.PostView, type: 'like' | 'repost' | 'reply') => void }) {
     if (!posts || posts.length === 0) {
         return (
             <div className="w-full h-48 flex items-center justify-center text-stone-400 text-sm italic border border-dashed border-stone-200 rounded-lg">
@@ -91,4 +92,6 @@ export default function SocialFeed({ posts, onInteraction }: { posts: FeedViewPo
             </AnimatePresence>
         </div>
     );
-}
+});
+
+export default SocialFeed;
