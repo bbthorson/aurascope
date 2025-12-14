@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import ConstellationChart from './ConstellationChart';
 import MiniTarotCard from './MiniTarotCard';
 import { Button } from '@/components/ui/button';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import Link from 'next/link';
 import { Sparkles } from 'lucide-react';
 
@@ -88,18 +89,20 @@ export default function GrimoirePageClient() {
                         </motion.div>
 
                         {/* Grid Layout - Masonry via Columns */}
-                        <motion.div
-                            className="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6"
-                            variants={containerVariants}
-                            initial="hidden"
-                            animate="visible"
-                        >
-                            {savedPosts.map((post) => (
-                                <motion.div key={post.uri} variants={itemVariants} className="break-inside-avoid">
-                                    <MiniTarotCard post={post} onRemove={handleRemovePost} />
-                                </motion.div>
-                            ))}
-                        </motion.div>
+                        <TooltipProvider>
+                            <motion.div
+                                className="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6"
+                                variants={containerVariants}
+                                initial="hidden"
+                                animate="visible"
+                            >
+                                {savedPosts.map((post) => (
+                                    <motion.div key={post.uri} variants={itemVariants} className="break-inside-avoid">
+                                        <MiniTarotCard post={post} onRemove={handleRemovePost} />
+                                    </motion.div>
+                                ))}
+                            </motion.div>
+                        </TooltipProvider>
                     </>
                 )}
             </div>
