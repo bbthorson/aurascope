@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import ConstellationChart from './ConstellationChart';
 import MiniTarotCard from './MiniTarotCard';
 import { Button } from '@/components/ui/button';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import Link from 'next/link';
 import { Sparkles } from 'lucide-react';
 
@@ -77,7 +78,7 @@ export default function GrimoirePageClient() {
                         </Button>
                     </div>
                 ) : (
-                    <>
+                    <TooltipProvider>
                         {/* Visualization */}
                         <motion.div
                             initial={{ opacity: 0, y: -20 }}
@@ -100,7 +101,7 @@ export default function GrimoirePageClient() {
                                 </motion.div>
                             ))}
                         </motion.div>
-                    </>
+                    </TooltipProvider>
                 )}
             </div>
         </div>

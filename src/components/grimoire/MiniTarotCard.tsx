@@ -2,6 +2,7 @@
 
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Trash2, MessageCircle } from 'lucide-react';
 import type { Post } from '@/types';
 import Image from 'next/image';
@@ -63,19 +64,45 @@ export default function MiniTarotCard({ post, onRemove }: MiniTarotCardProps) {
 
             {/* Footer / Actions */}
             <div className="p-2 border-t border-stone-100/50 bg-stone-50/30 flex items-center justify-end gap-1">
-                 <Button asChild variant="ghost" size="icon" className="h-7 w-7 text-stone-400 hover:text-stone-700 hover:bg-stone-100">
-                    <a href={`https://bsky.app/profile/${post.author.handle}/post/${post.uri.split('/').pop()}`} target="_blank" rel="noopener noreferrer">
-                        <MessageCircle className="h-3.5 w-3.5" />
-                    </a>
-                </Button>
-                <Button
-                    onClick={() => onRemove(post.uri)}
-                    variant="ghost"
-                    size="icon"
-                    className="h-7 w-7 text-stone-400 hover:text-red-500 hover:bg-red-50"
-                >
-                    <Trash2 className="h-3.5 w-3.5" />
-                </Button>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Button
+                            asChild
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7 text-stone-400 hover:text-stone-700 hover:bg-stone-100"
+                            aria-label="View on Bluesky"
+                        >
+                            <a
+                                href={`https://bsky.app/profile/${post.author.handle}/post/${post.uri.split('/').pop()}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <MessageCircle className="h-3.5 w-3.5" />
+                            </a>
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>View on Bluesky</p>
+                    </TooltipContent>
+                </Tooltip>
+
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Button
+                            onClick={() => onRemove(post.uri)}
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7 text-stone-400 hover:text-red-500 hover:bg-red-50"
+                            aria-label="Remove from Grimoire"
+                        >
+                            <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>Remove from Grimoire</p>
+                    </TooltipContent>
+                </Tooltip>
             </div>
         </Card>
     );
