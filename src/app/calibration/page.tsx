@@ -259,9 +259,15 @@ export default function CalibrationPage() {
     <motion.div key="p2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1 }} className="space-y-12">
       <div className="text-center space-y-3">
         <h2 className="text-2xl font-serif text-stone-800">{t('calibration.phase2.reflectingNature', { sign: user.sign }) as string}</h2>
-        <p className="text-stone-500 text-xs leading-relaxed max-w-xs mx-auto"
-          dangerouslySetInnerHTML={{ __html: t('calibration.phase2.elementEnergy', { element: `<span class="font-semibold ${user.elementConfig.accent}">${user.elementConfig.element}</span>` }) as string }}
-        />
+        <p className="text-stone-500 text-xs leading-relaxed max-w-xs mx-auto">
+          {t('calibration.phase2.elementEnergyPre') as string}
+          <span className={`font-semibold ${user.elementConfig.accent}`}>
+            {user.elementConfig.element}
+          </span>
+          {t('calibration.phase2.elementEnergyPost') as string}
+          <br />
+          {t('calibration.phase2.elementEnergyFinal') as string}
+        </p>
       </div>
 
       <div className="space-y-12 px-2">
