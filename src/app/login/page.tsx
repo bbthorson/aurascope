@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { motion } from 'framer-motion';
 import { useSession } from '@/lib/session-context';
 import { useToast } from '@/hooks/use-toast';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Loader2 } from 'lucide-react';
 
 const loginSchema = z.object({
   identifier: z.string().min(1, { message: 'Bluesky handle is required' }),
@@ -126,7 +126,14 @@ function Login() {
                   disabled={isSubmitting}
                   className="w-full py-6 bg-primary text-primary-foreground font-bold tracking-widest text-lg rounded-lg transition-all hover:bg-primary/90"
                 >
-                  {isSubmitting ? 'Connecting...' : 'Connect to the Ether'}
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                      Connecting...
+                    </>
+                  ) : (
+                    'Connect to the Ether'
+                  )}
                 </Button>
               </form>
             </Form>
