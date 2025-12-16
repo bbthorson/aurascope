@@ -1,0 +1,7 @@
+## 2024-05-24 - Tooltip Provider Localization
+**Learning:** `TooltipProvider` is not part of the global layout in this Next.js app. This means when adding tooltips to components that might be used in isolation (or deep in the tree without a provider), they will fail silently or throw errors.
+**Action:** Always verify if `TooltipProvider` exists up the tree. For page-specific components like `MiniTarotCard` (used in Grimoire), wrapping the page content or the list in `TooltipProvider` is necessary. For reusable UI components, consider if they should enforce their own provider or document the requirement.
+
+## 2024-05-24 - Verify UI Route
+**Learning:** The `/verify-ui` route is an excellent "sandbox" for testing components in isolation without needing authentication or full app state.
+**Action:** When working on UI components, adding them to `/verify-ui` (temporarily or permanently) simplifies visual regression testing and interaction verification with Playwright.

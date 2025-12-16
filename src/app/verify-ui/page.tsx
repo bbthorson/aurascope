@@ -6,8 +6,10 @@ import { Post } from '@/types';
 import TarotCard from '@/components/dashboard/TarotCard';
 import Grimoire from '@/components/dashboard/Grimoire';
 import CardDeck from '@/components/dashboard/CardDeck';
+import MiniTarotCard from '@/components/grimoire/MiniTarotCard';
 import { Dialog, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { TooltipProvider } from '@/components/ui/tooltip';
 
 export default function VerifyUI() {
     const mockPost: Post = {
@@ -74,6 +76,15 @@ export default function VerifyUI() {
                     </DialogTrigger>
                     <Grimoire savedPosts={[mockPost]} />
                 </Dialog>
+            </section>
+
+            <section className="space-y-4">
+                <h2 className="text-xl font-semibold">Mini Tarot Card (with Tooltips)</h2>
+                <TooltipProvider>
+                    <div className="w-64">
+                         <MiniTarotCard post={mockPost} onRemove={() => console.log("remove")} />
+                    </div>
+                </TooltipProvider>
             </section>
         </div>
     );
