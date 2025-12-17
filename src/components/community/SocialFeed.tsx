@@ -7,7 +7,7 @@ import Image from 'next/image';
 import { AppBskyFeedPost, AppBskyEmbedImages, AppBskyFeedDefs } from '@atproto/api';
 import { formatDistanceToNow } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useState, useEffect, useRef } from 'react';
 
 // Extracted and Memoized Item Component
 const SocialFeedItem = memo(function SocialFeedItem({
@@ -90,8 +90,37 @@ const SocialFeedItem = memo(function SocialFeedItem({
     );
 });
 
-// Simple Render Component for the Feed
+// Simple Render Component for the Feed with Infinite Scroll
 const SocialFeed = memo(function SocialFeed({ posts, onInteraction }: { posts: FeedViewPost[], onInteraction?: (post: AppBskyFeedDefs.PostView, type: 'like' | 'repost' | 'reply') => void }) {
+    // Optimization: Render items in chunks using Intersection Observer (Infinite Scroll)
+    // This reduces the initial render cost (DOM nodes + Framer Motion init) significantly
+    const [visibleCount, setVisibleCount] = useState(15);
+    const sentinelRef = useRef<HTMLDivElement>(null);
+
+    // Reset visible count when the source posts change (e.g., new reading)
+    useEffect(() => {
+        setVisibleCount(15);
+    }, [posts]);
+
+    // Setup Intersection Observer for infinite scrolling
+    useEffect(() => {
+        const observer = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting) {
+                setVisibleCount((prev) => Math.min(prev + 15, posts.length));
+            }
+        }, {
+            rootMargin: '200px', // Load more before the user hits the bottom
+            threshold: 0
+        });
+
+        if (sentinelRef.current) {
+            observer.observe(sentinelRef.current);
+        }
+
+        return () => observer.disconnect();
+    }, [posts, visibleCount]); // Re-run if posts change or if visibleCount changes (to re-attach to sentinel if it was re-mounted)
+    // Adding visibleCount as dependency ensures we always observe the current sentinel if it exists
+
     if (!posts || posts.length === 0) {
         return (
             <div className="w-full h-48 flex items-center justify-center text-stone-400 text-sm italic border border-dashed border-stone-200 rounded-lg">
@@ -100,10 +129,12 @@ const SocialFeed = memo(function SocialFeed({ posts, onInteraction }: { posts: F
         );
     }
 
+    const visiblePosts = posts.slice(0, visibleCount);
+
     return (
         <div className="space-y-4 w-full max-w-sm mx-auto h-[70vh] overflow-y-auto pr-4">
             <AnimatePresence mode='popLayout'>
-                {posts.map(post => (
+                {visiblePosts.map(post => (
                     <SocialFeedItem
                         key={post.post.uri}
                         post={post}
@@ -111,6 +142,10 @@ const SocialFeed = memo(function SocialFeed({ posts, onInteraction }: { posts: F
                     />
                 ))}
             </AnimatePresence>
+            {/* Sentinel for IntersectionObserver */}
+            {visibleCount < posts.length && (
+                <div ref={sentinelRef} className="h-4 w-full bg-transparent" aria-hidden="true" />
+            )}
         </div>
     );
 });
