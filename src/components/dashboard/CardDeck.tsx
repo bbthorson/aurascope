@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/card';
 import { getPlanetDetails } from '@/lib/planet-utils';
 import type { Post } from '@/types';
 import SwipeableCard from '@/components/dashboard/SwipeableCard';
+import { memo } from 'react';
 
 interface CardDeckProps {
     cards: Post[];
@@ -12,7 +13,7 @@ interface CardDeckProps {
     onRelease: () => void;
 }
 
-export default function CardDeck({ cards, onKeep, onRelease }: CardDeckProps) {
+const CardDeck = memo(function CardDeck({ cards, onKeep, onRelease }: CardDeckProps) {
     if (cards.length === 0) return null;
 
     // We only show up to 3 cards for the visual stack
@@ -79,4 +80,6 @@ export default function CardDeck({ cards, onKeep, onRelease }: CardDeckProps) {
             </div>
         </div>
     );
-}
+});
+
+export default CardDeck;
