@@ -131,7 +131,8 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
     }
   }, []);
 
-  const handleSavePost = (postToSave: Post) => {
+  const handleSavePost = useCallback((postToSave: Post) => {
+    // Check duplicates before updating state to avoid side effects in setter
     const isAlreadySaved = savedPosts.some(p => p.uri === postToSave.uri);
     if (!isAlreadySaved) {
         const newSavedPosts = [...savedPosts, postToSave];
@@ -147,7 +148,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
             description: "You have already saved this reading.",
         });
     }
-  };
+  }, [savedPosts, toast]);
 
   const handleInteraction = useCallback((post: AppBskyFeedDefs.PostView, type: 'like' | 'repost' | 'reply') => {
     // 1. Determine Planet
@@ -209,23 +210,23 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
   }, [toast]);
 
   // Ritual Handlers
-  const filteredCards = readingPosts.filter(p => !processedCardIds.includes(p.uri));
+  const filteredCards = useMemo(() => readingPosts.filter(p => !processedCardIds.includes(p.uri)), [readingPosts, processedCardIds]);
 
-  const handleKeep = () => {
+  const handleKeep = useCallback(() => {
     // The top card is always index 0 of filteredCards
     if (filteredCards.length > 0) {
         const card = filteredCards[0];
         handleSavePost(card);
         setProcessedCardIds(prev => [...prev, card.uri]);
     }
-  };
+  }, [filteredCards, handleSavePost]);
 
-  const handleRelease = () => {
+  const handleRelease = useCallback(() => {
     if (filteredCards.length > 0) {
         const card = filteredCards[0];
         setProcessedCardIds(prev => [...prev, card.uri]);
     }
-  };
+  }, [filteredCards]);
 
   // Memoize posts for SocialFeed to prevent re-renders when other state changes
   const feedPosts = useMemo(() => atmospherePosts.map((post) => ({ post })), [atmospherePosts]);
