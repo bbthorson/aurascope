@@ -66,6 +66,25 @@ export default function SwipeableCard({ post, onKeep, onRelease }: SwipeableCard
     // Determine target direction based on screen width (simple heuristic)
     const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 768;
 
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+        if (isKeeping || exitX) return;
+
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleFlip();
+        } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            triggerHaptic();
+            setIsKeeping(true);
+            setExitX(500);
+        } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            triggerHaptic();
+            setExitX(-500);
+            setTimeout(onRelease, 200);
+        }
+    };
+
     return (
         <div className="absolute inset-0 w-full h-full z-50">
              {isKeeping && (
@@ -83,7 +102,11 @@ export default function SwipeableCard({ post, onKeep, onRelease }: SwipeableCard
                 onDragEnd={handleDragEnd}
                 animate={exitX ? { x: exitX, opacity: 0 } : { x: 0, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="w-full h-full perspective-1000 cursor-grab active:cursor-grabbing"
+                className="w-full h-full perspective-1000 cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900 rounded-xl"
+                tabIndex={0}
+                role="button"
+                aria-label={`${isFlipped ? 'Revealed' : 'Hidden'} card for ${post.planet_label}. Press Enter to flip. Right Arrow to keep, Left Arrow to release.`}
+                onKeyDown={handleKeyDown}
             >
                  <motion.div
                     className="w-full h-full transition-transform duration-700 transform-style-preserve-3d"
