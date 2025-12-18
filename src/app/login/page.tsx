@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Suspense, useState, useEffect } from 'react';
@@ -32,10 +31,10 @@ function Login() {
     resolver: zodResolver(loginSchema),
     defaultValues: {
       // CAUTION: process.env.NEXT_PUBLIC_* variables are exposed to the browser.
-      // Use these ONLY for local development/testing to pre-fill credentials.
-      // Do NOT set these in a production build if you don't want them exposed.
-      identifier: process.env.NEXT_PUBLIC_BSKY_HANDLE || '',
-      password: process.env.NEXT_PUBLIC_BSKY_PASSWORD || '',
+      // We explicitly check for development environment to ensure these secrets
+      // are NEVER exposed in production builds, even if the env vars are present.
+      identifier: (process.env.NODE_ENV === 'development' ? process.env.NEXT_PUBLIC_BSKY_HANDLE : '') || '',
+      password: (process.env.NODE_ENV === 'development' ? process.env.NEXT_PUBLIC_BSKY_PASSWORD : '') || '',
     },
   });
   

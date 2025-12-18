@@ -4,7 +4,7 @@ import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
 const GenerateHoroscopeInputSchema = z.object({
-  posts: z.array(z.string()).describe('A list of text content from recent posts in the user\'s feed.'),
+  posts: z.array(z.string().max(5000)).max(50).describe('A list of text content from recent posts in the user\'s feed.'),
   vibe: z.object({
     mars: z.number(),
     venus: z.number(),
