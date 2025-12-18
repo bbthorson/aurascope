@@ -13,6 +13,26 @@ interface CardDeckProps {
     onRelease: () => void;
 }
 
+const StaticCardBack = memo(function StaticCardBack({ planetLabel }: { planetLabel: string }) {
+    const details = getPlanetDetails(planetLabel);
+    const PlanetIcon = details.icon;
+    const planetVar = `--${planetLabel.toLowerCase()}`;
+
+    return (
+        <Card className={`w-full h-full bg-stone-900 border-stone-800 shadow-xl flex items-center justify-center relative overflow-hidden`}>
+            <div className="absolute inset-0 bg-grid-slate-900/[0.05] opacity-50"></div>
+            {/* Decorative back pattern */}
+            <div className="absolute inset-4 border-2 border-stone-800 opacity-50 rounded-lg"></div>
+            <div className="absolute inset-0 flex items-center justify-center opacity-20">
+                <PlanetIcon
+                    className="w-32 h-32"
+                    style={{ color: `hsl(var(${planetVar}))` }}
+                />
+            </div>
+        </Card>
+    );
+});
+
 const CardDeck = memo(function CardDeck({ cards, onKeep, onRelease }: CardDeckProps) {
     if (cards.length === 0) return null;
 
@@ -22,11 +42,6 @@ const CardDeck = memo(function CardDeck({ cards, onKeep, onRelease }: CardDeckPr
     return (
         <div className="relative w-full max-w-sm mx-auto aspect-[2/3] flex items-center justify-center">
             {displayCards.map((card, index) => {
-                // Determine styling for visual cards (index > 0)
-                const details = getPlanetDetails(card.planet_label);
-                const PlanetIcon = details.icon;
-                const planetVar = `--${card.planet_label.toLowerCase()}`;
-
                 // Top card is the interactive SwipeableCard
                 if (index === 0) {
                     return (
@@ -59,17 +74,7 @@ const CardDeck = memo(function CardDeck({ cards, onKeep, onRelease }: CardDeckPr
                             rotate: index % 2 === 0 ? index * 2 : -index * 2,
                         }}
                     >
-                        <Card className={`w-full h-full bg-stone-900 border-stone-800 shadow-xl flex items-center justify-center relative overflow-hidden`}>
-                             <div className="absolute inset-0 bg-grid-slate-900/[0.05] opacity-50"></div>
-                             {/* Decorative back pattern */}
-                             <div className="absolute inset-4 border-2 border-stone-800 opacity-50 rounded-lg"></div>
-                             <div className="absolute inset-0 flex items-center justify-center opacity-20">
-                                <PlanetIcon
-                                    className="w-32 h-32"
-                                    style={{ color: `hsl(var(${planetVar}))` }}
-                                />
-                             </div>
-                        </Card>
+                        <StaticCardBack planetLabel={card.planet_label} />
                     </motion.div>
                 );
             })}
