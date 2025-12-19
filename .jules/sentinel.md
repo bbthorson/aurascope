@@ -3,3 +3,12 @@
 **Vulnerability:** Use of `process.env.NEXT_PUBLIC_*` variables for credentials in client-side code, which are exposed to the browser.
 **Learning:** Even if marked as 'development only', relying on manual developer discipline to not set these variables in production is risky. Variables baked in at build time can leak secrets.
 **Prevention:** Explicitly wrap sensitive variable access in `process.env.NODE_ENV === 'development'` checks. This allows the bundler (e.g. SWC/Webpack) to eliminate the sensitive code path entirely in production builds, providing a robust safety net.
+
+## 2025-05-20 - Unauthenticated AI Server Actions (DoS Risk)
+
+**Vulnerability:** Server Actions (`use server`) were exposed as public endpoints with no authentication and virtually unlimited input size, allowing for DoS and Resource Exhaustion (AI cost) attacks.
+**Learning:** Next.js Server Actions are public API endpoints by default. Without explicit authentication checks or input validation, they are vulnerable to abuse. Client-side authentication (e.g., via `sessionStorage` and `@atproto/api`) does not automatically protect server-side code.
+**Prevention:**
+1.  **Input Validation:** Always strictly limit input length (e.g., `.max(1000)`) for text fields, especially those processed by expensive AI models.
+2.  **Fail Securely:** Ensure error handling does not leak stack traces to the client. Use `try/catch` and return safe fallbacks.
+3.  **Authentication:** Ideally, pass session tokens to server actions for verification, or implement rate limiting. (Implemented Input Validation as the immediate fix).

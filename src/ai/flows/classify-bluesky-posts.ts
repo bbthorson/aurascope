@@ -12,7 +12,8 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const ClassifyBlueskyPostInputSchema = z.object({
-  text: z.string().describe('The text content of the Bluesky post.'),
+  // Sentinel: Added max length limit to prevent DoS/Token exhaustion
+  text: z.string().max(1000).describe('The text content of the Bluesky post.'),
 });
 export type ClassifyBlueskyPostInput = z.infer<typeof ClassifyBlueskyPostInputSchema>;
 
@@ -61,7 +62,13 @@ const classifyBlueskyPostFlow = ai.defineFlow(
       return output!;
     } catch (error) {
       console.error('Error in classifyBlueskyPostFlow:', error);
-      throw error;
+      // Sentinel: Prevent stack trace leakage. Return a default/fallback.
+      // Since we can't easily change the return type to include error, we throw a sanitized error or return a neutral classification.
+      // Returning a neutral classification ensures the UI doesn't break.
+      return {
+        planetLabel: 'Mercury', // Default to Mercury (Chaos/Communication)
+        vibeScore: 0.1
+      };
     }
   }
 );

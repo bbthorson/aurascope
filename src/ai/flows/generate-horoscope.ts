@@ -4,7 +4,8 @@ import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
 const GenerateHoroscopeInputSchema = z.object({
-  posts: z.array(z.string().max(5000)).max(50).describe('A list of text content from recent posts in the user\'s feed.'),
+  // Sentinel: Reduced limits to prevent DoS/Token exhaustion. Max 1000 chars per post, max 20 posts.
+  posts: z.array(z.string().max(1000)).max(20).describe('A list of text content from recent posts in the user\'s feed.'),
   vibe: z.object({
     mars: z.number(),
     venus: z.number(),
