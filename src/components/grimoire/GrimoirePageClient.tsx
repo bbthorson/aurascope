@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { Post } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 import { motion } from 'framer-motion';
@@ -46,15 +46,17 @@ export default function GrimoirePageClient() {
         setIsLoading(false);
     }, []);
 
-    const handleRemovePost = (uri: string) => {
-        const newSavedPosts = savedPosts.filter(p => p.uri !== uri);
-        setSavedPosts(newSavedPosts);
-        localStorage.setItem('aurascopes-grimoire', JSON.stringify(newSavedPosts));
+    const handleRemovePost = useCallback((uri: string) => {
+        setSavedPosts(prev => {
+            const newSavedPosts = prev.filter(p => p.uri !== uri);
+            localStorage.setItem('aurascopes-grimoire', JSON.stringify(newSavedPosts));
+            return newSavedPosts;
+        });
         toast({
             title: "Removed from Grimoire",
             description: "The card has been removed.",
         });
-    };
+    }, [toast]);
 
     if (isLoading) {
         return <div className="p-8 text-center text-stone-500 font-serif">Summoning your collection...</div>;

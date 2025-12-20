@@ -7,13 +7,14 @@ import { Trash2, MessageCircle } from 'lucide-react';
 import type { Post } from '@/types';
 import Image from 'next/image';
 import { getPlanetDetails } from '@/lib/planet-utils';
+import { memo } from 'react';
 
 interface MiniTarotCardProps {
     post: Post;
     onRemove: (uri: string) => void;
 }
 
-export default function MiniTarotCard({ post, onRemove }: MiniTarotCardProps) {
+function MiniTarotCard({ post, onRemove }: MiniTarotCardProps) {
     const details = getPlanetDetails(post.planet_label);
     const PlanetIcon = details.icon;
 
@@ -102,3 +103,5 @@ export default function MiniTarotCard({ post, onRemove }: MiniTarotCardProps) {
         </Card>
     );
 }
+
+export default memo(MiniTarotCard);
