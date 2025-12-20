@@ -122,10 +122,10 @@ function Login() {
                 />
                 <Button
                   type="submit"
-                  disabled={isSubmitting}
+                  isLoading={isSubmitting}
                   className="w-full py-6 bg-primary text-primary-foreground font-bold tracking-widest text-lg rounded-lg transition-all hover:bg-primary/90"
                 >
-                  {isSubmitting ? 'Connecting...' : 'Connect to the Ether'}
+                  Connect to the Ether
                 </Button>
               </form>
             </Form>
