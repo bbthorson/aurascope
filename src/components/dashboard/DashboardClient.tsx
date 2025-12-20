@@ -330,7 +330,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
                       <div>
                         <h2 className="text-lg font-serif italic text-stone-200">Ritual Complete</h2>
                       </div>
-                      <Button onClick={() => generateReading()} variant="ghost" size="sm" className="ml-2 hover:bg-stone-800 text-stone-400">
+                      <Button onClick={() => generateReading()} variant="ghost" size="sm" className="ml-2 hover:bg-stone-800 text-stone-400" aria-label="Start New Reading">
                           <RefreshCw className="w-4 h-4" />
                       </Button>
                   </div>
@@ -357,7 +357,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
             <Tooltip>
               <TooltipTrigger asChild>
                 <DialogTrigger asChild>
-                  <Button variant="outline" size="icon" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
+                  <Button variant="outline" size="icon" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900" aria-label="Open Grimoire">
                     <BookMarked />
                   </Button>
                 </DialogTrigger>

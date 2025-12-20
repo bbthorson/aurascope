@@ -36,11 +36,11 @@ const Sidebar = () => {
                         {navItems.map((item) => (
                             <Tooltip key={item.label}>
                                 <TooltipTrigger asChild>
-                                    <Link href={item.href}>
-                                        <Button variant="ghost" size="icon" className={`rounded-full ${pathname === item.href ? 'bg-stone-800 text-white' : 'text-stone-500 hover:bg-stone-200'}`}>
+                                    <Button asChild variant="ghost" size="icon" className={`rounded-full ${pathname === item.href ? 'bg-stone-800 text-white' : 'text-stone-500 hover:bg-stone-200'}`}>
+                                        <Link href={item.href} aria-label={item.label}>
                                             {item.icon}
-                                        </Button>
-                                    </Link>
+                                        </Link>
+                                    </Button>
                                 </TooltipTrigger>
                                 <TooltipContent side="right">
                                     <p>{item.label}</p>
@@ -54,7 +54,7 @@ const Sidebar = () => {
                 <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <Button onClick={handleLogout} variant="ghost" size="icon" className="rounded-full text-stone-500 hover:bg-stone-200">
+                            <Button onClick={handleLogout} variant="ghost" size="icon" className="rounded-full text-stone-500 hover:bg-stone-200" aria-label="Logout">
                                 <LogOut size={24} />
                             </Button>
                         </TooltipTrigger>
