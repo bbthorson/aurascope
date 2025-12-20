@@ -2,6 +2,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import { globalRateLimiter } from '@/lib/rate-limit';
 
 const GenerateHoroscopeInputSchema = z.object({
   // Sentinel: Reduced limits to prevent DoS/Token exhaustion. Max 1000 chars per post, max 20 posts.
@@ -25,6 +26,11 @@ const GenerateHoroscopeOutputSchema = z.object({
 export type GenerateHoroscopeOutput = z.infer<typeof GenerateHoroscopeOutputSchema>;
 
 export async function generateHoroscope(input: GenerateHoroscopeInput): Promise<GenerateHoroscopeOutput> {
+  // Sentinel: Rate limiting to prevent DoS/Token exhaustion
+  if (globalRateLimiter.isRateLimited('generate_horoscope_global')) {
+    console.warn('Rate limit exceeded for generateHoroscope');
+    throw new Error('Rate limit exceeded. Please try again later.');
+  }
   return generateHoroscopeFlow(input);
 }
 
