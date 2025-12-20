@@ -1,19 +1,10 @@
 
-> nextn@0.1.0 dev
-> next dev --turbopack
+> nextn@0.1.0 start /app
+> next start
 
-   ▲ Next.js 15.5.7 (Turbopack)
+   ▲ Next.js 15.5.9
    - Local:        http://localhost:3000
    - Network:      http://192.168.0.2:3000
 
  ✓ Starting...
-Attention: Next.js now collects completely anonymous telemetry regarding usage.
-This information is used to shape Next.js' roadmap and prioritize features.
-You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
-https://nextjs.org/telemetry
-
- ✓ Ready in 2.1s
- ○ Compiling /verify-ui ...
- ✓ Compiled /verify-ui in 12s
- GET /verify-ui 200 in 14105ms
- GET /verify-ui 200 in 297ms
+ ✓ Ready in 917ms
