@@ -129,8 +129,18 @@ export default function SwipeableCard({ post, onKeep, onRelease }: SwipeableCard
                             className="w-32 h-32 animate-pulse"
                             style={{ color: `hsl(var(${planetVar}))` }}
                         />
-                        <p className="mt-8 font-serif italic text-stone-400">Tap to Flip</p>
-                        <p className="absolute bottom-8 text-xs text-stone-500">Swipe Right to Keep, Left to Release</p>
+                        <div className="md:hidden flex flex-col items-center">
+                            <p className="mt-8 font-serif italic text-stone-400">Tap to Flip</p>
+                            <p className="absolute bottom-8 text-xs text-stone-500">Swipe Right to Keep, Left to Release</p>
+                        </div>
+                        <div className="hidden md:flex flex-col items-center">
+                            <p className="mt-8 font-serif italic text-stone-400">Click or Space to Flip</p>
+                            <div className="absolute bottom-8 flex gap-4 text-xs text-stone-500 items-center">
+                                <span className="flex items-center gap-1"><span className="px-1.5 py-0.5 bg-stone-800/50 rounded border border-stone-700/50 text-[10px] font-sans">←</span> Release</span>
+                                <span className="w-1 h-1 rounded-full bg-stone-700"></span>
+                                <span className="flex items-center gap-1">Keep <span className="px-1.5 py-0.5 bg-stone-800/50 rounded border border-stone-700/50 text-[10px] font-sans">→</span></span>
+                            </div>
+                        </div>
                     </Card>
 
                     {/* Back (Face Up / Revealed) */}
