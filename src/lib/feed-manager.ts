@@ -10,6 +10,13 @@ export const DEFAULT_COHORT_FEEDS = [
     'at://did:plc:z72i7hdynqa6cdbj6stjo5r5/app.bsky.feed.generator/whats-hot',
 ];
 
+// Pre-compute entries for performance
+// Optimization: Move expensive Object.entries and toLowerCase() out of the hot loop
+const PLANET_ENTRIES = Object.entries(PLANET_KEYWORDS).map(([planet, keywords]) => ({
+    planet: planet as keyof VibeVector,
+    keywords: keywords.map(k => k.toLowerCase())
+}));
+
 interface AggregateOptions {
     limit?: number;
     cohortFeeds?: string[];
@@ -142,19 +149,21 @@ export class FeedManager {
         let bestPlanet: keyof VibeVector | null = null;
         let maxScore = 0;
 
-        for (const [planet, keywords] of Object.entries(PLANET_KEYWORDS)) {
+        for (const { planet, keywords } of PLANET_ENTRIES) {
             let matchCount = 0;
-            keywords.forEach(keyword => {
-                if (lowerText.includes(keyword.toLowerCase())) {
+            // Optimization: Use for...of loop instead of forEach for better performance
+            // and avoid repeated toLowerCase() calls
+            for (const keyword of keywords) {
+                if (lowerText.includes(keyword)) {
                     matchCount++;
                 }
-            });
+            }
 
             // Simple score: match count. normalized slightly.
             const score = Math.min(matchCount * 0.2, 1);
             if (score > maxScore) {
                 maxScore = score;
-                bestPlanet = planet as keyof VibeVector;
+                bestPlanet = planet;
             }
         }
 
