@@ -23,18 +23,19 @@ const MatchUserProfilesWithPostsInputSchema = z.object({
   posts: z
     .array(
       z.object({
-        uri: z.string(),
-        text: z.string(),
-        planet_label: z.string(),
+        uri: z.string().max(1000),
+        text: z.string().max(5000),
+        planet_label: z.string().max(50),
         vibe_score: z.number(),
         created_at: z.string(),
         author: z.object({
-          handle: z.string(),
-          displayName: z.string().optional(),
-          avatar: z.string().optional(),
+          handle: z.string().max(255),
+          displayName: z.string().optional().refine(val => !val || val.length <= 255, { message: "Display name too long" }),
+          avatar: z.string().optional().refine(val => !val || val.length <= 2048, { message: "Avatar URL too long" }),
         }),
       })
     )
+    .max(100) // Sentinel: Limit array size to prevent DoS
     .describe('The list of posts to match against the user profile.'),
 });
 export type MatchUserProfilesWithPostsInput = z.infer<typeof MatchUserProfilesWithPostsInputSchema>;
@@ -68,15 +69,25 @@ const matchUserProfilesWithPostsFlow = ai.defineFlow(
     outputSchema: MatchUserProfilesWithPostsOutputSchema,
   },
   async input => {
-    // Filter posts based on user's vibe vector and sort by vibe_score
-    const relevantPosts = input.posts
-      .filter(post => {
-        // Determine if the post's planet label aligns with the user's interests
-        const planet = post.planet_label.toLowerCase();
-        return input.userVibeVector[planet as keyof typeof input.userVibeVector] > 0;
-      })
-      .sort((a, b) => b.vibe_score - a.vibe_score);
+    try {
+      // Filter posts based on user's vibe vector and sort by vibe_score
+      const relevantPosts = input.posts
+        .filter(post => {
+          // Determine if the post's planet label aligns with the user's interests
+          const planet = post.planet_label.toLowerCase();
+          // Sentinel: Safe access to userVibeVector
+          if (Object.prototype.hasOwnProperty.call(input.userVibeVector, planet)) {
+            return input.userVibeVector[planet as keyof typeof input.userVibeVector] > 0;
+          }
+          return false;
+        })
+        .sort((a, b) => b.vibe_score - a.vibe_score);
 
-    return relevantPosts;
+      return relevantPosts;
+    } catch (error) {
+      console.error('Error in matchUserProfilesWithPostsFlow:', error);
+      // Sentinel: Fail securely, return empty list instead of leaking error
+      return [];
+    }
   }
 );
