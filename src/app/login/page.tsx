@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { motion } from 'framer-motion';
 import { useSession } from '@/lib/session-context';
 import { useToast } from '@/hooks/use-toast';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Eye, EyeOff } from 'lucide-react';
 
 const loginSchema = z.object({
   identifier: z.string().min(1, { message: 'Bluesky handle is required' }),
@@ -26,6 +26,7 @@ function Login() {
   const { login, session } = useSession();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -114,7 +115,28 @@ function Login() {
                     <FormItem>
                       <FormLabel>App Password</FormLabel>
                       <FormControl>
-                        <Input type="password" placeholder="xxxx-xxxx-xxxx-xxxx" {...field} />
+                        <div className="relative">
+                          <Input
+                            type={showPassword ? 'text' : 'password'}
+                            placeholder="xxxx-xxxx-xxxx-xxxx"
+                            className="pr-10"
+                            {...field}
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                            onClick={() => setShowPassword(!showPassword)}
+                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          >
+                            {showPassword ? (
+                              <EyeOff className="size-4 text-muted-foreground" aria-hidden="true" />
+                            ) : (
+                              <Eye className="size-4 text-muted-foreground" aria-hidden="true" />
+                            )}
+                          </Button>
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
