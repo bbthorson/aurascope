@@ -118,8 +118,9 @@ const SocialFeed = memo(function SocialFeed({ posts, onInteraction }: { posts: F
         }
 
         return () => observer.disconnect();
-    }, [posts, visibleCount]); // Re-run if posts change or if visibleCount changes (to re-attach to sentinel if it was re-mounted)
-    // Adding visibleCount as dependency ensures we always observe the current sentinel if it exists
+        // Removed visibleCount from dependencies to prevent recreating the observer on every load.
+        // The sentinel element is stable because it's rendered at the end of the list.
+    }, [posts]);
 
     if (!posts || posts.length === 0) {
         return (
