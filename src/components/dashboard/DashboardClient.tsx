@@ -36,25 +36,13 @@ const containerVariants = {
   },
 };
 
-// const itemVariants = {
-//   hidden: { opacity: 0, y: 20 },
-//   visible: {
-//     opacity: 1,
-//     y: 0,
-//     transition: {
-//       type: 'spring',
-//       stiffness: 100,
-//       damping: 12,
-//     },
-//   },
-// };
-
-
-
 export default function DashboardClient({ vibeVector, archetype }: { vibeVector: VibeVector; archetype: string }) {
   const [readingPosts, setReadingPosts] = useState<Post[]>([]);
-  const [atmospherePosts, setAtmospherePosts] = useState<AppBskyFeedDefs.PostView[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  // Use FeedViewPost[] instead of PostView[] to preserve full post data
+  const [feedViewPosts, setFeedViewPosts] = useState<AppBskyFeedDefs.FeedViewPost[]>([]);
+
+  const [isFetching, setIsFetching] = useState(false);
+  const [isCurating, setIsCurating] = useState(false);
   const [savedPosts, setSavedPosts] = useState<Post[]>([]);
 
   // Local state for the vibe vector so it can evolve
@@ -63,6 +51,9 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
   // Optimization: Use useRef for accumulation to avoid re-renders on every interaction
   const accumulatedVibeShift = useRef<Partial<VibeVector>>({});
 
+  // Optimization: Cache LLM classification results to avoid redundant API calls
+  const classificationCache = useRef<Map<string, Post>>(new Map());
+
   // Ritual State
   const [processedCardIds, setProcessedCardIds] = useState<string[]>([]);
 
@@ -70,48 +61,67 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
   const { toast } = useToast();
   const { session, atp } = useSession();
 
-  const generateReading = useCallback(async () => {
+  // 1. Fetch Feed (Ingest) - Only runs on mount or explicit refresh
+  const fetchFeed = useCallback(async () => {
     if (!atp?.session || !atp) return;
-    setIsLoading(true);
-    setProcessedCardIds([]); // Reset processed cards on new reading
-
+    setIsFetching(true);
     try {
-      const feedManager = new FeedManager(atp);
+        const feedManager = new FeedManager(atp);
+        const aggregatedPosts = await feedManager.aggregateFeeds({ limit: 50 });
 
-      // 1. Ingest (Aggregate)
-      const aggregatedPosts = await feedManager.aggregateFeeds({ limit: 50 });
+        // Filter out posts without text
+        const validPosts = aggregatedPosts.filter(p =>
+            (p.post.record as AppBskyFeedPost.Record)?.text
+        );
 
-      // Convert to simplified view for Atmosphere if needed, or just use as is
-      const validPosts = aggregatedPosts.filter(p =>
-        (p.post.record as AppBskyFeedPost.Record)?.text
-      );
-
-      setAtmospherePosts(validPosts.map(p => p.post));
-
-      // 2. Curate (Score/Filter)
-      const curatedPosts = await feedManager.curateFeed(validPosts, localVibeVector);
-
-      // 3. Set the reading
-      setReadingPosts(curatedPosts.slice(0, 3));
-
+        setFeedViewPosts(validPosts);
     } catch (error) {
-      console.error("Failed to generate reading:", error);
-      toast({
-        variant: "destructive",
-        title: "Could not fetch the cosmos",
-        description: "There was an error fetching your reading. Please try again.",
-      });
+        console.error("Failed to fetch feed:", error);
+        toast({
+            variant: "destructive",
+            title: "Connection Lost",
+            description: "Could not fetch new signals from the ether.",
+        });
     } finally {
-      setIsLoading(false);
+        setIsFetching(false);
     }
-  }, [atp, localVibeVector, toast]);
+  }, [atp, toast]);
 
+  // 2. Curate Feed - Runs when posts change OR vibe vector changes
+  const curateReading = useCallback(async () => {
+      if (feedViewPosts.length === 0 || !atp) return;
+
+      setIsCurating(true);
+      setProcessedCardIds([]); // Reset processed cards on new reading
+
+      try {
+          const feedManager = new FeedManager(atp);
+          // Pass the classification cache to avoid re-running LLM on same posts
+          const curatedPosts = await feedManager.curateFeed(feedViewPosts, localVibeVector, classificationCache.current);
+          setReadingPosts(curatedPosts.slice(0, 3));
+      } catch (error) {
+           console.error("Failed to curate reading:", error);
+           // Don't show toast here as it might be frequent (on interaction)
+      } finally {
+          setIsCurating(false);
+      }
+  }, [atp, feedViewPosts, localVibeVector]);
+
+  // Initial Fetch Effect
   useEffect(() => {
     if (session) {
-      generateReading();
+        fetchFeed();
     }
-  }, [session, generateReading]);
+  }, [session, fetchFeed]);
 
+  // Curation Effect
+  useEffect(() => {
+      if (feedViewPosts.length > 0) {
+          curateReading();
+      }
+  }, [feedViewPosts, localVibeVector, curateReading]);
+
+  // Load Saved Posts
   useEffect(() => {
     const storedPosts = localStorage.getItem('aurascopes-grimoire');
     if (storedPosts) {
@@ -228,9 +238,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
     }
   }, [filteredCards]);
 
-  // Memoize posts for SocialFeed to prevent re-renders when other state changes
-  const feedPosts = useMemo(() => atmospherePosts.map((post) => ({ post })), [atmospherePosts]);
-
+  const isLoading = isFetching || (isCurating && readingPosts.length === 0);
 
   if (isLoading) {
     return (
@@ -253,11 +261,11 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
           <h2 className="text-3xl font-headline text-glow">The Ether is Quiet</h2>
           <p className="text-muted-foreground">We couldn&apos;t find any resonant posts for your vibe right now. <br /> Try again in a bit.</p>
           <div className="flex gap-4">
-            <Button onClick={() => generateReading()} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
+            <Button onClick={() => fetchFeed()} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
               <RefreshCw className="mr-2 h-4 w-4" />
               Try Again
             </Button>
-            <Button onClick={() => generateReading()} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
+            <Button onClick={() => fetchFeed()} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
               <Sparkles className="mr-2 h-4 w-4" />
               Broaden Search
             </Button>
@@ -312,7 +320,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
 
                 {/* Mobile Actions */}
                 <div className="flex items-center justify-center gap-4 py-8 lg:hidden">
-                     <Button onClick={() => generateReading()} variant="outline" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
+                     <Button onClick={() => fetchFeed()} variant="outline" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
                       <RefreshCw className="mr-2 h-4 w-4" />
                       New Reading
                     </Button>
@@ -330,7 +338,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
                       <div>
                         <h2 className="text-lg font-serif italic text-stone-200">Ritual Complete</h2>
                       </div>
-                      <Button onClick={() => generateReading()} variant="ghost" size="sm" className="ml-2 hover:bg-stone-800 text-stone-400" aria-label="Start New Reading">
+                      <Button onClick={() => fetchFeed()} variant="ghost" size="sm" className="ml-2 hover:bg-stone-800 text-stone-400" aria-label="Start New Reading">
                           <RefreshCw className="w-4 h-4" />
                       </Button>
                   </div>
@@ -345,7 +353,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
             <AuraProfile archetype={archetype} vibeVector={localVibeVector} />
             <div>
               <h2 className="font-serif text-3xl italic text-stone-600 mb-4">The Atmosphere</h2>
-              <SocialFeed posts={feedPosts} onInteraction={handleInteraction} />
+              <SocialFeed posts={feedViewPosts} onInteraction={handleInteraction} />
             </div>
           </div>
         </div>
@@ -370,7 +378,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
           <Grimoire savedPosts={savedPosts} />
         </Dialog>
 
-        <Button onClick={() => generateReading()} variant="outline" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
+        <Button onClick={() => fetchFeed()} variant="outline" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
           <RefreshCw className="mr-2 h-4 w-4" />
           New Reading
         </Button>
