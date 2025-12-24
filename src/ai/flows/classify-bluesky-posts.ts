@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import {globalRateLimiter} from '@/lib/rate-limit';
 
 const ClassifyBlueskyPostInputSchema = z.object({
   // Sentinel: Added max length limit to prevent DoS/Token exhaustion
@@ -26,6 +27,12 @@ const ClassifyBlueskyPostOutputSchema = z.object({
 export type ClassifyBlueskyPostOutput = z.infer<typeof ClassifyBlueskyPostOutputSchema>;
 
 export async function classifyBlueskyPost(input: ClassifyBlueskyPostInput): Promise<ClassifyBlueskyPostOutput> {
+  // Sentinel: Rate limiting to prevent DoS/Token exhaustion
+  if (globalRateLimiter.isRateLimited('classify_post_global')) {
+    console.warn('Rate limit exceeded for classifyBlueskyPost');
+    // We throw an error here so the caller (FeedManager) can catch it and fallback to heuristic
+    throw new Error('Rate limit exceeded');
+  }
   return classifyBlueskyPostFlow(input);
 }
 

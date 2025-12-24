@@ -12,3 +12,9 @@
 1.  **Input Validation:** Always strictly limit input length (e.g., `.max(1000)`) for text fields, especially those processed by expensive AI models.
 2.  **Fail Securely:** Ensure error handling does not leak stack traces to the client. Use `try/catch` and return safe fallbacks.
 3.  **Authentication:** Ideally, pass session tokens to server actions for verification, or implement rate limiting. (Implemented Input Validation as the immediate fix).
+
+## 2025-05-21 - Graceful Degradation via Rate Limiting
+
+**Vulnerability:** Rate limiting AI endpoints can break functionality if the UI depends on strict success. However, NOT rate limiting them opens the door to wallet-draining attacks (LLM costs).
+**Learning:** By implementing "Graceful Degradation" (e.g., falling back to heuristic scoring when the AI classifier fails or is rate-limited), we can apply STRICT rate limits (e.g., 50 req/min global) without harming the user experience. The app becomes "less smart" but stays online.
+**Prevention:** Always pair Rate Limiting on expensive endpoints with a client-side or logic-based fallback mechanism. This allows you to set aggressive defensive limits.
