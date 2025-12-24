@@ -31,6 +31,14 @@ export default function TarotCard({ post, isStatic = false, onSavePost }: { post
         }
     };
 
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+        if (isStatic) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setIsFlipped(!isFlipped);
+        }
+    };
+
     return (
         <div className="relative w-full max-w-lg mx-auto aspect-[2/3] perspective-1000">
             <motion.div
@@ -41,8 +49,12 @@ export default function TarotCard({ post, isStatic = false, onSavePost }: { post
             >
                 {/* Front of the card */}
                 <Card
-                    className={`absolute w-full h-full backface-hidden overflow-hidden bg-white/5 backdrop-blur-xl border border-stone-800/20 flex flex-col items-center justify-center text-center p-8 ${details.style}`}
+                    className={`absolute w-full h-full backface-hidden overflow-hidden bg-white/5 backdrop-blur-xl border border-stone-800/20 flex flex-col items-center justify-center text-center p-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900 ${details.style}`}
                     onClick={handleCardClick}
+                    role={!isStatic ? "button" : undefined}
+                    tabIndex={!isStatic ? 0 : undefined}
+                    aria-label={!isStatic ? `Card for ${post.planet_label}. Press Enter to flip.` : undefined}
+                    onKeyDown={handleKeyDown}
                 >
                     <div className="absolute inset-0 bg-grid-slate-900/[0.05]"></div>
                     {/* Note: In previous version, details.color was used in inline style.
@@ -83,7 +95,7 @@ export default function TarotCard({ post, isStatic = false, onSavePost }: { post
                     onClick={handleCardClick}
                 >
                      <div className="absolute inset-0 bg-grid-slate-900/[0.05]"></div>
-                     <div className="flex-grow p-8 overflow-y-auto flex flex-col">
+                     <div className="flex-grow p-8 overflow-y-auto flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-inset" tabIndex={0}>
                         <div className="flex items-center gap-3 mb-4">
                             {post.author.avatar && (
                                 <Image
@@ -117,7 +129,13 @@ export default function TarotCard({ post, isStatic = false, onSavePost }: { post
                             </Button>
                         </div>
                     )}
-                     <div className="absolute top-4 left-1/2 -translate-x-1/2 text-xs text-muted-foreground">Click to flip back</div>
+                     <button
+                        onClick={(e) => { e.stopPropagation(); setIsFlipped(false); }}
+                        className="absolute top-0 inset-x-0 h-8 flex items-center justify-center text-xs text-muted-foreground hover:bg-white/5 focus-visible:bg-white/10 outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-inset"
+                        aria-label="Flip card back"
+                    >
+                        Click to flip back
+                    </button>
                 </Card>
             </motion.div>
         </div>
