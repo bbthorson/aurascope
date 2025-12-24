@@ -18,3 +18,9 @@
 **Vulnerability:** Rate limiting AI endpoints can break functionality if the UI depends on strict success. However, NOT rate limiting them opens the door to wallet-draining attacks (LLM costs).
 **Learning:** By implementing "Graceful Degradation" (e.g., falling back to heuristic scoring when the AI classifier fails or is rate-limited), we can apply STRICT rate limits (e.g., 50 req/min global) without harming the user experience. The app becomes "less smart" but stays online.
 **Prevention:** Always pair Rate Limiting on expensive endpoints with a client-side or logic-based fallback mechanism. This allows you to set aggressive defensive limits.
+
+## 2025-05-21 - IP-Based Rate Limiting (DoS Protection)
+
+**Vulnerability:** Global rate limits (e.g., 50 req/min for the whole server) allowed a single malicious user to exhaust resources, causing a Denial of Service for all other users.
+**Learning:** Global state in server actions is shared across all requests. `headers()` allows accessing request context for more granular control, such as IP-based throttling, which ensures fairness.
+**Prevention:** Use `headers().get('x-forwarded-for')` to key rate limiters by IP address. Implement probabilistic cleanup (e.g., `Math.random() < 0.05`) in in-memory limiters to prevent memory leaks from accumulating too many IP keys.

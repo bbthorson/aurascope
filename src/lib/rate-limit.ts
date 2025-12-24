@@ -10,6 +10,12 @@ export class RateLimiter {
   }
 
   isRateLimited(key: string): boolean {
+    // Auto-cleanup with low probability (e.g., 5%) to avoid overhead on every request
+    // This prevents memory leaks from accumulating too many IP keys
+    if (Math.random() < 0.05) {
+        this.cleanup();
+    }
+
     const now = Date.now();
     const timestamps = this.requests.get(key) || [];
 
@@ -25,7 +31,7 @@ export class RateLimiter {
     return false;
   }
 
-  // Optional: Clean up old entries to prevent memory leaks
+  // Clean up old entries to prevent memory leaks
   cleanup() {
     const now = Date.now();
     for (const [key, timestamps] of this.requests.entries()) {
@@ -40,5 +46,13 @@ export class RateLimiter {
 }
 
 // Singleton instances
-// Global limit: 50 requests per minute per IP (approximated by 'global' for now if IP not available)
+
+// Legacy global limiter (can still be used for server-wide throttling)
 export const globalRateLimiter = new RateLimiter(60 * 1000, 50);
+
+// IP-based limiters
+// 20 requests per minute per IP for post classification
+export const postClassificationRateLimiter = new RateLimiter(60 * 1000, 20);
+
+// 5 requests per minute per IP for horoscope generation (daily ritual)
+export const horoscopeRateLimiter = new RateLimiter(60 * 1000, 5);
