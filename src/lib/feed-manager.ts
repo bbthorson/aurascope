@@ -78,7 +78,11 @@ export class FeedManager {
      * 1. Fast Scoring (Client-side Heuristic)
      * 2. (Optional) Deep Scoring (LLM) for top candidates
      */
-    async curateFeed(posts: AppBskyFeedDefs.FeedViewPost[], vibeVector: VibeVector): Promise<Post[]> {
+    async curateFeed(
+        posts: AppBskyFeedDefs.FeedViewPost[],
+        vibeVector: VibeVector,
+        classificationCache?: Map<string, Post>
+    ): Promise<Post[]> {
         // A. Fast Scoring
         const scoredCandidates = posts.map(post => {
             const record = post.post.record as AppBskyFeedPost.Record;
@@ -106,12 +110,24 @@ export class FeedManager {
         const topCandidates = scoredCandidates.slice(0, 5);
 
         const classifiedPosts = await Promise.all(topCandidates.map(async (candidate) => {
+             const uri = candidate.post.post.uri;
+
+             // Check cache first
+             if (classificationCache && classificationCache.has(uri)) {
+                 const cached = classificationCache.get(uri)!;
+                 // Optimization: Update the vibe_score based on new user resonance if we wanted to be super precise,
+                 // but the cached post has a fixed planet label which is the most expensive part.
+                 // We can return the cached object directly.
+                 return cached;
+             }
+
              const record = candidate.post.post.record as AppBskyFeedPost.Record;
              try {
                 // If heuristic score is very low, maybe skip LLM?
                 // But for now we want high quality "Reading".
                 const result = await classifyBlueskyPost({ text: record.text });
-                return {
+
+                const post: Post = {
                     uri: candidate.post.post.uri,
                     text: record.text,
                     created_at: record.createdAt,
@@ -122,11 +138,19 @@ export class FeedManager {
                         displayName: candidate.post.post.author.displayName,
                         avatar: candidate.post.post.author.avatar,
                     }
-                } as Post;
+                };
+
+                // Store in cache
+                if (classificationCache) {
+                    classificationCache.set(uri, post);
+                }
+
+                return post;
+
              } catch (e) {
                  console.warn("LLM classification failed, falling back to heuristic", e);
                  // Fallback to heuristic
-                 return {
+                 const fallbackPost: Post = {
                     uri: candidate.post.post.uri,
                     text: record.text,
                     created_at: record.createdAt,
@@ -137,7 +161,8 @@ export class FeedManager {
                         displayName: candidate.post.post.author.displayName,
                         avatar: candidate.post.post.author.avatar,
                     }
-                 } as Post;
+                 };
+                 return fallbackPost;
              }
         }));
 
