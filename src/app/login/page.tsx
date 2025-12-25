@@ -126,14 +126,14 @@ function Login() {
                             type="button"
                             variant="ghost"
                             size="icon"
-                            className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                            className="absolute right-0 top-0 h-full px-3 py-2 text-muted-foreground hover:bg-transparent hover:text-primary transition-colors"
                             onClick={() => setShowPassword(!showPassword)}
                             aria-label={showPassword ? 'Hide password' : 'Show password'}
                           >
                             {showPassword ? (
-                              <EyeOff className="size-4 text-muted-foreground" aria-hidden="true" />
+                              <EyeOff className="size-4" aria-hidden="true" />
                             ) : (
-                              <Eye className="size-4 text-muted-foreground" aria-hidden="true" />
+                              <Eye className="size-4" aria-hidden="true" />
                             )}
                           </Button>
                         </div>
