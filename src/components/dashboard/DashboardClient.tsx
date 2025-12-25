@@ -22,7 +22,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useSession } from '@/lib/session-context';
 import { AppBskyFeedDefs, AppBskyFeedPost } from '@atproto/api';
 import { FeedManager } from '@/lib/feed-manager';
-import { PLANET_KEYWORDS } from '@/lib/constants';
+import { PLANET_ENTRIES } from '@/lib/constants';
 
 
 const containerVariants = {
@@ -166,9 +166,10 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
     let detectedPlanet: keyof VibeVector | null = null;
 
     const lowerText = text.toLowerCase();
-    for (const [planet, keywords] of Object.entries(PLANET_KEYWORDS)) {
+    // Optimization: Use pre-computed entries to avoid Object.entries overhead on every interaction
+    for (const { planet, keywords } of PLANET_ENTRIES) {
       if (keywords.some(k => lowerText.includes(k))) {
-        detectedPlanet = planet as keyof VibeVector;
+        detectedPlanet = planet;
         break;
       }
     }
