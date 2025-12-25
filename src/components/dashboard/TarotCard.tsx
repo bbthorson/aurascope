@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BookMarked, MessageCircle } from 'lucide-react';
+import { BookMarked, MessageCircle, ExternalLink } from 'lucide-react';
 import type { Post } from '@/types';
 import Image from 'next/image';
 import { getPlanetDetails } from '@/lib/planet-utils';
@@ -122,9 +122,10 @@ export default function TarotCard({ post, isStatic = false, onSavePost }: { post
                                 </Button>
                             }
                            <Button asChild variant="ghost" size="sm" className="rounded-full text-stone-400 hover:bg-white/10 hover:text-white" onClick={(e) => e.stopPropagation()}>
-                                <a href={`https://bsky.app/profile/${post.author.handle}/post/${post.uri.split('/').pop()}`} target="_blank" rel="noopener noreferrer">
+                                <a href={`https://bsky.app/profile/${post.author.handle}/post/${post.uri.split('/').pop()}`} target="_blank" rel="noopener noreferrer" aria-label="View on Bluesky (opens in a new tab)">
                                     <MessageCircle className="mr-2 h-4 w-4" />
                                     View on Bluesky
+                                    <ExternalLink className="ml-1 h-3 w-3 opacity-50" />
                                 </a>
                             </Button>
                         </div>
