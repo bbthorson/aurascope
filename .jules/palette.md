@@ -5,3 +5,7 @@
 ## 2024-05-24 - Verify UI Route
 **Learning:** The `/verify-ui` route is an excellent "sandbox" for testing components in isolation without needing authentication or full app state.
 **Action:** When working on UI components, adding them to `/verify-ui` (temporarily or permanently) simplifies visual regression testing and interaction verification with Playwright.
+
+## 2025-05-24 - Accessible Metrics
+**Learning:** Components visualizing data (like progress bars or charts) using simple `div`s are completely invisible to screen readers, who just hear the labels and maybe a percentage text without context.
+**Action:** Always wrap "score" or "meter" visualizations with `role="progressbar"` (or `meter`), and include `aria-valuenow`, `aria-valuemin`, and `aria-valuemax`. Ensure `aria-labelledby` points to the metric's name. Use `useId()` for unique ID generation to avoid collisions in lists.
