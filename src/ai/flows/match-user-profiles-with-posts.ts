@@ -9,7 +9,8 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import {globalRateLimiter} from '@/lib/rate-limit';
+import {matchProfilesRateLimiter} from '@/lib/rate-limit';
+import {headers} from 'next/headers';
 
 const MatchUserProfilesWithPostsInputSchema = z.object({
   userVibeVector: z
@@ -61,8 +62,13 @@ export async function matchUserProfilesWithPosts(
   input: MatchUserProfilesWithPostsInput
 ): Promise<MatchUserProfilesWithPostsOutput> {
   // Sentinel: Rate limiting to prevent DoS (CPU exhaustion)
-  if (globalRateLimiter.isRateLimited('match_user_profiles_global')) {
-    console.warn('Rate limit exceeded for matchUserProfilesWithPosts');
+  // Using IP-based rate limiting for fairness
+  const headersList = await headers();
+  const ip = headersList.get('x-forwarded-for')?.split(',')[0] || 'unknown';
+  const rateLimitKey = `match_profiles_${ip}`;
+
+  if (matchProfilesRateLimiter.isRateLimited(rateLimitKey)) {
+    console.warn(`Rate limit exceeded for matchUserProfilesWithPosts (IP: ${ip})`);
     throw new Error('Rate limit exceeded');
   }
   return matchUserProfilesWithPostsFlow(input);

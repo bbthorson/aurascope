@@ -54,5 +54,8 @@ export const globalRateLimiter = new RateLimiter(60 * 1000, 50);
 // 20 requests per minute per IP for post classification
 export const postClassificationRateLimiter = new RateLimiter(60 * 1000, 20);
 
+// 20 requests per minute per IP for matching user profiles (feed curation)
+export const matchProfilesRateLimiter = new RateLimiter(60 * 1000, 20);
+
 // 5 requests per minute per IP for horoscope generation (daily ritual)
 export const horoscopeRateLimiter = new RateLimiter(60 * 1000, 5);
