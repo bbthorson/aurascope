@@ -1,6 +1,6 @@
 import { AtpAgent, AppBskyFeedPost, AppBskyFeedDefs } from '@atproto/api';
 import { Post, VibeVector } from '@/types';
-import { PLANET_KEYWORDS } from './constants';
+import { PLANET_ENTRIES } from './constants';
 import { classifyBlueskyPost } from '@/ai/flows/classify-bluesky-posts';
 
 // Fallback/Default Cohort Feed (e.g., "Mutuals" or similar popular feed)
@@ -9,13 +9,6 @@ import { classifyBlueskyPost } from '@/ai/flows/classify-bluesky-posts';
 export const DEFAULT_COHORT_FEEDS = [
     'at://did:plc:z72i7hdynqa6cdbj6stjo5r5/app.bsky.feed.generator/whats-hot',
 ];
-
-// Pre-compute entries for performance
-// Optimization: Move expensive Object.entries and toLowerCase() out of the hot loop
-const PLANET_ENTRIES = Object.entries(PLANET_KEYWORDS).map(([planet, keywords]) => ({
-    planet: planet as keyof VibeVector,
-    keywords: keywords.map(k => k.toLowerCase())
-}));
 
 interface AggregateOptions {
     limit?: number;
