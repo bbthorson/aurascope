@@ -27,6 +27,8 @@ const planetDetails: {
   saturn: { icon: Saturn, name: 'Saturn', color: 'bg-saturn' },
 };
 
+import { useId } from 'react';
+
 export default function AuraProfile({
   archetype,
   vibeVector,
@@ -34,6 +36,7 @@ export default function AuraProfile({
   archetype: string;
   vibeVector: VibeVector;
 }) {
+  const uniqueId = useId();
   const sortedVibes = (
     Object.entries(vibeVector) as [keyof VibeVector, number][]
   ).sort((a, b) => b[1] - a[1]);
@@ -56,14 +59,22 @@ export default function AuraProfile({
         <div className="space-y-2">
           {sortedVibes.map(([planet, score]) => {
             const PlanetIcon = planetDetails[planet].icon;
+            const labelId = `${uniqueId}-${planet}`;
             return (
               <div key={planet} className="grid grid-cols-5 items-center gap-2 text-sm">
-                <div className="col-span-1 flex items-center gap-2 text-stone-600">
+                <div className="col-span-1 flex items-center gap-2 text-stone-600" id={labelId}>
                   <PlanetIcon className="h-4 w-4" />
                   <span className='capitalize'>{planet}</span>
                 </div>
                 <div className="col-span-3">
-                  <div className="w-full bg-stone-200/70 rounded-full h-2">
+                  <div
+                    className="w-full bg-stone-200/70 rounded-full h-2"
+                    role="progressbar"
+                    aria-valuenow={Math.round(score * 100)}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-labelledby={labelId}
+                  >
                     <motion.div
                       className={cn(
                         'h-2 rounded-full',
@@ -75,7 +86,7 @@ export default function AuraProfile({
                     />
                   </div>
                 </div>
-                <div className="col-span-1 text-right text-stone-500 text-xs font-mono">
+                <div className="col-span-1 text-right text-stone-500 text-xs font-mono" aria-hidden="true">
                     {(score * 100).toFixed(0)}%
                 </div>
               </div>
