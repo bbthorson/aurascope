@@ -121,6 +121,13 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
       }
   }, [feedViewPosts, localVibeVector, curateReading]);
 
+  // Sync vibe vector to storage
+  useEffect(() => {
+    if (localVibeVector) {
+      sessionStorage.setItem('vibeVector', JSON.stringify(localVibeVector));
+    }
+  }, [localVibeVector]);
+
   // Load Saved Posts
   useEffect(() => {
     const storedPosts = localStorage.getItem('aurascopes-grimoire');
@@ -205,7 +212,6 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
                 next[key as keyof VibeVector] = parseFloat(next[key as keyof VibeVector].toFixed(3));
               }
             }
-            sessionStorage.setItem('vibeVector', JSON.stringify(next));
             return next;
           });
 
