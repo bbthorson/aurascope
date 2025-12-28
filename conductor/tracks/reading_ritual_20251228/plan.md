@@ -1,11 +1,11 @@
 # Track Plan: The Reading Ritual
 
-## Phase 1: AI & Logic Refinement
+## Phase 1: AI & Logic Refinement [checkpoint: 1946e01]
 - [x] Task: Update `Post` type in `src/types/index.ts` to include `resonance_explanation`. [32e1c9b]
 - [x] Task: Update `classify-bluesky-posts` Genkit flow to generate `resonance_explanation`. [62b4dd4]
 - [x] Task: Update `match-user-profiles-with-posts` Genkit flow to use weighted scoring algorithm. [d24948c]
 - [x] Task: Update `FeedManager.curateFeed` to use `matchUserProfilesWithPosts` Genkit flow for final selection. [c7e7eeb]
-- [~] Task: Conductor - User Manual Verification 'Phase 1: AI & Logic Refinement' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: AI & Logic Refinement' (Protocol in workflow.md) [1946e01]
 
 ## Phase 2: Enhanced Ritual UI
 - [ ] Task: Update `TarotCard` component to display `resonance_explanation` and planetary labels.
