@@ -1,7 +1,7 @@
 /**
  * @fileoverview AT Protocol OAuth Configuration and Client Initialization
  */
-import { BrowserOAuthClient } from '@atproto/oauth-client-browser';
+import { BrowserOAuthClient, OAuthSession } from '@atproto/oauth-client-browser';
 
 export const PUBLIC_URL = process.env.NEXT_PUBLIC_URL || 'http://127.0.0.1:3000';
 
@@ -45,4 +45,14 @@ export const getOAuthClient = async () => {
 export const signIn = async (handle: string) => {
   const client = await getOAuthClient();
   await client.signIn(handle);
+};
+
+export const init = async () => {
+  const client = await getOAuthClient();
+  return await client.init();
+};
+
+export const restore = async (sub: string): Promise<OAuthSession | undefined> => {
+  const client = await getOAuthClient();
+  return await client.restore(sub);
 };

@@ -58,4 +58,14 @@ describe('ATP OAuth Configuration Logic', () => {
     await signIn('test.bsky.social');
     expect(spy).toHaveBeenCalledWith('test.bsky.social');
   });
+
+  it('should export init', async () => {
+    const { init } = await import('./atp-oauth');
+    expect(init).toBeTypeOf('function');
+  });
+
+  it('should export restore', async () => {
+    const { restore } = await import('./atp-oauth');
+    expect(restore).toBeTypeOf('function');
+  });
 });
