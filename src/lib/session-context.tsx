@@ -9,7 +9,7 @@ import React, {
 } from 'react';
 import { AtpAgent, AtpSessionData, AtpSessionEvent } from '@atproto/api';
 import type { Session } from '@/types';
-import { signIn as atpOauthSignIn, getOAuthClient } from '@/lib/atp-oauth';
+import { signIn as atpOauthSignIn, getOAuthClient, init as atpOauthInit, restore as atpOauthRestore } from '@/lib/atp-oauth';
 
 const agent = new AtpAgent({
   service: 'https://bsky.social',
@@ -51,6 +51,18 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   const checkSession = useCallback(async () => {
     try {
+      // 1. Try OAuth
+      const oauthResult = await atpOauthInit();
+      if (oauthResult?.session) {
+        const newAgent = new AtpAgent(oauthResult.session);
+        setActiveAgent(newAgent);
+        if (newAgent.session) {
+          setSession(newAgent.session as unknown as Session);
+        }
+        return;
+      }
+
+      // 2. Fallback to legacy App Password session
       const storedSession = sessionStorage.getItem('bsky-session');
       if (storedSession) {
         const sessionData = JSON.parse(storedSession);
