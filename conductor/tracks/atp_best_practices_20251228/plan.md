@@ -9,7 +9,7 @@
 
 ## Phase 2: OAuth Login Flow
 - [x] Task: Write Tests for handle resolution and redirect URL generation. [20759b5]
-- [ ] Task: Update `src/lib/session-context.tsx` to handle OAuth initiation (resolving handle, creating login URL).
+- [x] Task: Update `src/lib/session-context.tsx` to handle OAuth initiation (resolving handle, creating login URL). [4eabe87]
 - [ ] Task: Update `src/app/login/page.tsx` UI to use handle-based login and trigger OAuth.
 - [ ] Task: Create `src/app/oauth/callback/page.tsx` to handle the redirect from Bluesky.
 - [ ] Task: Implement session finalization in `session-context.tsx` after successful OAuth redirect.
