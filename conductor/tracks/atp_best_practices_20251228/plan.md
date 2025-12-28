@@ -29,7 +29,7 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 4: Incremental Ingestion & Cursor Management' (Protocol in workflow.md) [ab3fdb5]
 
 ## Phase 5: Final Polish & Audit
-- [ ] Task: Audit and remove legacy App Password logic.
+- [x] Task: Audit and remove legacy App Password logic. [c5b4990]
 - [ ] Task: Verify overall project performance and error resilience.
 - [ ] Task: Final quality gate check (80% coverage, linting, mobile).
 - [ ] Task: Conductor - User Manual Verification 'Phase 5: Cleanup & Best Practices Audit' (Protocol in workflow.md)
