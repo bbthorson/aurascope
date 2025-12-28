@@ -8,7 +8,7 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: AI & Logic Refinement' (Protocol in workflow.md) [1946e01]
 
 ## Phase 2: Enhanced Ritual UI
-- [ ] Task: Update `TarotCard` component to display `resonance_explanation` and planetary labels.
+- [x] Task: Update `TarotCard` component to display `resonance_explanation` and planetary labels. [fa6d8a7]
 - [ ] Task: Implement "Reveal" animation sequence in `DashboardClient` for the Reading cards.
 - [ ] Task: Add "Inspiration" modal or tooltip to show detailed AI reasoning for each post.
 - [ ] Task: Refine "Ritual Complete" state with a reflection prompt and clear end-state.
