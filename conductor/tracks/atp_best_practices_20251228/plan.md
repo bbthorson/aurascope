@@ -7,13 +7,13 @@
 - [x] Task: Implement OAuth Client initialization in `atp-oauth.ts`. [f5d0cba]
 - [x] Task: Conductor - User Manual Verification 'Phase 1: OAuth Infrastructure & Setup' (Protocol in workflow.md) [0526ee0]
 
-## Phase 2: OAuth Login Flow
+## Phase 2: OAuth Login Flow [checkpoint: 5b47ac2]
 - [x] Task: Write Tests for handle resolution and redirect URL generation. [20759b5]
 - [x] Task: Update `src/lib/session-context.tsx` to handle OAuth initiation (resolving handle, creating login URL). [4eabe87]
 - [x] Task: Update `src/app/login/page.tsx` UI to use handle-based login and trigger OAuth. [9ec606b]
 - [x] Task: Create `src/app/oauth/callback/page.tsx` to handle the redirect from Bluesky. [32f7f80]
 - [x] Task: Implement session finalization in `session-context.tsx` after successful OAuth redirect. [32f7f80]
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: OAuth Login Flow' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: OAuth Login Flow' (Protocol in workflow.md) [5b47ac2]
 
 ## Phase 3: Session Persistence & Refresh
 - [ ] Task: Write Tests for OAuth session persistence and auto-refresh.
