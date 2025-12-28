@@ -15,7 +15,7 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Enhanced Ritual UI' (Protocol in workflow.md) [022b0e5]
 
 ## Phase 3: Polish & Anti-Doomscrolling
-- [ ] Task: Implement "Friction as a Feature" delays during the curation process.
+- [x] Task: Implement "Friction as a Feature" delays during the curation process. [9c7e5da]
 - [ ] Task: Ensure "The Atmosphere" feed doesn't distract from "The Reading" during the ritual.
 - [ ] Task: Verify mobile responsiveness for the entire reading ritual.
 - [ ] Task: Final quality gate check (80% coverage, linting, style guides).
