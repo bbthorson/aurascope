@@ -28,7 +28,6 @@ const agent = new AtpAgent({
 type SessionContextType = {
   session: Session | undefined;
   atp: AtpAgent | undefined;
-  login: (creds: { identifier: string; password: string }) => Promise<void>;
   oauthSignIn: (handle: string) => Promise<void>;
   finalizeOAuth: (params: URLSearchParams) => Promise<void>;
   logout: () => void;
@@ -37,7 +36,6 @@ type SessionContextType = {
 const SessionContext = createContext<SessionContextType>({
   session: undefined,
   atp: agent,
-  login: async () => {},
   oauthSignIn: async () => {},
   finalizeOAuth: async () => {},
   logout: () => {},
@@ -51,7 +49,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   const checkSession = useCallback(async () => {
     try {
-      // 1. Try OAuth
+      // Try OAuth
       const oauthResult = await atpOauthInit();
       if (oauthResult?.session) {
         const newAgent = new AtpAgent(oauthResult.session);
@@ -59,15 +57,6 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         if (newAgent.session) {
           setSession(newAgent.session as unknown as Session);
         }
-        return;
-      }
-
-      // 2. Fallback to legacy App Password session
-      const storedSession = sessionStorage.getItem('bsky-session');
-      if (storedSession) {
-        const sessionData = JSON.parse(storedSession);
-        await agent.resumeSession(sessionData);
-        setSession(agent.session);
       } else {
         setSession(undefined);
       }
@@ -85,10 +74,6 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let interval: NodeJS.Timeout;
     const monitorSession = async () => {
-      // The @atproto/api AtpAgent handles token refresh internally 
-      // when initialized with an OAuthSession.
-      // We just need to ensure our local 'session' state stays in sync
-      // if the agent's session data changes.
       if (activeAgent.session) {
         setSession(activeAgent.session as unknown as Session);
       }
@@ -97,11 +82,6 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     interval = setInterval(monitorSession, 30000); // Check every 30s
     return () => clearInterval(interval);
   }, [activeAgent]);
-
-  const login = async (creds: { identifier: string; password: string }) => {
-    await agent.login(creds);
-    setSession(agent.session);
-  };
 
   const oauthSignIn = async (handle: string) => {
     await atpOauthSignIn(handle);
@@ -113,7 +93,6 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     if (oauthSession) {
       const newAgent = new AtpAgent(oauthSession);
       setActiveAgent(newAgent);
-      // Construct a compatible session object for our legacy type if needed
       if (newAgent.session) {
         setSession(newAgent.session as unknown as Session);
       }
@@ -121,15 +100,14 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = () => {
-    // NOTE: `agent.logout()` is not implemented in the API
-    sessionStorage.removeItem('bsky-session');
+    // Note: OAuth logout should ideally notify the PDS but 
+    // for now we just clear the local session.
     setSession(undefined);
   };
 
   const value = {
     session,
     atp: activeAgent,
-    login,
     oauthSignIn,
     finalizeOAuth,
     logout,
