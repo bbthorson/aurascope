@@ -1,0 +1,35 @@
+# Track Plan: AT Protocol & Bluesky Best Practices Refactor
+
+## Phase 1: OAuth Infrastructure & Setup
+- [x] Task: Install `@atproto/oauth-client` and related dependencies. [e694192]
+- [ ] Task: Create `src/lib/atp-oauth.ts` with basic OAuth configuration (Client ID, Redirect URIs).
+- [ ] Task: Write Tests for `atp-oauth.ts` configuration logic.
+- [ ] Task: Implement OAuth Client initialization in `atp-oauth.ts`.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: OAuth Infrastructure & Setup' (Protocol in workflow.md)
+
+## Phase 2: OAuth Login Flow
+- [ ] Task: Write Tests for handle resolution and redirect URL generation.
+- [ ] Task: Update `src/lib/session-context.tsx` to handle OAuth initiation (resolving handle, creating login URL).
+- [ ] Task: Update `src/app/login/page.tsx` UI to use handle-based login and trigger OAuth.
+- [ ] Task: Create `src/app/oauth/callback/page.tsx` to handle the redirect from Bluesky.
+- [ ] Task: Implement session finalization in `session-context.tsx` after successful OAuth redirect.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: OAuth Login Flow' (Protocol in workflow.md)
+
+## Phase 3: Session Persistence & Refresh
+- [ ] Task: Write Tests for OAuth session persistence and auto-refresh.
+- [ ] Task: Implement token storage (using `@atproto/oauth-client` native storage).
+- [ ] Task: Ensure session is restored on page load in `session-context.tsx`.
+- [ ] Task: Implement automatic token refresh to keep user logged in.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Session Management & Persistence' (Protocol in workflow.md)
+
+## Phase 4: Incremental Data Fetching
+- [ ] Task: Write Tests for cursor-based fetching in `FeedManager`.
+- [ ] Task: Refactor `src/lib/feed-manager.ts` to support cursors and batching.
+- [ ] Task: Update `DashboardClient.tsx` to support incremental Atmosphere updates.
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Incremental Ingestion & Cursor Management' (Protocol in workflow.md)
+
+## Phase 5: Final Polish & Audit
+- [ ] Task: Audit and remove legacy App Password logic.
+- [ ] Task: Verify overall project performance and error resilience.
+- [ ] Task: Final quality gate check (80% coverage, linting, mobile).
+- [ ] Task: Conductor - User Manual Verification 'Phase 5: Cleanup & Best Practices Audit' (Protocol in workflow.md)
