@@ -21,7 +21,7 @@ function MiniTarotCard({ post, onRemove }: MiniTarotCardProps) {
     // Map tailwind color names to actual classes for text safely
     // Since we can't rely on dynamic class construction without safelisting
     const getTextClass = (label: string) => {
-        switch(label) {
+        switch (label) {
             case 'Mars': return 'text-red-500';
             case 'Venus': return 'text-pink-400';
             case 'Mercury': return 'text-yellow-500';
@@ -37,7 +37,7 @@ function MiniTarotCard({ post, onRemove }: MiniTarotCardProps) {
         <Card className="flex flex-col w-full break-inside-avoid mb-6 bg-white/60 backdrop-blur-sm border border-stone-200/60 overflow-hidden hover:border-stone-400/50 hover:shadow-md transition-all duration-300">
             {/* Header / Author */}
             <div className="p-3 flex items-center justify-between border-b border-stone-100/50 bg-stone-50/30">
-                 <div className="flex items-center gap-2 overflow-hidden">
+                <div className="flex items-center gap-2 overflow-hidden">
                     {post.author.avatar ? (
                         <Image
                             src={post.author.avatar}
@@ -54,25 +54,30 @@ function MiniTarotCard({ post, onRemove }: MiniTarotCardProps) {
                     </div>
                 </div>
                 <div className={`flex items-center gap-1 ${textColorClass}`}>
-                   <PlanetIcon className="h-4 w-4" />
+                    <PlanetIcon className="h-4 w-4" />
                 </div>
             </div>
 
             {/* Content */}
             <div className="p-4">
-                 <p className="text-sm font-serif text-stone-700 leading-relaxed whitespace-pre-wrap">{post.text}</p>
+                <p className="text-sm font-serif text-stone-700 leading-relaxed whitespace-pre-wrap">{post.text}</p>
             </div>
 
             {/* Footer / Actions */}
             <div className="p-2 border-t border-stone-100/50 bg-stone-50/30 flex items-center justify-end gap-1">
                 <Tooltip>
                     <TooltipTrigger asChild>
-                        <Button asChild variant="ghost" size="icon" className="h-7 w-7 text-stone-400 hover:text-stone-700 hover:bg-stone-100">
+                        <Button
+                            asChild
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7 text-stone-400 hover:text-stone-700 hover:bg-stone-100"
+                            aria-label="View on Bluesky"
+                        >
                             <a
                                 href={`https://bsky.app/profile/${post.author.handle}/post/${post.uri.split('/').pop()}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                aria-label="View original post on Bluesky (opens in new tab)"
                             >
                                 <MessageCircle className="h-3.5 w-3.5" />
                             </a>
