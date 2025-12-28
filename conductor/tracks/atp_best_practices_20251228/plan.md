@@ -15,12 +15,12 @@
 - [x] Task: Implement session finalization in `session-context.tsx` after successful OAuth redirect. [32f7f80]
 - [x] Task: Conductor - User Manual Verification 'Phase 2: OAuth Login Flow' (Protocol in workflow.md) [5b47ac2]
 
-## Phase 3: Session Persistence & Refresh
+## Phase 3: Session Management & Persistence [checkpoint: a6690f0]
 - [x] Task: Write Tests for OAuth session persistence and auto-refresh. [d301355]
 - [x] Task: Implement token storage (using `@atproto/oauth-client` native storage). [4d27dce]
 - [x] Task: Ensure session is restored on page load in `session-context.tsx`. [4d27dce]
 - [x] Task: Implement automatic token refresh to keep user logged in. [198c168]
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Session Management & Persistence' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Session Management & Persistence' (Protocol in workflow.md) [a6690f0]
 
 ## Phase 4: Incremental Data Fetching
 - [ ] Task: Write Tests for cursor-based fetching in `FeedManager`.
