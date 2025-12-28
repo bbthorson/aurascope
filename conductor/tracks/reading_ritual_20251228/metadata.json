@@ -1,0 +1,8 @@
+{
+  "track_id": "reading_ritual_20251228",
+  "type": "feature",
+  "status": "new",
+  "created_at": "2025-12-28T10:00:00Z",
+  "updated_at": "2025-12-28T10:00:00Z",
+  "description": "Implement 'The Reading' ritual flow, connecting the existing vibeVector logic to real BlueSky content using Genkit."
+}

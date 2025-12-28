@@ -1,0 +1,22 @@
+# Track Plan: The Reading Ritual
+
+## Phase 1: AI & Logic Refinement
+- [ ] Task: Update `Post` type in `src/types/index.ts` to include `resonance_explanation`.
+- [ ] Task: Update `classify-bluesky-posts` Genkit flow to generate `resonance_explanation`.
+- [ ] Task: Update `match-user-profiles-with-posts` Genkit flow to use weighted scoring algorithm.
+- [ ] Task: Update `FeedManager.curateFeed` to use `matchUserProfilesWithPosts` Genkit flow for final selection.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: AI & Logic Refinement' (Protocol in workflow.md)
+
+## Phase 2: Enhanced Ritual UI
+- [ ] Task: Update `TarotCard` component to display `resonance_explanation` and planetary labels.
+- [ ] Task: Implement "Reveal" animation sequence in `DashboardClient` for the Reading cards.
+- [ ] Task: Add "Inspiration" modal or tooltip to show detailed AI reasoning for each post.
+- [ ] Task: Refine "Ritual Complete" state with a reflection prompt and clear end-state.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Enhanced Ritual UI' (Protocol in workflow.md)
+
+## Phase 3: Polish & Anti-Doomscrolling
+- [ ] Task: Implement "Friction as a Feature" delays during the curation process.
+- [ ] Task: Ensure "The Atmosphere" feed doesn't distract from "The Reading" during the ritual.
+- [ ] Task: Verify mobile responsiveness for the entire reading ritual.
+- [ ] Task: Final quality gate check (80% coverage, linting, style guides).
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Polish & Anti-Doomscrolling' (Protocol in workflow.md)
