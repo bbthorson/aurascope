@@ -47,9 +47,9 @@ const MatchUserProfilesWithPostsOutputSchema = z.array(
   z.object({
     uri: z.string(),
     text: z.string(),
-    planet_label: z.string(),
+    planet_label: z.enum(['Mars', 'Venus', 'Mercury', 'Moon', 'Saturn']),
     vibe_score: z.number(),
-    resonance_explanation: z.string().optional(),
+    resonance_explanation: z.string(),
     created_at: z.string(),
     author: z.object({
       handle: z.string(),
@@ -95,7 +95,12 @@ const matchUserProfilesWithPostsFlow = ai.defineFlow(
                 : 0;
             
             const weightedScore = post.vibe_score * userResonance;
-            return { ...post, weightedScore };
+            return { 
+                ...post, 
+                planet_label: post.planet_label as "Mars" | "Venus" | "Mercury" | "Moon" | "Saturn",
+                resonance_explanation: post.resonance_explanation || "",
+                weightedScore 
+            };
         })
         .filter(post => post.weightedScore > 0)
         .sort((a, b) => b.weightedScore - a.weightedScore)

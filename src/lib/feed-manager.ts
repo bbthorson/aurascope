@@ -2,6 +2,7 @@ import { AtpAgent, AppBskyFeedPost, AppBskyFeedDefs } from '@atproto/api';
 import { Post, VibeVector } from '@/types';
 import { PLANET_ENTRIES } from './constants';
 import { classifyBlueskyPost } from '@/ai/flows/classify-bluesky-posts';
+import { matchUserProfilesWithPosts } from '@/ai/flows/match-user-profiles-with-posts';
 
 // Fallback/Default Cohort Feed (e.g., "Mutuals" or similar popular feed)
 // Using a placeholder URI for now. Users can add more.
@@ -161,7 +162,20 @@ export class FeedManager {
              }
         }));
 
-        return classifiedPosts;
+        // C. Match & Rank (Genkit Flow)
+        try {
+            const finalSelection = await matchUserProfilesWithPosts({
+                userVibeVector: vibeVector,
+                posts: classifiedPosts
+            });
+            // Return top 3 as per requirements
+            return finalSelection.slice(0, 3);
+        } catch (error) {
+            console.error("Matching flow failed, falling back to simple sort:", error);
+            // Fallback: Just return the classified posts (which are already somewhat sorted by heuristic, 
+            // but we might want to re-sort by vibe_score if matching failed)
+            return classifiedPosts.sort((a, b) => b.vibe_score - a.vibe_score).slice(0, 3);
+        }
     }
 
     private heuristicScore(text: string): { planet: keyof VibeVector | null, score: number } {
