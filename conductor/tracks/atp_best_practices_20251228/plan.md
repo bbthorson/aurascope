@@ -25,7 +25,7 @@
 ## Phase 4: Incremental Data Fetching
 - [x] Task: Write Tests for cursor-based fetching in `FeedManager`. [826d531]
 - [x] Task: Refactor `src/lib/feed-manager.ts` to support cursors and batching. [826d531]
-- [ ] Task: Update `DashboardClient.tsx` to support incremental Atmosphere updates.
+- [x] Task: Update `DashboardClient.tsx` to support incremental Atmosphere updates. [f152f94]
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: Incremental Ingestion & Cursor Management' (Protocol in workflow.md)
 
 ## Phase 5: Final Polish & Audit
