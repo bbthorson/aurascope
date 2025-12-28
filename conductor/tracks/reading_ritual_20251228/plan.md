@@ -1,7 +1,7 @@
 # Track Plan: The Reading Ritual
 
 ## Phase 1: AI & Logic Refinement
-- [ ] Task: Update `Post` type in `src/types/index.ts` to include `resonance_explanation`.
+- [x] Task: Update `Post` type in `src/types/index.ts` to include `resonance_explanation`. [32e1c9b]
 - [ ] Task: Update `classify-bluesky-posts` Genkit flow to generate `resonance_explanation`.
 - [ ] Task: Update `match-user-profiles-with-posts` Genkit flow to use weighted scoring algorithm.
 - [ ] Task: Update `FeedManager.curateFeed` to use `matchUserProfilesWithPosts` Genkit flow for final selection.
