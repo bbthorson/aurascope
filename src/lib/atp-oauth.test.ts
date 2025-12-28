@@ -1,5 +1,15 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 
+vi.mock('@atproto/oauth-client-browser', () => {
+  return {
+    BrowserOAuthClient: vi.fn().mockImplementation(function() {
+      return {
+        signIn: vi.fn(),
+      };
+    }),
+  };
+});
+
 describe('ATP OAuth Configuration Logic', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -8,9 +18,9 @@ describe('ATP OAuth Configuration Logic', () => {
 
   it('should use default values when environment variables are missing', async () => {
     const { CLIENT_ID, REDIRECT_URI, PUBLIC_URL } = await import('./atp-oauth');
-    expect(PUBLIC_URL).toBe('http://localhost:3000');
-    expect(CLIENT_ID).toBe('http://localhost:3000/client-metadata.json');
-    expect(REDIRECT_URI).toBe('http://localhost:3000/oauth/callback');
+    expect(PUBLIC_URL).toBe('http://127.0.0.1:3000');
+    expect(CLIENT_ID).toBe('http://127.0.0.1:3000/client-metadata.json');
+    expect(REDIRECT_URI).toBe('http://127.0.0.1:3000/oauth/callback');
   });
 
   it('should prefer environment variables when provided', async () => {
@@ -31,5 +41,20 @@ describe('ATP OAuth Configuration Logic', () => {
     // @ts-ignore
     const { createOAuthClient } = await import('./atp-oauth');
     expect(createOAuthClient).toBeTypeOf('function');
+  });
+
+  it('should export signIn', async () => {
+    // @ts-ignore
+    const { signIn } = await import('./atp-oauth');
+    expect(signIn).toBeTypeOf('function');
+  });
+
+  it('should call oauthClient.signIn with handle', async () => {
+    const { signIn, getOAuthClient } = await import('./atp-oauth');
+    const client = await getOAuthClient();
+    const spy = vi.spyOn(client, 'signIn').mockImplementation(async () => {});
+    
+    await signIn('test.bsky.social');
+    expect(spy).toHaveBeenCalledWith('test.bsky.social');
   });
 });

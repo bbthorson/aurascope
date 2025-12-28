@@ -3,7 +3,7 @@
  */
 import { BrowserOAuthClient } from '@atproto/oauth-client-browser';
 
-export const PUBLIC_URL = process.env.NEXT_PUBLIC_URL || 'http://localhost:3000';
+export const PUBLIC_URL = process.env.NEXT_PUBLIC_URL || 'http://127.0.0.1:3000';
 
 // In Bluesky OAuth, the CLIENT_ID must be the URL where the client metadata is hosted.
 export const CLIENT_ID = process.env.NEXT_PUBLIC_OAUTH_CLIENT_ID || `${PUBLIC_URL}/client-metadata.json`;
@@ -11,6 +11,8 @@ export const CLIENT_ID = process.env.NEXT_PUBLIC_OAUTH_CLIENT_ID || `${PUBLIC_UR
 export const REDIRECT_URI = `${PUBLIC_URL}/oauth/callback`;
 
 export const SCOPE = 'atproto transition:generic';
+
+let oauthClient: BrowserOAuthClient | null = null;
 
 export const createOAuthClient = async () => {
   return new BrowserOAuthClient({
@@ -31,4 +33,16 @@ export const createOAuthClient = async () => {
     },
     handleResolver: 'https://bsky.social', // Default resolver
   });
+};
+
+export const getOAuthClient = async () => {
+  if (!oauthClient) {
+    oauthClient = await createOAuthClient();
+  }
+  return oauthClient;
+};
+
+export const signIn = async (handle: string) => {
+  const client = await getOAuthClient();
+  await client.signIn(handle);
 };
