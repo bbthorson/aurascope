@@ -16,7 +16,7 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: OAuth Login Flow' (Protocol in workflow.md) [5b47ac2]
 
 ## Phase 3: Session Persistence & Refresh
-- [ ] Task: Write Tests for OAuth session persistence and auto-refresh.
+- [x] Task: Write Tests for OAuth session persistence and auto-refresh. [d301355]
 - [ ] Task: Implement token storage (using `@atproto/oauth-client` native storage).
 - [ ] Task: Ensure session is restored on page load in `session-context.tsx`.
 - [ ] Task: Implement automatic token refresh to keep user logged in.
