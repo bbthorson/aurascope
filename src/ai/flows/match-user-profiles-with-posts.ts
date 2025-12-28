@@ -104,7 +104,12 @@ const matchUserProfilesWithPostsFlow = ai.defineFlow(
         })
         .filter(post => post.weightedScore > 0)
         .sort((a, b) => b.weightedScore - a.weightedScore)
-        .map(({ weightedScore, ...post }) => post); // Remove weightedScore from output
+        .map(post => {
+            const { ...postWithoutScore } = post;
+            // @ts-expect-error - weightedScore is internal
+            delete postWithoutScore.weightedScore;
+            return postWithoutScore;
+        });
 
       return relevantPosts;
     } catch (error) {
