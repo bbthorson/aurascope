@@ -126,7 +126,7 @@ export class FeedManager {
                     created_at: record.createdAt,
                     planet_label: result.planetLabel as Post['planet_label'],
                     vibe_score: result.vibeScore,
-                    resonance_explanation: "", // TODO: Populate from AI
+                    resonance_explanation: result.resonance_explanation,
                     author: {
                         handle: candidate.post.post.author.handle,
                         displayName: candidate.post.post.author.displayName,

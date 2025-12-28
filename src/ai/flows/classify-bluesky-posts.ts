@@ -24,6 +24,7 @@ const ClassifyBlueskyPostOutputSchema = z.object({
     .enum(['Mars', 'Venus', 'Mercury', 'Moon', 'Saturn'])
     .describe('The planetary category the post belongs to.'),
   vibeScore: z.number().describe('The vibe score of the post. A higher score indicates higher planetary energy.'),
+  resonance_explanation: z.string().describe('A short, mystical explanation of why this post resonates with the assigned planet (e.g., "This reflects the fiery drive of Mars.").'),
 });
 export type ClassifyBlueskyPostOutput = z.infer<typeof ClassifyBlueskyPostOutputSchema>;
 
@@ -55,11 +56,11 @@ const prompt = ai.definePrompt({
   - Moon (Emotion): Posts about feelings, intuition, home, nurturing, and memories.
   - Saturn (Work): Posts about responsibility, discipline, structure, limitations, and achievements.
 
-  Analyze the following Bluesky post and determine its primary planetary category. Also, provide a vibe score between 0 and 1 indicating the strength of the planetary energy in the post.
+  Analyze the following Bluesky post and determine its primary planetary category. Also, provide a vibe score between 0 and 1 indicating the strength of the planetary energy in the post. Finally, provide a short, mystical explanation of why this post resonates with that planet.
 
   Post: {{{text}}}
 
-  Ensure that the planetLabel is one of the valid enum values and vibeScore is between 0 and 1.
+  Ensure that the planetLabel is one of the valid enum values, vibeScore is between 0 and 1, and resonance_explanation is a string.
   `,
 });
 
@@ -69,7 +70,7 @@ const classifyBlueskyPostFlow = ai.defineFlow(
     inputSchema: ClassifyBlueskyPostInputSchema,
     outputSchema: ClassifyBlueskyPostOutputSchema,
   },
-  async input => {
+  async (input): Promise<ClassifyBlueskyPostOutput> => {
     try {
       const {output} = await prompt(input);
       return output!;
@@ -80,7 +81,8 @@ const classifyBlueskyPostFlow = ai.defineFlow(
       // Returning a neutral classification ensures the UI doesn't break.
       return {
         planetLabel: 'Mercury', // Default to Mercury (Chaos/Communication)
-        vibeScore: 0.1
+        vibeScore: 0.1,
+        resonance_explanation: "The stars are cloudy, but Mercury's chaotic energy is always present.",
       };
     }
   }
