@@ -108,6 +108,27 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
     }
   }, [atp, toast]);
 
+  const fetchMoreAtmosphere = useCallback(async () => {
+    if (!atp?.session || !atp || isFetching) return;
+    setIsFetching(true);
+    try {
+        const feedManager = new FeedManager(atp);
+        // We use cursors internally in FeedManager now
+        const morePosts = await feedManager.aggregateFeeds({ limit: 20 });
+        
+        const validMorePosts = morePosts.filter(p =>
+            (p.post.record as AppBskyFeedPost.Record)?.text &&
+            !feedViewPosts.some(existing => existing.post.uri === p.post.uri)
+        );
+
+        setFeedViewPosts(prev => [...prev, ...validMorePosts]);
+    } catch (error) {
+        console.error("Failed to fetch more atmosphere:", error);
+    } finally {
+        setIsFetching(false);
+    }
+  }, [atp, isFetching, feedViewPosts]);
+
   // 2. Curate Feed - Runs when posts change OR vibe vector changes
   const curateReading = useCallback(async () => {
       if (feedViewPosts.length === 0 || !atp) return;
@@ -442,6 +463,18 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
             <div>
               <h2 className="font-serif text-3xl italic text-stone-600 mb-4">The Atmosphere</h2>
               <SocialFeed posts={feedViewPosts} onInteraction={handleInteraction} />
+              {feedViewPosts.length > 0 && !isRitualInProgress && (
+                <div className="mt-8 flex justify-center pb-12">
+                    <Button 
+                        onClick={fetchMoreAtmosphere} 
+                        variant="ghost" 
+                        className="text-stone-500 hover:text-stone-300 hover:bg-stone-900/50 rounded-full px-8 border border-stone-800/30"
+                        isLoading={isFetching}
+                    >
+                        Expand the Atmosphere
+                    </Button>
+                </div>
+              )}
             </div>
           </div>
         </div>
