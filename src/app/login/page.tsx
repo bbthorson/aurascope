@@ -16,26 +16,20 @@ import { ExternalLink, Eye, EyeOff } from 'lucide-react';
 
 const loginSchema = z.object({
   identifier: z.string().min(1, { message: 'Bluesky handle is required' }),
-  password: z.string().min(1, { message: 'App Password is required' }),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 function Login() {
   const router = useRouter();
-  const { login, session } = useSession();
+  const { oauthSignIn, session } = useSession();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      // CAUTION: process.env.NEXT_PUBLIC_* variables are exposed to the browser.
-      // We explicitly check for development environment to ensure these secrets
-      // are NEVER exposed in production builds, even if the env vars are present.
       identifier: (process.env.NODE_ENV === 'development' ? process.env.NEXT_PUBLIC_BSKY_HANDLE : '') || '',
-      password: (process.env.NODE_ENV === 'development' ? process.env.NEXT_PUBLIC_BSKY_PASSWORD : '') || '',
     },
   });
   
@@ -51,15 +45,14 @@ function Login() {
   const onSubmit = async (data: LoginFormValues) => {
     setIsSubmitting(true);
     try {
-      await login(data);
-      // On successful login, the effect hook will redirect to dashboard.
-      router.push('/horoscope');
+      await oauthSignIn(data.identifier);
+      // The application will redirect to Bluesky for authorization.
     } catch (error) {
-      console.error('Login failed:', error);
+      console.error('Login initiation failed:', error);
       toast({
         variant: 'destructive',
-        title: 'Login Failed',
-        description: 'Please check your handle and app password.',
+        title: 'Connection Failed',
+        description: 'Please check your handle and try again.',
       });
     } finally {
       setIsSubmitting(false);
@@ -80,18 +73,7 @@ function Login() {
           </CardHeader>
           <CardContent className="space-y-6 p-8 pt-0">
             <p className="text-center text-foreground/80">
-              Enter your BlueSky handle and an{' '}
-              <a
-                href="https://bsky.app/settings/passwords"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline hover:text-primary inline-flex items-center gap-1 group"
-                aria-label="App Password (opens in a new tab)"
-              >
-                App Password
-                <ExternalLink className="size-3 text-muted-foreground group-hover:text-primary transition-colors" aria-hidden="true" />
-              </a>{' '}
-              to connect.
+              Enter your BlueSky handle to connect securely via OAuth.
             </p>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -103,40 +85,6 @@ function Login() {
                       <FormLabel>Bluesky Handle</FormLabel>
                       <FormControl>
                         <Input placeholder="your-handle.bsky.social" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>App Password</FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <Input
-                            type={showPassword ? 'text' : 'password'}
-                            placeholder="xxxx-xxxx-xxxx-xxxx"
-                            className="pr-10"
-                            {...field}
-                          />
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="absolute right-0 top-0 h-full px-3 py-2 text-muted-foreground hover:bg-transparent hover:text-primary transition-colors"
-                            onClick={() => setShowPassword(!showPassword)}
-                            aria-label={showPassword ? 'Hide password' : 'Show password'}
-                          >
-                            {showPassword ? (
-                              <EyeOff className="size-4" aria-hidden="true" />
-                            ) : (
-                              <Eye className="size-4" aria-hidden="true" />
-                            )}
-                          </Button>
-                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
