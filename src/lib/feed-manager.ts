@@ -126,6 +126,7 @@ export class FeedManager {
                     created_at: record.createdAt,
                     planet_label: result.planetLabel as Post['planet_label'],
                     vibe_score: result.vibeScore,
+                    resonance_explanation: "", // TODO: Populate from AI
                     author: {
                         handle: candidate.post.post.author.handle,
                         displayName: candidate.post.post.author.displayName,
@@ -149,6 +150,7 @@ export class FeedManager {
                     created_at: record.createdAt,
                     planet_label: (candidate.planet ? candidate.planet.charAt(0).toUpperCase() + candidate.planet.slice(1) : 'Moon') as Post['planet_label'],
                     vibe_score: candidate.rawScore,
+                    resonance_explanation: "This post resonated with your vibe.", // Fallback explanation
                      author: {
                         handle: candidate.post.post.author.handle,
                         displayName: candidate.post.post.author.displayName,

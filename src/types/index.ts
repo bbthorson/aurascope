@@ -25,6 +25,7 @@ export type Post = {
   text: string;
   planet_label: 'Mars' | 'Venus' | 'Mercury' | 'Moon' | 'Saturn';
   vibe_score: number;
+  resonance_explanation: string;
   created_at: string;
   author: {
     handle: string;
