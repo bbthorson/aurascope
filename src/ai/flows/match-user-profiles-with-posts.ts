@@ -29,6 +29,7 @@ const MatchUserProfilesWithPostsInputSchema = z.object({
         text: z.string().max(5000),
         planet_label: z.string().max(50),
         vibe_score: z.number(),
+        resonance_explanation: z.string().optional(),
         created_at: z.string(),
         author: z.object({
           handle: z.string().max(255),
@@ -48,6 +49,7 @@ const MatchUserProfilesWithPostsOutputSchema = z.array(
     text: z.string(),
     planet_label: z.string(),
     vibe_score: z.number(),
+    resonance_explanation: z.string().optional(),
     created_at: z.string(),
     author: z.object({
       handle: z.string(),
@@ -82,18 +84,22 @@ const matchUserProfilesWithPostsFlow = ai.defineFlow(
   },
   async input => {
     try {
-      // Filter posts based on user's vibe vector and sort by vibe_score
+      // Filter posts based on user's vibe vector and sort by weighted score
       const relevantPosts = input.posts
-        .filter(post => {
-          // Determine if the post's planet label aligns with the user's interests
-          const planet = post.planet_label.toLowerCase();
-          // Sentinel: Safe access to userVibeVector
-          if (Object.prototype.hasOwnProperty.call(input.userVibeVector, planet)) {
-            return input.userVibeVector[planet as keyof typeof input.userVibeVector] > 0;
-          }
-          return false;
+        .map(post => {
+            const planet = post.planet_label.toLowerCase() as keyof typeof input.userVibeVector;
+            // Calculate weighted score
+            // Sentinel: Safe access to userVibeVector
+            const userResonance = Object.prototype.hasOwnProperty.call(input.userVibeVector, planet) 
+                ? input.userVibeVector[planet] 
+                : 0;
+            
+            const weightedScore = post.vibe_score * userResonance;
+            return { ...post, weightedScore };
         })
-        .sort((a, b) => b.vibe_score - a.vibe_score);
+        .filter(post => post.weightedScore > 0)
+        .sort((a, b) => b.weightedScore - a.weightedScore)
+        .map(({ weightedScore, ...post }) => post); // Remove weightedScore from output
 
       return relevantPosts;
     } catch (error) {
