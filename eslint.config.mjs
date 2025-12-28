@@ -1,35 +1,28 @@
-import { FlatCompat } from "@eslint/eslintrc";
-import typescriptParser from "@typescript-eslint/parser";
-import typescriptPlugin from "@typescript-eslint/eslint-plugin";
-import reactPlugin from "eslint-plugin-react";
 import nextPlugin from "@next/eslint-plugin-next";
-import reactHooksPlugin from "eslint-plugin-react-hooks";
-
-const compat = new FlatCompat();
+import reactPlugin from "eslint-plugin-react";
+import typescriptPlugin from "@typescript-eslint/eslint-plugin";
+import typescriptParser from "@typescript-eslint/parser";
 
 const eslintConfig = [
   {
-    ignores: [".next/**", "next-env.d.ts", "public/**"],
+    ignores: [".next/**", "next-env.d.ts", "public/**", "node_modules/**"],
   },
-  // Use compat.extends for Next.js config which handles the legacy format mapping
-  ...compat.extends("next/core-web-vitals"),
   {
-    plugins: { 
-      "@typescript-eslint": typescriptPlugin,
-      "react": reactPlugin,
+    plugins: {
       "@next/next": nextPlugin,
-      "react-hooks": reactHooksPlugin,
+      "react": reactPlugin,
+      "@typescript-eslint": typescriptPlugin,
     },
     languageOptions: {
       parser: typescriptParser,
     },
+    // Manually include the rules from next/core-web-vitals
     rules: {
-      ...typescriptPlugin.configs.recommended.rules,
-      ...reactPlugin.configs.recommended.rules,
-      ...nextPlugin.configs.recommended.rules,
-      ...reactHooksPlugin.configs.recommended.rules,
-      "react/react-in-jsx-scope": "off",
-      "react/prop-types": "off",
+       ...nextPlugin.configs['core-web-vitals'].rules,
+       ...reactPlugin.configs.recommended.rules,
+       ...typescriptPlugin.configs.recommended.rules,
+       "react/react-in-jsx-scope": "off",
+       "react/prop-types": "off",
     },
     settings: {
       react: {
@@ -38,10 +31,10 @@ const eslintConfig = [
     },
   },
   {
-    files: ["*.cjs"],
-    rules: {
-      "@typescript-eslint/no-require-imports": "off",
-    },
+     files: ["*.cjs"],
+     rules: {
+       "@typescript-eslint/no-require-imports": "off",
+     },
   }
 ];
 
