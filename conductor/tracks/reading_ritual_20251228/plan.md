@@ -14,9 +14,9 @@
 - [x] Task: Refine "Ritual Complete" state with a reflection prompt and clear end-state. [b5786a0]
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Enhanced Ritual UI' (Protocol in workflow.md) [022b0e5]
 
-## Phase 3: Polish & Anti-Doomscrolling
+## Phase 3: Polish & Anti-Doomscrolling [checkpoint: d99850f]
 - [x] Task: Implement "Friction as a Feature" delays during the curation process. [9c7e5da]
 - [x] Task: Ensure "The Atmosphere" feed doesn't distract from "The Reading" during the ritual. [89443ba]
 - [x] Task: Verify mobile responsiveness for the entire reading ritual. [d400fc7]
 - [x] Task: Final quality gate check (80% coverage, linting, style guides). [b06155a]
-- [~] Task: Conductor - User Manual Verification 'Phase 3: Polish & Anti-Doomscrolling' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Polish & Anti-Doomscrolling' (Protocol in workflow.md) [d99850f]
