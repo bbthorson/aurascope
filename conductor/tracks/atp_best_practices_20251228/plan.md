@@ -19,7 +19,7 @@
 - [x] Task: Write Tests for OAuth session persistence and auto-refresh. [d301355]
 - [x] Task: Implement token storage (using `@atproto/oauth-client` native storage). [4d27dce]
 - [x] Task: Ensure session is restored on page load in `session-context.tsx`. [4d27dce]
-- [ ] Task: Implement automatic token refresh to keep user logged in.
+- [x] Task: Implement automatic token refresh to keep user logged in. [198c168]
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Session Management & Persistence' (Protocol in workflow.md)
 
 ## Phase 4: Incremental Data Fetching
