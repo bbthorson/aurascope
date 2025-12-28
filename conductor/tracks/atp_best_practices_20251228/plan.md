@@ -4,7 +4,7 @@
 - [x] Task: Install `@atproto/oauth-client` and related dependencies. [e694192]
 - [x] Task: Create `src/lib/atp-oauth.ts` with basic OAuth configuration (Client ID, Redirect URIs). [b14ea47]
 - [x] Task: Write Tests for `atp-oauth.ts` configuration logic. [a32e79d]
-- [ ] Task: Implement OAuth Client initialization in `atp-oauth.ts`.
+- [x] Task: Implement OAuth Client initialization in `atp-oauth.ts`. [f5d0cba]
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: OAuth Infrastructure & Setup' (Protocol in workflow.md)
 
 ## Phase 2: OAuth Login Flow
