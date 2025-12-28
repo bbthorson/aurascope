@@ -185,9 +185,9 @@ export default function SwipeableCard({ post, onKeep, onRelease }: SwipeableCard
 
                               {/* Omen / Explanation */}
                              <div className="mt-auto pt-4 border-t border-stone-800/50 shrink-0">
-                                <p className="text-xs text-stone-500 mb-2 uppercase tracking-wider">Why this vibe?</p>
+                                <p className="text-xs text-stone-500 mb-2 uppercase tracking-wider">The Inspiration</p>
                                 <p className="text-sm text-stone-400 italic">
-                                    {details.explanation}
+                                    {post.resonance_explanation}
                                 </p>
                              </div>
                         </div>
