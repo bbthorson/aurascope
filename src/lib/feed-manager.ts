@@ -5,8 +5,6 @@ import { classifyBlueskyPost } from '@/ai/flows/classify-bluesky-posts';
 import { matchUserProfilesWithPosts } from '@/ai/flows/match-user-profiles-with-posts';
 
 // Fallback/Default Cohort Feed (e.g., "Mutuals" or similar popular feed)
-// Using a placeholder URI for now. Users can add more.
-// This is "What's Hot" feed URI (example)
 export const DEFAULT_COHORT_FEEDS = [
     'at://did:plc:z72i7hdynqa6cdbj6stjo5r5/app.bsky.feed.generator/whats-hot',
 ];
@@ -14,38 +12,61 @@ export const DEFAULT_COHORT_FEEDS = [
 interface AggregateOptions {
     limit?: number;
     cohortFeeds?: string[];
+    useCursors?: boolean;
 }
 
 export class FeedManager {
     private agent: AtpAgent;
+    private cursors: Map<string, string> = new Map();
 
     constructor(agent: AtpAgent) {
         this.agent = agent;
+    }
+
+    getCursor(key: string): string | undefined {
+        return this.cursors.get(key);
     }
 
     /**
      * Aggregates posts from the user's timeline and specified cohort feeds.
      */
     async aggregateFeeds(options: AggregateOptions = {}): Promise<AppBskyFeedDefs.FeedViewPost[]> {
-        const { limit = 50, cohortFeeds = DEFAULT_COHORT_FEEDS } = options;
+        const { limit = 50, cohortFeeds = DEFAULT_COHORT_FEEDS, useCursors = true } = options;
         const halfLimit = Math.ceil(limit / 2);
 
         try {
             // 1. Fetch Timeline (Following)
-            const timelinePromise = this.agent.app.bsky.feed.getTimeline({ limit: halfLimit });
+            const timelineParams: any = { limit: halfLimit };
+            if (useCursors && this.cursors.has('timeline')) {
+                timelineParams.cursor = this.cursors.get('timeline');
+            }
+            const timelinePromise = this.agent.app.bsky.feed.getTimeline(timelineParams);
 
             // 2. Fetch Cohort Feeds
-            // We'll just take the first cohort feed for now to keep it simple, or parallelize if multiple
-            const cohortPromises = cohortFeeds.map(uri =>
-                this.agent.app.bsky.feed.getFeed({ feed: uri, limit: halfLimit })
-                    .then(res => res.data.feed)
+            const cohortPromises = cohortFeeds.map(uri => {
+                const feedParams: any = { feed: uri, limit: halfLimit };
+                if (useCursors && this.cursors.has(uri)) {
+                    feedParams.cursor = this.cursors.get(uri);
+                }
+                return this.agent.app.bsky.feed.getFeed(feedParams)
+                    .then(res => {
+                        if (useCursors && res.data.cursor) {
+                            this.cursors.set(uri, res.data.cursor);
+                        }
+                        return res.data.feed;
+                    })
                     .catch(err => {
                         console.error(`Failed to fetch feed ${uri}`, err);
                         return [] as AppBskyFeedDefs.FeedViewPost[];
-                    })
-            );
+                    });
+            });
 
             const [timelineRes, ...cohortResults] = await Promise.all([timelinePromise, ...cohortPromises]);
+            
+            if (useCursors && timelineRes.data.cursor) {
+                this.cursors.set('timeline', timelineRes.data.cursor);
+            }
+
             const timelinePosts = timelineRes.data.feed;
             const cohortPosts = cohortResults.flat();
 
@@ -69,8 +90,6 @@ export class FeedManager {
 
     /**
      * WURS (Weighted User Relevance Score) Implementation
-     * 1. Fast Scoring (Client-side Heuristic)
-     * 2. (Optional) Deep Scoring (LLM) for top candidates
      */
     async curateFeed(
         posts: AppBskyFeedDefs.FeedViewPost[],
@@ -83,8 +102,6 @@ export class FeedManager {
             const text = record.text || '';
             const { planet, score } = this.heuristicScore(text);
 
-            // Adjust score based on User's Vibe Vector
-            // If the post is 'Mars' and user has high 'Mars', boost it.
             const userResonance = planet ? vibeVector[planet] : 0.1;
             const finalScore = score * (1 + userResonance);
 
@@ -96,29 +113,20 @@ export class FeedManager {
             };
         });
 
-        // Sort by final score
         scoredCandidates.sort((a, b) => b.finalScore - a.finalScore);
 
         // B. Deep Scoring (LLM) - Select top candidates to classify fully
-        // limiting to top 5 to avoid quota limits / latency
         const topCandidates = scoredCandidates.slice(0, 5);
 
         const classifiedPosts = await Promise.all(topCandidates.map(async (candidate) => {
              const uri = candidate.post.post.uri;
 
-             // Check cache first
              if (classificationCache && classificationCache.has(uri)) {
-                 const cached = classificationCache.get(uri)!;
-                 // Optimization: Update the vibe_score based on new user resonance if we wanted to be super precise,
-                 // but the cached post has a fixed planet label which is the most expensive part.
-                 // We can return the cached object directly.
-                 return cached;
+                 return classificationCache.get(uri)!;
              }
 
              const record = candidate.post.post.record as AppBskyFeedPost.Record;
              try {
-                // If heuristic score is very low, maybe skip LLM?
-                // But for now we want high quality "Reading".
                 const result = await classifyBlueskyPost({ text: record.text });
 
                 const post: Post = {
@@ -135,7 +143,6 @@ export class FeedManager {
                     }
                 };
 
-                // Store in cache
                 if (classificationCache) {
                     classificationCache.set(uri, post);
                 }
@@ -144,14 +151,13 @@ export class FeedManager {
 
              } catch (e) {
                  console.warn("LLM classification failed, falling back to heuristic", e);
-                 // Fallback to heuristic
                  const fallbackPost: Post = {
                     uri: candidate.post.post.uri,
                     text: record.text,
                     created_at: record.createdAt,
                     planet_label: (candidate.planet ? candidate.planet.charAt(0).toUpperCase() + candidate.planet.slice(1) : 'Moon') as Post['planet_label'],
                     vibe_score: candidate.rawScore,
-                    resonance_explanation: "This post resonated with your vibe.", // Fallback explanation
+                    resonance_explanation: "This post resonated with your vibe.",
                      author: {
                         handle: candidate.post.post.author.handle,
                         displayName: candidate.post.post.author.displayName,
@@ -168,12 +174,9 @@ export class FeedManager {
                 userVibeVector: vibeVector,
                 posts: classifiedPosts
             });
-            // Return top 3 as per requirements
             return finalSelection.slice(0, 3);
         } catch (error) {
             console.error("Matching flow failed, falling back to simple sort:", error);
-            // Fallback: Just return the classified posts (which are already somewhat sorted by heuristic, 
-            // but we might want to re-sort by vibe_score if matching failed)
             return classifiedPosts.sort((a, b) => b.vibe_score - a.vibe_score).slice(0, 3);
         }
     }
@@ -185,15 +188,12 @@ export class FeedManager {
 
         for (const { planet, keywords } of PLANET_ENTRIES) {
             let matchCount = 0;
-            // Optimization: Use for...of loop instead of forEach for better performance
-            // and avoid repeated toLowerCase() calls
             for (const keyword of keywords) {
                 if (lowerText.includes(keyword)) {
                     matchCount++;
                 }
             }
 
-            // Simple score: match count. normalized slightly.
             const score = Math.min(matchCount * 0.2, 1);
             if (score > maxScore) {
                 maxScore = score;
