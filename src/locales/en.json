@@ -11,9 +11,9 @@
     },
     "phase2": {
       "reflectingNature": "Reflecting your {{sign}} nature.",
-      "elementEnergyPre": "The stars gave you",
-      "elementEnergyPost": "energy.",
-      "elementEnergyNext": "Now, show us how you wield it.",
+      "elementEnergyPre": "The stars gave you ",
+      "elementEnergyPost": " energy.",
+      "elementEnergyFinal": "Now, show us how you wield it.",
       "holdToSeal": "Hold to Seal Intention"
     },
     "phase3": {

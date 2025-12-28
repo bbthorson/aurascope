@@ -260,13 +260,13 @@ export default function CalibrationPage() {
       <div className="text-center space-y-3">
         <h2 className="text-2xl font-serif text-stone-800">{t('calibration.phase2.reflectingNature', { sign: user.sign }) as string}</h2>
         <p className="text-stone-500 text-xs leading-relaxed max-w-xs mx-auto">
-          {t('calibration.phase2.elementEnergyPre') as string}{' '}
+          {t('calibration.phase2.elementEnergyPre') as string}
           <span className={`font-semibold ${user.elementConfig.accent}`}>
             {user.elementConfig.element}
-          </span>{' '}
+          </span>
           {t('calibration.phase2.elementEnergyPost') as string}
           <br />
-          {t('calibration.phase2.elementEnergyNext') as string}
+          {t('calibration.phase2.elementEnergyFinal') as string}
         </p>
       </div>
 
