@@ -11,7 +11,7 @@
 - [x] Task: Write Tests for handle resolution and redirect URL generation. [20759b5]
 - [x] Task: Update `src/lib/session-context.tsx` to handle OAuth initiation (resolving handle, creating login URL). [4eabe87]
 - [x] Task: Update `src/app/login/page.tsx` UI to use handle-based login and trigger OAuth. [9ec606b]
-- [ ] Task: Create `src/app/oauth/callback/page.tsx` to handle the redirect from Bluesky.
+- [x] Task: Create `src/app/oauth/callback/page.tsx` to handle the redirect from Bluesky. [32f7f80]
 - [ ] Task: Implement session finalization in `session-context.tsx` after successful OAuth redirect.
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: OAuth Login Flow' (Protocol in workflow.md)
 
