@@ -8,7 +8,7 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: OAuth Infrastructure & Setup' (Protocol in workflow.md) [0526ee0]
 
 ## Phase 2: OAuth Login Flow
-- [ ] Task: Write Tests for handle resolution and redirect URL generation.
+- [x] Task: Write Tests for handle resolution and redirect URL generation. [20759b5]
 - [ ] Task: Update `src/lib/session-context.tsx` to handle OAuth initiation (resolving handle, creating login URL).
 - [ ] Task: Update `src/app/login/page.tsx` UI to use handle-based login and trigger OAuth.
 - [ ] Task: Create `src/app/oauth/callback/page.tsx` to handle the redirect from Bluesky.
