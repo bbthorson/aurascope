@@ -62,6 +62,26 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
   const { toast } = useToast();
   const { session, atp } = useSession();
 
+  const [loadingMessage, setLoadingMessage] = useState("Consulting the Ether...");
+
+  // Loading Message Effect
+  useEffect(() => {
+    if (isFetching || isCurating) {
+      const messages = [
+        "Consulting the Ether...",
+        "Aligning with the Stars...",
+        "Gathering Resonance...",
+        "Decoding Transmissions..."
+      ];
+      let i = 0;
+      const interval = setInterval(() => {
+        i = (i + 1) % messages.length;
+        setLoadingMessage(messages[i]);
+      }, 1500);
+      return () => clearInterval(interval);
+    }
+  }, [isFetching, isCurating]);
+
   // 1. Fetch Feed (Ingest) - Only runs on mount or explicit refresh
   const fetchFeed = useCallback(async () => {
     if (!atp?.session || !atp) return;
@@ -98,8 +118,16 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
 
       try {
           const feedManager = new FeedManager(atp);
+          
+          // Intentional delay: Scanning the ether
+          await new Promise(resolve => setTimeout(resolve, 1200));
+          
           // Pass the classification cache to avoid re-running LLM on same posts
           const curatedPosts = await feedManager.curateFeed(feedViewPosts, localVibeVector, classificationCache.current);
+          
+          // Intentional delay: Aligning resonance
+          await new Promise(resolve => setTimeout(resolve, 800));
+          
           setReadingPosts(curatedPosts.slice(0, 3));
       } catch (error) {
            console.error("Failed to curate reading:", error);
@@ -275,7 +303,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
       <div className="relative flex min-h-[90vh] w-full flex-col items-center justify-center p-8">
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
           <Sparkles className="w-12 h-12 text-primary animate-spin-slow" />
-          <h2 className="text-2xl font-serif italic text-primary">Generating your Reading...</h2>
+          <h2 className="text-2xl font-serif italic text-primary">{loadingMessage}</h2>
           <p className="text-stone-500">The ether is buzzing. Please wait a moment.</p>
         </div>
       </div>
