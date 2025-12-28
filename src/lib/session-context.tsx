@@ -81,6 +81,23 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     checkSession();
   }, [checkSession]);
 
+  // OAuth Session Update Listener
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    const monitorSession = async () => {
+      // The @atproto/api AtpAgent handles token refresh internally 
+      // when initialized with an OAuthSession.
+      // We just need to ensure our local 'session' state stays in sync
+      // if the agent's session data changes.
+      if (activeAgent.session) {
+        setSession(activeAgent.session as unknown as Session);
+      }
+    };
+
+    interval = setInterval(monitorSession, 30000); // Check every 30s
+    return () => clearInterval(interval);
+  }, [activeAgent]);
+
   const login = async (creds: { identifier: string; password: string }) => {
     await agent.login(creds);
     setSession(agent.session);
