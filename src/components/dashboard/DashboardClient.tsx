@@ -338,6 +338,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
   }
 
   const isRitualComplete = processedCardIds.length >= readingPosts.length && readingPosts.length > 0;
+  const isRitualInProgress = readingPosts.length > 0 && !isRitualComplete;
 
   return (
     <div className="relative flex w-full flex-col">
@@ -424,7 +425,18 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
         </motion.div>
 
         {/* Section 2: The Atmosphere (Bottom on Mobile, Right on Desktop) */}
-        <div className="relative">
+        <div className={`relative transition-all duration-1000 ${isRitualInProgress ? 'opacity-10 blur-[2px] pointer-events-none' : 'opacity-100'}`}>
+          {isRitualInProgress && (
+            <div className="absolute inset-0 flex items-start justify-center z-20 pt-32">
+                <motion.p 
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="text-stone-500 font-serif italic text-lg bg-stone-900/40 backdrop-blur-md p-6 rounded-full border border-stone-800/30 shadow-2xl"
+                >
+                    The Atmosphere recedes during your Reading...
+                </motion.p>
+            </div>
+          )}
           <div className="lg:sticky lg:top-8 space-y-8">
             <AuraProfile archetype={archetype} vibeVector={localVibeVector} />
             <div>
