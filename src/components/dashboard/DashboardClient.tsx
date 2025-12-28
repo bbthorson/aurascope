@@ -359,17 +359,35 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
             ) : (
               <motion.div
                 key="complete"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="flex flex-col items-center justify-center text-center gap-6 py-8"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="flex flex-col items-center justify-center text-center gap-8 py-12"
               >
-                  <div className="flex items-center gap-4 bg-stone-900/50 p-4 rounded-full border border-stone-800">
-                      <Sparkles className="w-6 h-6 text-stone-200" />
-                      <div>
-                        <h2 className="text-lg font-serif italic text-stone-200">Ritual Complete</h2>
-                      </div>
-                      <Button onClick={() => fetchFeed()} variant="ghost" size="sm" className="ml-2 hover:bg-stone-800 text-stone-400" aria-label="Start New Reading">
-                          <RefreshCw className="w-4 h-4" />
+                  <div className="relative">
+                      <motion.div 
+                        className="absolute -inset-4 bg-primary/20 blur-3xl rounded-full"
+                        animate={{ opacity: [0.2, 0.4, 0.2] }}
+                        transition={{ duration: 4, repeat: Infinity }}
+                      />
+                      <Sparkles className="w-16 h-16 text-primary relative z-10" />
+                  </div>
+                  
+                  <div className="space-y-4 max-w-md relative z-10">
+                    <h2 className="text-3xl font-serif italic text-stone-200">The Stars have Spoken</h2>
+                    <p className="text-stone-400 leading-relaxed">
+                        Your ritual is complete. Take a moment to sit with these transmissions. 
+                        What resonance do you carry with you into the physical realm?
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col gap-4 items-center">
+                      <Button onClick={() => router.push('/grimoire')} variant="outline" className="rounded-full bg-white/5 backdrop-blur-sm border-stone-800/50 text-stone-300 hover:bg-white/10">
+                        <BookMarked className="mr-2 h-4 w-4" />
+                        View your Grimoire
+                      </Button>
+                      <Button onClick={() => fetchFeed()} variant="ghost" size="sm" className="text-stone-500 hover:text-stone-300">
+                          <RefreshCw className="mr-2 h-3 w-3" />
+                          Begin a New Alignment
                       </Button>
                   </div>
               </motion.div>
