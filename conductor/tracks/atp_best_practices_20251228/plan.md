@@ -23,7 +23,7 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 3: Session Management & Persistence' (Protocol in workflow.md) [a6690f0]
 
 ## Phase 4: Incremental Data Fetching
-- [ ] Task: Write Tests for cursor-based fetching in `FeedManager`.
+- [x] Task: Write Tests for cursor-based fetching in `FeedManager`. [826d531]
 - [ ] Task: Refactor `src/lib/feed-manager.ts` to support cursors and batching.
 - [ ] Task: Update `DashboardClient.tsx` to support incremental Atmosphere updates.
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: Incremental Ingestion & Cursor Management' (Protocol in workflow.md)
