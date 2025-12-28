@@ -9,6 +9,7 @@ import React, {
 } from 'react';
 import { AtpAgent, AtpSessionData, AtpSessionEvent } from '@atproto/api';
 import type { Session } from '@/types';
+import { signIn as atpOauthSignIn } from '@/lib/atp-oauth';
 
 const agent = new AtpAgent({
   service: 'https://bsky.social',
@@ -28,6 +29,7 @@ type SessionContextType = {
   session: Session | undefined;
   atp: AtpAgent | undefined;
   login: (creds: { identifier: string; password: string }) => Promise<void>;
+  oauthSignIn: (handle: string) => Promise<void>;
   logout: () => void;
 };
 
@@ -35,6 +37,7 @@ const SessionContext = createContext<SessionContextType>({
   session: undefined,
   atp: agent,
   login: async () => {},
+  oauthSignIn: async () => {},
   logout: () => {},
 });
 
@@ -68,6 +71,10 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     setSession(agent.session);
   };
 
+  const oauthSignIn = async (handle: string) => {
+    await atpOauthSignIn(handle);
+  };
+
   const logout = () => {
     // NOTE: `agent.logout()` is not implemented in the API
     sessionStorage.removeItem('bsky-session');
@@ -78,6 +85,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     session,
     atp: agent,
     login,
+    oauthSignIn,
     logout,
   };
 

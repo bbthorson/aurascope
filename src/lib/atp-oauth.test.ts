@@ -52,7 +52,8 @@ describe('ATP OAuth Configuration Logic', () => {
   it('should call oauthClient.signIn with handle', async () => {
     const { signIn, getOAuthClient } = await import('./atp-oauth');
     const client = await getOAuthClient();
-    const spy = vi.spyOn(client, 'signIn').mockImplementation(async () => {});
+    // @ts-ignore
+    const spy = vi.spyOn(client, 'signIn').mockImplementation(async () => ({}));
     
     await signIn('test.bsky.social');
     expect(spy).toHaveBeenCalledWith('test.bsky.social');
