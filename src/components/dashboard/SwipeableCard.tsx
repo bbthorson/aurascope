@@ -122,6 +122,9 @@ export default function SwipeableCard({ post, onKeep, onRelease }: SwipeableCard
                             borderColor: `hsl(var(${planetVar}) / 0.5)`,
                             boxShadow: `0 0 30px hsl(var(${planetVar}) / 0.2)`
                         }}
+                        // @ts-expect-error - React 19 'inert' support
+                        inert={isFlipped ? true : undefined}
+                        aria-hidden={isFlipped}
                     >
                          <div className="absolute inset-0 bg-grid-slate-900/[0.05] pointer-events-none"></div>
                          <div className="absolute inset-4 border-2 border-stone-800 opacity-50 rounded-lg pointer-events-none"></div>
@@ -147,6 +150,9 @@ export default function SwipeableCard({ post, onKeep, onRelease }: SwipeableCard
                     <Card
                          className="absolute w-full h-full backface-hidden overflow-hidden bg-stone-950/90 border-stone-800 flex flex-col rotate-y-180"
                          onClick={handleFlip} // Allow flipping back
+                         // @ts-expect-error - React 19 'inert' support
+                         inert={!isFlipped ? true : undefined}
+                         aria-hidden={!isFlipped}
                     >
                          {/* Header Image / Planet Context */}
                         <div className="relative h-32 w-full flex items-center justify-center overflow-hidden shrink-0">
