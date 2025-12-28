@@ -7,12 +7,12 @@
 - [x] Task: Update `FeedManager.curateFeed` to use `matchUserProfilesWithPosts` Genkit flow for final selection. [c7e7eeb]
 - [x] Task: Conductor - User Manual Verification 'Phase 1: AI & Logic Refinement' (Protocol in workflow.md) [1946e01]
 
-## Phase 2: Enhanced Ritual UI
+## Phase 2: Enhanced Ritual UI [checkpoint: 022b0e5]
 - [x] Task: Update `TarotCard` component to display `resonance_explanation` and planetary labels. [fa6d8a7]
 - [x] Task: Implement "Reveal" animation sequence in `DashboardClient` for the Reading cards. [42d1cd1]
 - [x] Task: Add "Inspiration" modal or tooltip to show detailed AI reasoning for each post. [44fbe48]
 - [x] Task: Refine "Ritual Complete" state with a reflection prompt and clear end-state. [b5786a0]
-- [~] Task: Conductor - User Manual Verification 'Phase 2: Enhanced Ritual UI' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Enhanced Ritual UI' (Protocol in workflow.md) [022b0e5]
 
 ## Phase 3: Polish & Anti-Doomscrolling
 - [ ] Task: Implement "Friction as a Feature" delays during the curation process.
