@@ -12,6 +12,7 @@ import {
 import type { VibeVector } from '@/types';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
+import { useId, memo } from 'react';
 
 const planetDetails: {
   [key in keyof VibeVector]: {
@@ -27,9 +28,7 @@ const planetDetails: {
   saturn: { icon: Saturn, name: 'Saturn', color: 'bg-saturn' },
 };
 
-import { useId } from 'react';
-
-export default function AuraProfile({
+function AuraProfile({
   archetype,
   vibeVector,
 }: {
@@ -97,3 +96,6 @@ export default function AuraProfile({
     </Card>
   );
 }
+
+// Optimization: Memoize to prevent re-renders when parent state updates (e.g. card swipes)
+export default memo(AuraProfile);
