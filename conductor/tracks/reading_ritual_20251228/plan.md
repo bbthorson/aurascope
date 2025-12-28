@@ -3,7 +3,7 @@
 ## Phase 1: AI & Logic Refinement
 - [x] Task: Update `Post` type in `src/types/index.ts` to include `resonance_explanation`. [32e1c9b]
 - [x] Task: Update `classify-bluesky-posts` Genkit flow to generate `resonance_explanation`. [62b4dd4]
-- [ ] Task: Update `match-user-profiles-with-posts` Genkit flow to use weighted scoring algorithm.
+- [x] Task: Update `match-user-profiles-with-posts` Genkit flow to use weighted scoring algorithm. [d24948c]
 - [ ] Task: Update `FeedManager.curateFeed` to use `matchUserProfilesWithPosts` Genkit flow for final selection.
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: AI & Logic Refinement' (Protocol in workflow.md)
 
