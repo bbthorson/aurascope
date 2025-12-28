@@ -56,6 +56,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
 
   // Ritual State
   const [processedCardIds, setProcessedCardIds] = useState<string[]>([]);
+  const [revealedCardsCount, setRevealedCardsCount] = useState(0);
 
   const router = useRouter();
   const { toast } = useToast();
@@ -93,6 +94,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
 
       setIsCurating(true);
       setProcessedCardIds([]); // Reset processed cards on new reading
+      setRevealedCardsCount(0); // Reset reveal sequence
 
       try {
           const feedManager = new FeedManager(atp);
@@ -120,6 +122,23 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
           curateReading();
       }
   }, [feedViewPosts, localVibeVector, curateReading]);
+
+  // Reveal Sequence Effect
+  useEffect(() => {
+    if (readingPosts.length > 0 && revealedCardsCount === 0) {
+      const timeout = setTimeout(() => {
+        const interval = setInterval(() => {
+          setRevealedCardsCount(prev => {
+            if (prev < readingPosts.length) return prev + 1;
+            clearInterval(interval);
+            return prev;
+          });
+        }, 600);
+        return () => clearInterval(interval);
+      }, 500); // Initial delay
+      return () => clearTimeout(timeout);
+    }
+  }, [readingPosts, revealedCardsCount]);
 
   // Sync vibe vector to storage
   useEffect(() => {
@@ -227,7 +246,11 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
   }, [toast]);
 
   // Ritual Handlers
-  const filteredCards = useMemo(() => readingPosts.filter(p => !processedCardIds.includes(p.uri)), [readingPosts, processedCardIds]);
+  const filteredCards = useMemo(() => {
+    const unseen = readingPosts.filter(p => !processedCardIds.includes(p.uri));
+    // During reveal, we show only as many cards as have been "drawn"
+    return unseen.slice(0, revealedCardsCount);
+  }, [readingPosts, processedCardIds, revealedCardsCount]);
 
   const handleKeep = useCallback(() => {
     // The top card is always index 0 of filteredCards
