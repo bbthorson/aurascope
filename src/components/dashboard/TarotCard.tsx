@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BookMarked, MessageCircle, ExternalLink } from 'lucide-react';
+import { BookMarked, MessageCircle, ExternalLink, Sparkles } from 'lucide-react';
 import type { Post } from '@/types';
 import Image from 'next/image';
 import { getPlanetDetails } from '@/lib/planet-utils';
@@ -112,6 +112,14 @@ export default function TarotCard({ post, isStatic = false, onSavePost }: { post
                             </div>
                         </div>
                         <p className="text-lg leading-loose font-serif text-stone-300">{post.text}</p>
+                        <div className="mt-auto pt-6">
+                            <div className="p-4 rounded-xl bg-stone-900/40 border border-stone-800/50 backdrop-blur-sm">
+                                <p className="text-sm italic text-stone-400 leading-relaxed">
+                                    <Sparkles className="w-3 h-3 inline-block mr-2 text-stone-500" />
+                                    {post.resonance_explanation}
+                                </p>
+                            </div>
+                        </div>
                     </div>
                     {!isStatic && (
                         <div className="flex-shrink-0 flex items-center justify-center gap-2 p-4 border-t border-stone-800/20 bg-black/10">
