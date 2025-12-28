@@ -28,8 +28,8 @@
 - [x] Task: Update `DashboardClient.tsx` to support incremental Atmosphere updates. [f152f94]
 - [x] Task: Conductor - User Manual Verification 'Phase 4: Incremental Ingestion & Cursor Management' (Protocol in workflow.md) [ab3fdb5]
 
-## Phase 5: Final Polish & Audit
+## Phase 5: Final Polish & Audit [checkpoint: 7945d8c]
 - [x] Task: Audit and remove legacy App Password logic. [c5b4990]
 - [x] Task: Verify overall project performance and error resilience. [4919f39]
 - [x] Task: Final quality gate check (80% coverage, linting, mobile). [9f18855]
-- [ ] Task: Conductor - User Manual Verification 'Phase 5: Cleanup & Best Practices Audit' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 5: Cleanup & Best Practices Audit' (Protocol in workflow.md) [7945d8c]
