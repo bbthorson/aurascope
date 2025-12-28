@@ -9,7 +9,7 @@ import React, {
 } from 'react';
 import { AtpAgent, AtpSessionData, AtpSessionEvent } from '@atproto/api';
 import type { Session } from '@/types';
-import { signIn as atpOauthSignIn } from '@/lib/atp-oauth';
+import { signIn as atpOauthSignIn, getOAuthClient } from '@/lib/atp-oauth';
 
 const agent = new AtpAgent({
   service: 'https://bsky.social',
@@ -30,6 +30,7 @@ type SessionContextType = {
   atp: AtpAgent | undefined;
   login: (creds: { identifier: string; password: string }) => Promise<void>;
   oauthSignIn: (handle: string) => Promise<void>;
+  finalizeOAuth: (params: URLSearchParams) => Promise<void>;
   logout: () => void;
 };
 
@@ -38,6 +39,7 @@ const SessionContext = createContext<SessionContextType>({
   atp: agent,
   login: async () => {},
   oauthSignIn: async () => {},
+  finalizeOAuth: async () => {},
   logout: () => {},
 });
 
@@ -45,6 +47,7 @@ export const useSession = () => useContext(SessionContext);
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | undefined>();
+  const [activeAgent, setActiveAgent] = useState<AtpAgent>(agent);
 
   const checkSession = useCallback(async () => {
     try {
@@ -75,6 +78,19 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     await atpOauthSignIn(handle);
   };
 
+  const finalizeOAuth = async (params: URLSearchParams) => {
+    const client = await getOAuthClient();
+    const { session: oauthSession } = await client.callback(params);
+    if (oauthSession) {
+      const newAgent = new AtpAgent(oauthSession);
+      setActiveAgent(newAgent);
+      // Construct a compatible session object for our legacy type if needed
+      if (newAgent.session) {
+        setSession(newAgent.session as unknown as Session);
+      }
+    }
+  };
+
   const logout = () => {
     // NOTE: `agent.logout()` is not implemented in the API
     sessionStorage.removeItem('bsky-session');
@@ -83,9 +99,10 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   const value = {
     session,
-    atp: agent,
+    atp: activeAgent,
     login,
     oauthSignIn,
+    finalizeOAuth,
     logout,
   };
 
