@@ -114,8 +114,11 @@ export default function TarotCard({ post, isStatic = false, onSavePost }: { post
                         <p className="text-lg leading-loose font-serif text-stone-300">{post.text}</p>
                         <div className="mt-auto pt-6">
                             <div className="p-4 rounded-xl bg-stone-900/40 border border-stone-800/50 backdrop-blur-sm">
+                                <h4 className="text-[10px] uppercase tracking-widest text-stone-500 font-bold mb-2 flex items-center gap-2">
+                                    <Sparkles className="w-3 h-3" />
+                                    The Inspiration
+                                </h4>
                                 <p className="text-sm italic text-stone-400 leading-relaxed">
-                                    <Sparkles className="w-3 h-3 inline-block mr-2 text-stone-500" />
                                     {post.resonance_explanation}
                                 </p>
                             </div>
