@@ -19,4 +19,4 @@
 - [x] Task: Ensure "The Atmosphere" feed doesn't distract from "The Reading" during the ritual. [89443ba]
 - [x] Task: Verify mobile responsiveness for the entire reading ritual. [d400fc7]
 - [x] Task: Final quality gate check (80% coverage, linting, style guides). [b06155a]
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Polish & Anti-Doomscrolling' (Protocol in workflow.md)
+- [~] Task: Conductor - User Manual Verification 'Phase 3: Polish & Anti-Doomscrolling' (Protocol in workflow.md)
