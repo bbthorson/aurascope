@@ -9,7 +9,7 @@
 
 ## Phase 2: Enhanced Ritual UI
 - [x] Task: Update `TarotCard` component to display `resonance_explanation` and planetary labels. [fa6d8a7]
-- [ ] Task: Implement "Reveal" animation sequence in `DashboardClient` for the Reading cards.
+- [x] Task: Implement "Reveal" animation sequence in `DashboardClient` for the Reading cards. [42d1cd1]
 - [ ] Task: Add "Inspiration" modal or tooltip to show detailed AI reasoning for each post.
 - [ ] Task: Refine "Ritual Complete" state with a reflection prompt and clear end-state.
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Enhanced Ritual UI' (Protocol in workflow.md)
