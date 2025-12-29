@@ -55,12 +55,11 @@ export default function TarotCard({ post, isStatic = false, onSavePost }: { post
                     tabIndex={!isStatic ? 0 : undefined}
                     aria-label={!isStatic ? `Card for ${post.planet_label}. Press Enter to flip.` : undefined}
                     onKeyDown={handleKeyDown}
-                    // @ts-expect-error - React 19 'inert' support might not be fully typed in all environments yet
                     inert={isFlipped ? true : undefined}
                     aria-hidden={isFlipped}
                 >
                     <div className="absolute inset-0 bg-grid-slate-900/[0.05]"></div>
-                    <div className="absolute -inset-2 opacity-20" style={{background: `radial-gradient(circle at 30% 80%, hsl(var(--${post.planet_label.toLowerCase()})) 0%, transparent 40%)`}}></div>
+                    <div className="absolute -inset-2 opacity-20" style={{ background: `radial-gradient(circle at 30% 80%, hsl(var(--${post.planet_label.toLowerCase()})) 0%, transparent 40%)` }}></div>
 
                     <PlanetIcon className="h-16 w-16 mb-6" style={{ color: `hsl(var(--${post.planet_label.toLowerCase()}))` }} />
                     <p className="relative z-10 text-lg leading-loose font-headline">
@@ -68,18 +67,17 @@ export default function TarotCard({ post, isStatic = false, onSavePost }: { post
                     </p>
                     <p className="relative z-10 mt-4 text-muted-foreground">{details.explanation}</p>
                     <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs text-muted-foreground">Click to reveal reading</div>
-               </Card>
+                </Card>
 
                 {/* Back of the card */}
-                <Card 
+                <Card
                     className="absolute w-full h-full backface-hidden overflow-hidden bg-white/5 backdrop-blur-xl border border-stone-800/20 flex flex-col rotate-y-180"
                     onClick={handleCardClick}
-                    // @ts-expect-error - React 19 'inert' support
                     inert={!isFlipped ? true : undefined}
                     aria-hidden={!isFlipped}
                 >
-                     <div className="absolute inset-0 bg-grid-slate-900/[0.05]"></div>
-                     <div className="flex-grow p-8 overflow-y-auto flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-inset" tabIndex={0}>
+                    <div className="absolute inset-0 bg-grid-slate-900/[0.05]"></div>
+                    <div className="flex-grow p-8 overflow-y-auto flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-inset" tabIndex={0}>
                         <div className="flex items-center gap-3 mb-4">
                             {post.author.avatar && (
                                 <Image
@@ -110,13 +108,13 @@ export default function TarotCard({ post, isStatic = false, onSavePost }: { post
                     </div>
                     {!isStatic && (
                         <div className="flex-shrink-0 flex items-center justify-center gap-2 p-4 border-t border-stone-800/20 bg-black/10">
-                            {onSavePost && 
+                            {onSavePost &&
                                 <Button onClick={(e) => { e.stopPropagation(); onSavePost(post); }} variant="ghost" size="sm" className="rounded-full text-stone-400 hover:bg-white/10 hover:text-white">
                                     <BookMarked className="mr-2 h-4 w-4" />
                                     Save to Grimoire
                                 </Button>
                             }
-                           <Button asChild variant="ghost" size="sm" className="rounded-full text-stone-400 hover:bg-white/10 hover:text-white" onClick={(e) => e.stopPropagation()}>
+                            <Button asChild variant="ghost" size="sm" className="rounded-full text-stone-400 hover:bg-white/10 hover:text-white" onClick={(e) => e.stopPropagation()}>
                                 <a href={`https://bsky.app/profile/${post.author.handle}/post/${post.uri.split('/').pop()}`} target="_blank" rel="noopener noreferrer" aria-label="View on Bluesky (opens in a new tab)">
                                     <MessageCircle className="mr-2 h-4 w-4" />
                                     View on Bluesky
@@ -125,7 +123,7 @@ export default function TarotCard({ post, isStatic = false, onSavePost }: { post
                             </Button>
                         </div>
                     )}
-                     <button
+                    <button
                         onClick={(e) => { e.stopPropagation(); setIsFlipped(false); }}
                         className="absolute top-0 inset-x-0 h-8 flex items-center justify-center text-xs text-muted-foreground hover:bg-white/5 focus-visible:bg-white/10 outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-inset"
                         aria-label="Flip card back"

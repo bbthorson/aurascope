@@ -36,9 +36,9 @@ type SessionContextType = {
 const SessionContext = createContext<SessionContextType>({
   session: undefined,
   atp: agent,
-  oauthSignIn: async () => {},
-  finalizeOAuth: async () => {},
-  logout: () => {},
+  oauthSignIn: async () => { },
+  finalizeOAuth: async () => { },
+  logout: () => { },
 });
 
 export const useSession = () => useContext(SessionContext);
@@ -52,7 +52,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       // Try OAuth
       const oauthResult = await atpOauthInit();
       if (oauthResult?.session) {
-        const newAgent = new AtpAgent(oauthResult.session);
+        const newAgent = new AtpAgent(oauthResult.session as any);
         setActiveAgent(newAgent);
         if (newAgent.session) {
           setSession(newAgent.session as unknown as Session);
@@ -91,7 +91,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     const client = await getOAuthClient();
     const { session: oauthSession } = await client.callback(params);
     if (oauthSession) {
-      const newAgent = new AtpAgent(oauthSession);
+      const newAgent = new AtpAgent(oauthSession as any);
       setActiveAgent(newAgent);
       if (newAgent.session) {
         setSession(newAgent.session as unknown as Session);

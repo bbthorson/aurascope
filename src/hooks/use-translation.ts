@@ -1,7 +1,7 @@
 
 import translations from '@/locales/en.json';
 
-type TranslationValue = string | { [key: string]: TranslationValue };
+type TranslationValue = string | { [key: string]: TranslationValue } | TranslationValue[];
 
 export function useTranslation() {
   const t = (key: string, options?: { [key: string]: string | number }) => {

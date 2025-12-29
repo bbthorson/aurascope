@@ -87,7 +87,7 @@ export default function SwipeableCard({ post, onKeep, onRelease }: SwipeableCard
 
     return (
         <div className="absolute inset-0 w-full h-full z-50">
-             {isKeeping && (
+            {isKeeping && (
                 <ParticleExplosion
                     color={`hsl(var(${planetVar}))`}
                     onComplete={handleExplosionComplete}
@@ -108,13 +108,13 @@ export default function SwipeableCard({ post, onKeep, onRelease }: SwipeableCard
                 aria-label={`${isFlipped ? 'Revealed' : 'Hidden'} card for ${post.planet_label}. Press Enter to flip. Right Arrow to keep, Left Arrow to release.`}
                 onKeyDown={handleKeyDown}
             >
-                 <motion.div
+                <motion.div
                     className="w-full h-full transition-transform duration-700 transform-style-preserve-3d"
                     initial={false}
                     animate={isFlipped ? 'back' : 'front'}
                     variants={cardFlipVariants}
                 >
-                     {/* Front (Face Down) */}
+                    {/* Front (Face Down) */}
                     <Card
                         className="absolute w-full h-full backface-hidden overflow-hidden bg-stone-900 border-stone-800 flex flex-col items-center justify-center"
                         onClick={handleFlip}
@@ -122,13 +122,12 @@ export default function SwipeableCard({ post, onKeep, onRelease }: SwipeableCard
                             borderColor: `hsl(var(${planetVar}) / 0.5)`,
                             boxShadow: `0 0 30px hsl(var(${planetVar}) / 0.2)`
                         }}
-                        // @ts-expect-error - React 19 'inert' support
                         inert={isFlipped ? true : undefined}
                         aria-hidden={isFlipped}
                     >
-                         <div className="absolute inset-0 bg-grid-slate-900/[0.05] pointer-events-none"></div>
-                         <div className="absolute inset-4 border-2 border-stone-800 opacity-50 rounded-lg pointer-events-none"></div>
-                         <PlanetIcon
+                        <div className="absolute inset-0 bg-grid-slate-900/[0.05] pointer-events-none"></div>
+                        <div className="absolute inset-4 border-2 border-stone-800 opacity-50 rounded-lg pointer-events-none"></div>
+                        <PlanetIcon
                             className="w-32 h-32 animate-pulse"
                             style={{ color: `hsl(var(${planetVar}))` }}
                         />
@@ -148,28 +147,27 @@ export default function SwipeableCard({ post, onKeep, onRelease }: SwipeableCard
 
                     {/* Back (Face Up / Revealed) */}
                     <Card
-                         className="absolute w-full h-full backface-hidden overflow-hidden bg-stone-950/90 border-stone-800 flex flex-col rotate-y-180"
-                         onClick={handleFlip} // Allow flipping back
-                         // @ts-expect-error - React 19 'inert' support
-                         inert={!isFlipped ? true : undefined}
-                         aria-hidden={!isFlipped}
+                        className="absolute w-full h-full backface-hidden overflow-hidden bg-stone-950/90 border-stone-800 flex flex-col rotate-y-180"
+                        onClick={handleFlip} // Allow flipping back
+                        inert={!isFlipped ? true : undefined}
+                        aria-hidden={!isFlipped}
                     >
-                         {/* Header Image / Planet Context */}
+                        {/* Header Image / Planet Context */}
                         <div className="relative h-32 w-full flex items-center justify-center overflow-hidden shrink-0">
-                             <div
+                            <div
                                 className="absolute inset-0 opacity-20"
                                 style={{ background: `radial-gradient(circle at 50% 50%, hsl(var(${planetVar})), transparent 70%)` }}
-                             ></div>
-                             <PlanetIcon className="w-16 h-16 relative z-10" style={{ color: `hsl(var(${planetVar}))` }} />
-                             <div className="absolute bottom-2 left-4 z-10">
+                            ></div>
+                            <PlanetIcon className="w-16 h-16 relative z-10" style={{ color: `hsl(var(${planetVar}))` }} />
+                            <div className="absolute bottom-2 left-4 z-10">
                                 <p className="text-xs uppercase tracking-widest text-stone-500">Omen</p>
                                 <p className="font-bold text-white shadow-black drop-shadow-md">{post.planet_label}</p>
-                             </div>
+                            </div>
                         </div>
 
                         {/* Content */}
-                         <div className="flex-grow p-6 overflow-y-auto flex flex-col gap-4 no-scrollbar">
-                             <div className="flex items-center gap-3 shrink-0">
+                        <div className="flex-grow p-6 overflow-y-auto flex flex-col gap-4 no-scrollbar">
+                            <div className="flex items-center gap-3 shrink-0">
                                 {post.author.avatar && (
                                     <Image
                                         src={post.author.avatar}
@@ -183,19 +181,19 @@ export default function SwipeableCard({ post, onKeep, onRelease }: SwipeableCard
                                     <p className="font-semibold text-stone-200">{post.author.displayName || post.author.handle}</p>
                                     <p className="text-xs text-stone-500">@{post.author.handle}</p>
                                 </div>
-                             </div>
+                            </div>
 
-                             <p className="text-lg leading-relaxed font-serif text-stone-300">
+                            <p className="text-lg leading-relaxed font-serif text-stone-300">
                                 {post.text}
-                             </p>
+                            </p>
 
-                              {/* Omen / Explanation */}
-                             <div className="mt-auto pt-4 border-t border-stone-800/50 shrink-0">
+                            {/* Omen / Explanation */}
+                            <div className="mt-auto pt-4 border-t border-stone-800/50 shrink-0">
                                 <p className="text-xs text-stone-500 mb-2 uppercase tracking-wider">The Inspiration</p>
                                 <p className="text-sm text-stone-400 italic">
                                     {post.resonance_explanation}
                                 </p>
-                             </div>
+                            </div>
                         </div>
                     </Card>
 
