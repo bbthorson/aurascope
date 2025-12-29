@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSession } from '@/lib/session-context';
 import { useToast } from '@/hooks/use-toast';
 import { Sparkles } from 'lucide-react';
 
-export default function OAuthCallbackPage() {
+function OAuthCallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { finalizeOAuth } = useSession() as any; // We'll add this soon
@@ -45,5 +45,18 @@ export default function OAuthCallbackPage() {
       <h1 className="text-2xl font-serif italic">Finalizing Connection...</h1>
       <p className="text-stone-500">Aligning your aura with the ether.</p>
     </div>
+  );
+}
+
+export default function OAuthCallbackPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen w-full flex flex-col items-center justify-center bg-background text-primary gap-4">
+        <Sparkles className="w-12 h-12 animate-spin-slow text-primary" />
+        <h1 className="text-2xl font-serif italic">Loading...</h1>
+      </div>
+    }>
+      <OAuthCallbackContent />
+    </Suspense>
   );
 }
