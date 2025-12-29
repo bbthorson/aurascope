@@ -96,10 +96,19 @@ const SocialFeed = memo(function SocialFeed({ posts, onInteraction }: { posts: F
     // This reduces the initial render cost (DOM nodes + Framer Motion init) significantly
     const [visibleCount, setVisibleCount] = useState(15);
     const sentinelRef = useRef<HTMLDivElement>(null);
+    const prevPostsRef = useRef(posts);
 
-    // Reset visible count when the source posts change (e.g., new reading)
+    // Reset visible count ONLY when the source posts change entirely (new reading), not when appending
     useEffect(() => {
-        setVisibleCount(15);
+        if (posts !== prevPostsRef.current) {
+            const isAppend = posts.length > prevPostsRef.current.length &&
+                             posts[0]?.post?.uri === prevPostsRef.current[0]?.post?.uri;
+
+            if (!isAppend) {
+                setVisibleCount(15);
+            }
+            prevPostsRef.current = posts;
+        }
     }, [posts]);
 
     // Setup Intersection Observer for infinite scrolling
