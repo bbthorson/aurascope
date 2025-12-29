@@ -55,30 +55,11 @@ export default function TarotCard({ post, isStatic = false, onSavePost }: { post
                     tabIndex={!isStatic ? 0 : undefined}
                     aria-label={!isStatic ? `Card for ${post.planet_label}. Press Enter to flip.` : undefined}
                     onKeyDown={handleKeyDown}
+                    // @ts-expect-error - React 19 'inert' support might not be fully typed in all environments yet
+                    inert={isFlipped ? true : undefined}
+                    aria-hidden={isFlipped}
                 >
                     <div className="absolute inset-0 bg-grid-slate-900/[0.05]"></div>
-                    {/* Note: In previous version, details.color was used in inline style.
-                        planet-utils defines color like 'red-500'.
-                        We can reconstruct the gradient if we want, or rely on details.style shadow.
-                        For consistency with new components, we might want to use CSS vars, but TarotCard is legacy/list view style.
-                        Let's keep the gradient but use the CSS variable approach if we can,
-                        OR map 'red-500' to a color.
-                        The previous code was: `hsl(var(--${details.color}))`.
-                        Since `details.color` is `red-500` in the new utils (same as old local const),
-                        this implies `--red-500` exists.
-                        Wait, `CardDeck` uses `--mars` etc.
-                        If `globals.css` does NOT have `--red-500`, the old TarotCard code was broken or I misread it.
-
-                        Old TarotCard:
-                        `style={{background: radial-gradient(circle at 30% 80%, hsl(var(--${details.color})) 0%, transparent 40%)}}`
-
-                        If `details.color` is "red-500", then `var(--red-500)`.
-                        Does Tailwind create `--red-500`? No, not by default.
-
-                        However, `planet-utils` has `color: 'red-500'`.
-                        I'll try to maintain the same logic. If it was working, it stays working.
-                        If not, I should probably switch to using the planet variable which I know exists (`--mars`).
-                    */}
                     <div className="absolute -inset-2 opacity-20" style={{background: `radial-gradient(circle at 30% 80%, hsl(var(--${post.planet_label.toLowerCase()})) 0%, transparent 40%)`}}></div>
 
                     <PlanetIcon className="h-16 w-16 mb-6" style={{ color: `hsl(var(--${post.planet_label.toLowerCase()}))` }} />
@@ -93,6 +74,9 @@ export default function TarotCard({ post, isStatic = false, onSavePost }: { post
                 <Card 
                     className="absolute w-full h-full backface-hidden overflow-hidden bg-white/5 backdrop-blur-xl border border-stone-800/20 flex flex-col rotate-y-180"
                     onClick={handleCardClick}
+                    // @ts-expect-error - React 19 'inert' support
+                    inert={!isFlipped ? true : undefined}
+                    aria-hidden={!isFlipped}
                 >
                      <div className="absolute inset-0 bg-grid-slate-900/[0.05]"></div>
                      <div className="flex-grow p-8 overflow-y-auto flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-inset" tabIndex={0}>
