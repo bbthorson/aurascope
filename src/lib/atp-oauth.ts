@@ -20,7 +20,7 @@ export const createOAuthClient = async () => {
       client_id: CLIENT_ID,
       client_name: 'Aurascopes',
       client_uri: PUBLIC_URL,
-      logo_uri: `${PUBLIC_URL}/logo.png`,
+      logo_uri: `${PUBLIC_URL}/icon-192x192.png`,
       tos_uri: `${PUBLIC_URL}/privacy`,
       policy_uri: `${PUBLIC_URL}/privacy`,
       redirect_uris: [REDIRECT_URI],
