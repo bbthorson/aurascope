@@ -45,14 +45,16 @@ function Login() {
   const onSubmit = async (data: LoginFormValues) => {
     setIsSubmitting(true);
     try {
-      await oauthSignIn(data.identifier);
+      // Sanitize handle: remove leading '@' and trim whitespace
+      const handle = data.identifier.trim().replace(/^@/, '');
+      await oauthSignIn(handle);
       // The application will redirect to Bluesky for authorization.
     } catch (error) {
       console.error('Login initiation failed:', error);
       toast({
         variant: 'destructive',
         title: 'Connection Failed',
-        description: 'Please check your handle and try again.',
+        description: error instanceof Error ? error.message : 'Please check your handle and try again.',
       });
     } finally {
       setIsSubmitting(false);
