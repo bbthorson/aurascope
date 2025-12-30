@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { Post } from '@/types';
 import { useToast } from '@/hooks/use-toast';
+import { ToastAction } from '@/components/ui/toast';
 import { motion } from 'framer-motion';
 import ConstellationChart from './ConstellationChart';
 import MiniTarotCard from './MiniTarotCard';
@@ -46,15 +47,30 @@ export default function GrimoirePageClient() {
         setIsLoading(false);
     }, []);
 
-    const handleRemovePost = useCallback((uri: string) => {
+    const handleRemovePost = useCallback((post: Post) => {
         setSavedPosts(prev => {
-            const newSavedPosts = prev.filter(p => p.uri !== uri);
+            const newSavedPosts = prev.filter(p => p.uri !== post.uri);
             localStorage.setItem('aurascopes-grimoire', JSON.stringify(newSavedPosts));
             return newSavedPosts;
         });
         toast({
             title: "Removed from Grimoire",
             description: "The card has been removed.",
+            action: (
+                <ToastAction
+                    altText="Undo remove"
+                    onClick={() => {
+                        setSavedPosts(prev => {
+                            if (prev.some(p => p.uri === post.uri)) return prev;
+                            const newSavedPosts = [...prev, post];
+                            localStorage.setItem('aurascopes-grimoire', JSON.stringify(newSavedPosts));
+                            return newSavedPosts;
+                        });
+                    }}
+                >
+                    Undo
+                </ToastAction>
+            ),
         });
     }, [toast]);
 
