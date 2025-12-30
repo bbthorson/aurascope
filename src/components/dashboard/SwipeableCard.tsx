@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, memo } from 'react';
 import { motion, useMotionValue, useTransform, PanInfo } from 'framer-motion';
 import { Card } from '@/components/ui/card';
 import { getPlanetDetails } from '@/lib/planet-utils';
@@ -10,8 +10,8 @@ import ParticleExplosion from '@/components/ui/particle-explosion';
 
 interface SwipeableCardProps {
     post: Post;
-    onKeep: () => void;
-    onRelease: () => void;
+    onKeep: (post: Post) => void;
+    onRelease: (post: Post) => void;
 }
 
 const cardFlipVariants = {
@@ -25,7 +25,7 @@ const triggerHaptic = () => {
     }
 };
 
-export default function SwipeableCard({ post, onKeep, onRelease }: SwipeableCardProps) {
+function SwipeableCard({ post, onKeep, onRelease }: SwipeableCardProps) {
     const [isFlipped, setIsFlipped] = useState(false);
     const [isKeeping, setIsKeeping] = useState(false);
     const [exitX, setExitX] = useState<number | null>(null);
@@ -55,12 +55,12 @@ export default function SwipeableCard({ post, onKeep, onRelease }: SwipeableCard
             // Swipe Left (Release)
             triggerHaptic();
             setExitX(-500);
-            setTimeout(onRelease, 200); // Wait for animation
+            setTimeout(() => onRelease(post), 200); // Wait for animation
         }
     };
 
     const handleExplosionComplete = () => {
-        onKeep();
+        onKeep(post);
     }
 
     // Determine target direction based on screen width (simple heuristic)
@@ -81,7 +81,7 @@ export default function SwipeableCard({ post, onKeep, onRelease }: SwipeableCard
             e.preventDefault();
             triggerHaptic();
             setExitX(-500);
-            setTimeout(onRelease, 200);
+            setTimeout(() => onRelease(post), 200);
         }
     };
 
@@ -202,3 +202,5 @@ export default function SwipeableCard({ post, onKeep, onRelease }: SwipeableCard
         </div>
     );
 }
+
+export default memo(SwipeableCard);
