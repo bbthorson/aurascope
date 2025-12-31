@@ -31,7 +31,7 @@ const SocialFeedItem = memo(function SocialFeedItem({
 
     return (
         <motion.div
-            layout
+            // Optimization: Removed 'layout' prop as reordering is not supported and it causes expensive layout measurements
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
