@@ -53,9 +53,21 @@ function MiniTarotCard({ post, onRemove }: MiniTarotCardProps) {
                         <span className="text-xs font-semibold text-stone-700 truncate">{post.author.displayName || post.author.handle}</span>
                     </div>
                 </div>
-                <div className={`flex items-center gap-1 ${textColorClass}`}>
-                    <PlanetIcon className="h-4 w-4" />
-                </div>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <div
+                            className={`flex items-center gap-1 ${textColorClass} cursor-help rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400`}
+                            role="img"
+                            aria-label={`${post.planet_label} Energy`}
+                            tabIndex={0}
+                        >
+                            <PlanetIcon className="h-4 w-4" aria-hidden="true" />
+                        </div>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>{post.planet_label} Energy</p>
+                    </TooltipContent>
+                </Tooltip>
             </div>
 
             {/* Content */}
