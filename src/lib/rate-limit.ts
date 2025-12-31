@@ -16,6 +16,12 @@ export class RateLimiter {
         this.cleanup();
     }
 
+    // Sentinel: Emergency cleanup if Map grows too large (DoS protection)
+    if (this.requests.size > 10000) {
+      console.warn('RateLimiter map size exceeded safety limit. Clearing all entries.');
+      this.requests.clear();
+    }
+
     const now = Date.now();
     const timestamps = this.requests.get(key) || [];
 

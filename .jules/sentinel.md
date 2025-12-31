@@ -24,3 +24,9 @@
 **Vulnerability:** Global rate limits (e.g., 50 req/min for the whole server) allowed a single malicious user to exhaust resources, causing a Denial of Service for all other users.
 **Learning:** Global state in server actions is shared across all requests. `headers()` allows accessing request context for more granular control, such as IP-based throttling, which ensures fairness.
 **Prevention:** Use `headers().get('x-forwarded-for')` to key rate limiters by IP address. Implement probabilistic cleanup (e.g., `Math.random() < 0.05`) in in-memory limiters to prevent memory leaks from accumulating too many IP keys.
+
+## 2025-05-22 - In-Memory Rate Limiter DoS
+
+**Vulnerability:** Unbounded growth of in-memory rate limiter Map allowed attackers to exhaust server memory by spoofing millions of IP addresses.
+**Learning:** In-memory storage without a hard cap is a DoS vector. Probabilistic cleanup (`Math.random()`) is insufficient if the attack velocity exceeds the cleanup rate or if the cleanup itself becomes too expensive (O(N)).
+**Prevention:** Always enforce a hard `size` limit on in-memory caches/maps. If the limit is reached, fail safely (e.g., clear the cache or reject requests).
