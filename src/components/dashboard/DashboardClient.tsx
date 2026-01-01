@@ -86,6 +86,9 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
   const fetchFeed = useCallback(async () => {
     if (!atp?.session || !atp) return;
     setIsFetching(true);
+    // Clear state to ensure full loading screen (ritual) triggers on refresh
+    setFeedViewPosts([]);
+    setReadingPosts([]);
     try {
         const feedManager = new FeedManager(atp);
         const aggregatedPosts = await feedManager.aggregateFeeds({ limit: 50 });
@@ -311,7 +314,8 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
       setProcessedCardIds(prev => [...prev, card.uri]);
   }, []);
 
-  const isLoading = isFetching || (isCurating && readingPosts.length === 0);
+  // Optimization: Prevent unmounting dashboard when appending posts (isLoading only for empty states)
+  const isLoading = (isFetching && feedViewPosts.length === 0) || (isCurating && readingPosts.length === 0);
 
   if (isLoading) {
     return (
