@@ -301,21 +301,15 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
     return unseen.slice(0, revealedCardsCount);
   }, [readingPosts, processedCardIds, revealedCardsCount]);
 
-  const handleKeep = useCallback(() => {
-    // The top card is always index 0 of filteredCards
-    if (filteredCards.length > 0) {
-        const card = filteredCards[0];
-        handleSavePost(card);
-        setProcessedCardIds(prev => [...prev, card.uri]);
-    }
-  }, [filteredCards, handleSavePost]);
+  // Optimization: Stable handlers that don't depend on filteredCards list state
+  const handleKeep = useCallback((card: Post) => {
+      handleSavePost(card);
+      setProcessedCardIds(prev => [...prev, card.uri]);
+  }, [handleSavePost]);
 
-  const handleRelease = useCallback(() => {
-    if (filteredCards.length > 0) {
-        const card = filteredCards[0];
-        setProcessedCardIds(prev => [...prev, card.uri]);
-    }
-  }, [filteredCards]);
+  const handleRelease = useCallback((card: Post) => {
+      setProcessedCardIds(prev => [...prev, card.uri]);
+  }, []);
 
   const isLoading = isFetching || (isCurating && readingPosts.length === 0);
 

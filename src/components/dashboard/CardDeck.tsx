@@ -9,8 +9,8 @@ import { memo } from 'react';
 
 interface CardDeckProps {
     cards: Post[];
-    onKeep: () => void;
-    onRelease: () => void;
+    onKeep: (post: Post) => void;
+    onRelease: (post: Post) => void;
 }
 
 const StaticCardBack = memo(function StaticCardBack({ planetLabel }: { planetLabel: string }) {
