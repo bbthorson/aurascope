@@ -11,7 +11,7 @@ import { memo } from 'react';
 
 interface MiniTarotCardProps {
     post: Post;
-    onRemove: (uri: string) => void;
+    onRemove: (post: Post) => void;
 }
 
 function MiniTarotCard({ post, onRemove }: MiniTarotCardProps) {
@@ -72,7 +72,7 @@ function MiniTarotCard({ post, onRemove }: MiniTarotCardProps) {
                             variant="ghost"
                             size="icon"
                             className="h-7 w-7 text-stone-400 hover:text-stone-700 hover:bg-stone-100"
-                            aria-label="View on Bluesky"
+                            aria-label="View on Bluesky (opens in a new tab)"
                         >
                             <a
                                 href={`https://bsky.app/profile/${post.author.handle}/post/${post.uri.split('/').pop()}`}
@@ -91,7 +91,7 @@ function MiniTarotCard({ post, onRemove }: MiniTarotCardProps) {
                 <Tooltip>
                     <TooltipTrigger asChild>
                         <Button
-                            onClick={() => onRemove(post.uri)}
+                            onClick={() => onRemove(post)}
                             variant="ghost"
                             size="icon"
                             className="h-7 w-7 text-stone-400 hover:text-red-500 hover:bg-red-50"
