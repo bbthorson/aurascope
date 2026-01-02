@@ -46,7 +46,7 @@ function Login() {
     setIsSubmitting(true);
     try {
       // Sanitize handle: remove leading '@' and trim whitespace
-      const handle = data.identifier.trim().replace(/^@/, '');
+      const handle = data.identifier.trim().replace(/^@/, '').toLowerCase();
       await oauthSignIn(handle);
       // The application will redirect to Bluesky for authorization.
     } catch (error) {
