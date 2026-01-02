@@ -8,6 +8,8 @@ import { AppBskyFeedPost, AppBskyEmbedImages, AppBskyFeedDefs } from '@atproto/a
 import { formatDistanceToNow } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
 import { memo, useCallback, useState, useEffect, useRef } from 'react';
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 // Extracted and Memoized Item Component
 const SocialFeedItem = memo(function SocialFeedItem({
@@ -60,28 +62,57 @@ const SocialFeedItem = memo(function SocialFeedItem({
                             </div>
                         )}
 
-                        <div className="mt-3 flex gap-4 text-stone-400">
-                            <button
-                                onClick={handleReply}
-                                className="flex items-center gap-1 text-xs hover:text-stone-600 cursor-pointer transition-colors p-2 -ml-2 rounded-md hover:bg-stone-100/50"
-                                aria-label={`Reply to ${displayName}`}
-                            >
-                                <MessageCircle size={14} /> {post.post.replyCount || 0}
-                            </button>
-                            <button
-                                onClick={handleRepost}
-                                className="flex items-center gap-1 text-xs hover:text-stone-600 cursor-pointer transition-colors p-2 rounded-md hover:bg-stone-100/50"
-                                aria-label={`Repost by ${displayName}`}
-                            >
-                                <Repeat size={14} /> {post.post.repostCount || 0}
-                            </button>
-                            <button
-                                onClick={handleLike}
-                                className="flex items-center gap-1 text-xs hover:text-stone-600 cursor-pointer transition-colors p-2 rounded-md hover:bg-stone-100/50"
-                                aria-label={`Like post by ${displayName}`}
-                            >
-                                <Heart size={14} /> {post.post.likeCount || 0}
-                            </button>
+                        <div className="mt-3 flex gap-4">
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={handleReply}
+                                        className="h-auto p-2 -ml-2 text-xs text-stone-400 hover:text-stone-600 hover:bg-stone-100/50 gap-1 font-normal"
+                                        aria-label={`Reply to ${displayName}`}
+                                    >
+                                        <MessageCircle size={14} /> {post.post.replyCount || 0}
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Reply</p>
+                                </TooltipContent>
+                            </Tooltip>
+
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={handleRepost}
+                                        className="h-auto p-2 text-xs text-stone-400 hover:text-stone-600 hover:bg-stone-100/50 gap-1 font-normal"
+                                        aria-label={`Repost by ${displayName}`}
+                                    >
+                                        <Repeat size={14} /> {post.post.repostCount || 0}
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Repost</p>
+                                </TooltipContent>
+                            </Tooltip>
+
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={handleLike}
+                                        className="h-auto p-2 text-xs text-stone-400 hover:text-stone-600 hover:bg-stone-100/50 gap-1 font-normal"
+                                        aria-label={`Like post by ${displayName}`}
+                                    >
+                                        <Heart size={14} /> {post.post.likeCount || 0}
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Like</p>
+                                </TooltipContent>
+                            </Tooltip>
                         </div>
                     </div>
                 </div>
@@ -142,21 +173,23 @@ const SocialFeed = memo(function SocialFeed({ posts, onInteraction }: { posts: F
     const visiblePosts = posts.slice(0, visibleCount);
 
     return (
-        <div className="space-y-4 w-full max-w-sm mx-auto h-[70vh] overflow-y-auto pr-4">
-            <AnimatePresence mode='popLayout'>
-                {visiblePosts.map(post => (
-                    <SocialFeedItem
-                        key={post.post.uri}
-                        post={post}
-                        onInteraction={onInteraction}
-                    />
-                ))}
-            </AnimatePresence>
-            {/* Sentinel for IntersectionObserver */}
-            {visibleCount < posts.length && (
-                <div ref={sentinelRef} className="h-4 w-full bg-transparent" aria-hidden="true" />
-            )}
-        </div>
+        <TooltipProvider>
+            <div className="space-y-4 w-full max-w-sm mx-auto h-[70vh] overflow-y-auto pr-4">
+                <AnimatePresence mode='popLayout'>
+                    {visiblePosts.map(post => (
+                        <SocialFeedItem
+                            key={post.post.uri}
+                            post={post}
+                            onInteraction={onInteraction}
+                        />
+                    ))}
+                </AnimatePresence>
+                {/* Sentinel for IntersectionObserver */}
+                {visibleCount < posts.length && (
+                    <div ref={sentinelRef} className="h-4 w-full bg-transparent" aria-hidden="true" />
+                )}
+            </div>
+        </TooltipProvider>
     );
 });
 
