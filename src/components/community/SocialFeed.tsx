@@ -31,7 +31,8 @@ const SocialFeedItem = memo(function SocialFeedItem({
 
     return (
         <motion.div
-            layout
+            // Optimized: Removed `layout` prop to prevent expensive layout thrashing/measurements
+            // during infinite scroll updates. Items are appended, so reordering animation is unnecessary.
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
@@ -143,7 +144,7 @@ const SocialFeed = memo(function SocialFeed({ posts, onInteraction }: { posts: F
 
     return (
         <div className="space-y-4 w-full max-w-sm mx-auto h-[70vh] overflow-y-auto pr-4">
-            <AnimatePresence mode='popLayout'>
+            <AnimatePresence>
                 {visiblePosts.map(post => (
                     <SocialFeedItem
                         key={post.post.uri}
