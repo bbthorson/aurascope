@@ -3,7 +3,7 @@
  */
 import { BrowserOAuthClient, OAuthSession } from '@atproto/oauth-client-browser';
 
-export const PUBLIC_URL = process.env.NEXT_PUBLIC_URL || 'http://127.0.0.1:3000';
+export const PUBLIC_URL = process.env.NEXT_PUBLIC_URL || 'https://aura.scope.cards';
 
 // In Bluesky OAuth, the CLIENT_ID must be the URL where the client metadata is hosted.
 export const CLIENT_ID = process.env.NEXT_PUBLIC_OAUTH_CLIENT_ID || `${PUBLIC_URL}/client-metadata.json`;

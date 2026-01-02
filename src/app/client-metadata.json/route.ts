@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 export const GET = async () => {
-  const publicUrl = process.env.NEXT_PUBLIC_URL || 'http://127.0.0.1:3000';
+  const publicUrl = process.env.NEXT_PUBLIC_URL || 'https://aura.scope.cards';
 
   return NextResponse.json({
     client_id: `${publicUrl}/client-metadata.json`,
