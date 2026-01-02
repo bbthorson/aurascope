@@ -18,9 +18,9 @@ describe('ATP OAuth Configuration Logic', () => {
 
   it('should use default values when environment variables are missing', async () => {
     const { CLIENT_ID, REDIRECT_URI, PUBLIC_URL } = await import('./atp-oauth');
-    expect(PUBLIC_URL).toBe('http://127.0.0.1:3000');
-    expect(CLIENT_ID).toBe('http://127.0.0.1:3000/client-metadata.json');
-    expect(REDIRECT_URI).toBe('http://127.0.0.1:3000/oauth/callback');
+    expect(PUBLIC_URL).toBe('https://aura.scope.cards');
+    expect(CLIENT_ID).toBe('https://aura.scope.cards/client-metadata.json');
+    expect(REDIRECT_URI).toBe('https://aura.scope.cards/oauth/callback');
   });
 
   it('should prefer environment variables when provided', async () => {
