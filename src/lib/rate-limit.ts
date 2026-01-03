@@ -2,27 +2,36 @@ export class RateLimiter {
   private requests: Map<string, number[]>;
   private windowMs: number;
   private limit: number;
+  private lastCleanup: number;
+  private cleanupIntervalMs: number;
+  private maxMapSize: number;
 
-  constructor(windowMs: number, limit: number) {
+  constructor(windowMs: number, limit: number, maxMapSize: number = 10000) {
     this.requests = new Map();
     this.windowMs = windowMs;
     this.limit = limit;
+    this.lastCleanup = Date.now();
+    this.cleanupIntervalMs = 60 * 1000; // Run cleanup at most once per minute
+    this.maxMapSize = maxMapSize;
   }
 
   isRateLimited(key: string): boolean {
-    // Auto-cleanup with low probability (e.g., 5%) to avoid overhead on every request
-    // This prevents memory leaks from accumulating too many IP keys
-    if (Math.random() < 0.05) {
-        this.cleanup();
+    const now = Date.now();
+
+    // Sentinel: Deterministic time-based cleanup
+    // Instead of random chance, we ensure cleanup runs regularly but not too often.
+    if (now - this.lastCleanup > this.cleanupIntervalMs) {
+      this.cleanup();
+      this.lastCleanup = now;
     }
 
     // Sentinel: Emergency cleanup if Map grows too large (DoS protection)
-    if (this.requests.size > 10000) {
+    // Using the configurable maxMapSize
+    if (this.requests.size > this.maxMapSize) {
       console.warn('RateLimiter map size exceeded safety limit. Clearing all entries.');
       this.requests.clear();
     }
 
-    const now = Date.now();
     const timestamps = this.requests.get(key) || [];
 
     // Filter out timestamps older than the window

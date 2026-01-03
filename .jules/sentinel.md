@@ -30,3 +30,9 @@
 **Vulnerability:** Unbounded growth of in-memory rate limiter Map allowed attackers to exhaust server memory by spoofing millions of IP addresses.
 **Learning:** In-memory storage without a hard cap is a DoS vector. Probabilistic cleanup (`Math.random()`) is insufficient if the attack velocity exceeds the cleanup rate or if the cleanup itself becomes too expensive (O(N)).
 **Prevention:** Always enforce a hard `size` limit on in-memory caches/maps. If the limit is reached, fail safely (e.g., clear the cache or reject requests).
+
+## 2025-05-23 - Deterministic Resource Cleanup
+
+**Vulnerability:** Probabilistic resource cleanup (e.g., `Math.random() < 0.05` to clear a cache) is non-deterministic. Under high load or specific attack patterns, cleanup might not run often enough (leading to memory exhaustion) or run too often (wasting CPU).
+**Learning:** For security-critical components like Rate Limiters, relying on randomness is suboptimal. Determinism ensures predictable performance and security guarantees.
+**Prevention:** Use time-based deterministic checks (e.g., `Date.now() - lastCleanup > interval`) to ensure maintenance tasks run exactly when needed. Always couple this with a "hard" safety limit (e.g., max map size) to prevent worst-case scenarios.
