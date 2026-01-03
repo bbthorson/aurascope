@@ -27,7 +27,7 @@ export default function ConstellationChart({ posts }: { posts: Post[] }) {
     return (
         <Card className="w-full max-w-2xl mx-auto mb-12 p-6 bg-white/50 backdrop-blur-xl border border-stone-200/50 shadow-sm">
             <h2 className="text-2xl font-serif italic text-center mb-6 text-stone-800">Your Constellation</h2>
-            <div className="h-[300px] w-full">
+            <div className="h-[300px] w-full" role="img" aria-label="Radar chart showing the distribution of planetary energies in your Grimoire">
                 <ResponsiveContainer width="100%" height="100%">
                     <RadarChart cx="50%" cy="50%" outerRadius="70%" data={data}>
                         <PolarGrid stroke="#e7e5e4" />
@@ -47,17 +47,21 @@ export default function ConstellationChart({ posts }: { posts: Post[] }) {
                     </RadarChart>
                 </ResponsiveContainer>
             </div>
-             <div className="flex justify-center gap-4 mt-4 flex-wrap">
+             <ul className="flex justify-center gap-4 mt-4 flex-wrap" aria-label="Energy distribution details">
                 {data.map((d) => {
                     const percentage = posts.length > 0 ? Math.round((d.A / posts.length) * 100) : 0;
                     return (
-                        <div key={d.subject} className="flex items-center gap-2 text-sm text-stone-600">
-                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: PLANET_COLORS[d.subject as keyof typeof PLANET_COLORS] }}></div>
+                        <li key={d.subject} className="flex items-center gap-2 text-sm text-stone-600">
+                            <span
+                                className="w-2 h-2 rounded-full block"
+                                style={{ backgroundColor: PLANET_COLORS[d.subject as keyof typeof PLANET_COLORS] }}
+                                aria-hidden="true"
+                            />
                             <span>{d.subject}: {percentage}%</span>
-                        </div>
+                        </li>
                     );
                 })}
-            </div>
+            </ul>
         </Card>
     );
 }
