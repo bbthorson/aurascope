@@ -1,6 +1,6 @@
 'use client';
 
-import { MessageCircle, Repeat, Heart } from 'lucide-react';
+import { MessageCircle, Repeat, Heart, Sparkles } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { FeedViewPost } from '@atproto/api/dist/client/types/app/bsky/feed/defs';
 import Image from 'next/image';
@@ -134,9 +134,14 @@ const SocialFeed = memo(function SocialFeed({ posts, onInteraction }: { posts: F
 
     if (!posts || posts.length === 0) {
         return (
-            <div className="w-full h-48 flex items-center justify-center text-stone-400 text-sm italic border border-dashed border-stone-200 rounded-lg">
-                No signals from the ether yet.
-            </div>
+            <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="w-full h-48 flex flex-col gap-3 items-center justify-center text-stone-400 border border-dashed border-stone-200 rounded-lg bg-white/10 backdrop-blur-sm"
+            >
+                <Sparkles className="w-8 h-8 opacity-40 animate-pulse" aria-hidden="true" />
+                <p className="text-sm italic font-serif">No signals from the ether yet.</p>
+            </motion.div>
         );
     }
 
