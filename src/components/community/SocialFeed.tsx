@@ -7,7 +7,7 @@ import Image from 'next/image';
 import { AppBskyFeedPost, AppBskyEmbedImages, AppBskyFeedDefs } from '@atproto/api';
 import { formatDistanceToNow } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
-import { memo, useCallback, useState, useEffect, useRef } from 'react';
+import { memo, useCallback, useState, useEffect, useRef, useLayoutEffect } from 'react';
 
 // Extracted and Memoized Item Component
 const SocialFeedItem = memo(function SocialFeedItem({
@@ -96,8 +96,16 @@ const SocialFeed = memo(function SocialFeed({ posts, onInteraction }: { posts: F
     // Optimization: Render items in chunks using Intersection Observer (Infinite Scroll)
     // This reduces the initial render cost (DOM nodes + Framer Motion init) significantly
     const [visibleCount, setVisibleCount] = useState(15);
-    const sentinelRef = useRef<HTMLDivElement>(null);
     const prevPostsRef = useRef(posts);
+    const latestPostsRef = useRef(posts);
+
+    // We use a ref to hold the observer so we can disconnect it when the sentinel unmounts
+    const observerRef = useRef<IntersectionObserver | null>(null);
+
+    // Keep latestPostsRef up to date synchronously (or close to it) for the observer callback
+    useLayoutEffect(() => {
+        latestPostsRef.current = posts;
+    }, [posts]);
 
     // Reset visible count ONLY when the source posts change entirely (new reading), not when appending
     useEffect(() => {
@@ -112,25 +120,30 @@ const SocialFeed = memo(function SocialFeed({ posts, onInteraction }: { posts: F
         }
     }, [posts]);
 
-    // Setup Intersection Observer for infinite scrolling
-    useEffect(() => {
-        const observer = new IntersectionObserver((entries) => {
-            if (entries[0].isIntersecting) {
-                setVisibleCount((prev) => Math.min(prev + 15, posts.length));
-            }
-        }, {
-            rootMargin: '200px', // Load more before the user hits the bottom
-            threshold: 0
-        });
-
-        if (sentinelRef.current) {
-            observer.observe(sentinelRef.current);
+    // Optimization: Use a callback ref for the sentinel to manage the observer.
+    // This avoids recreating the observer every time 'posts' changes (on append),
+    // which was happening because 'posts' was in the useEffect dependency array.
+    // Instead, we rely on latestPostsRef.current to access the latest data inside the callback.
+    const onSentinelRefChange = useCallback((node: HTMLDivElement | null) => {
+        if (observerRef.current) {
+            observerRef.current.disconnect();
+            observerRef.current = null;
         }
 
-        return () => observer.disconnect();
-        // Removed visibleCount from dependencies to prevent recreating the observer on every load.
-        // The sentinel element is stable because it's rendered at the end of the list.
-    }, [posts]);
+        if (node) {
+            observerRef.current = new IntersectionObserver((entries) => {
+                if (entries[0].isIntersecting) {
+                    // Use latestPostsRef.current to get the latest posts array without needing it in a closure dependency
+                    setVisibleCount((prev) => Math.min(prev + 15, latestPostsRef.current.length));
+                }
+            }, {
+                rootMargin: '200px', // Load more before the user hits the bottom
+                threshold: 0
+            });
+
+            observerRef.current.observe(node);
+        }
+    }, []);
 
     if (!posts || posts.length === 0) {
         return (
@@ -160,7 +173,7 @@ const SocialFeed = memo(function SocialFeed({ posts, onInteraction }: { posts: F
             </AnimatePresence>
             {/* Sentinel for IntersectionObserver */}
             {visibleCount < posts.length && (
-                <div ref={sentinelRef} className="h-4 w-full bg-transparent" aria-hidden="true" />
+                <div ref={onSentinelRefChange} className="h-4 w-full bg-transparent" aria-hidden="true" />
             )}
         </div>
     );
