@@ -4,6 +4,7 @@ import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import { horoscopeRateLimiter } from '@/lib/rate-limit';
 import { headers } from 'next/headers';
+import { getClientIp } from '@/lib/ip-utils';
 
 const GenerateHoroscopeInputSchema = z.object({
   // Sentinel: Reduced limits to prevent DoS/Token exhaustion. Max 1000 chars per post, max 20 posts.
@@ -30,7 +31,8 @@ export async function generateHoroscope(input: GenerateHoroscopeInput): Promise<
   // Sentinel: Rate limiting to prevent DoS/Token exhaustion
   // Using IP-based rate limiting
   const headersList = await headers();
-  const ip = headersList.get('x-forwarded-for')?.split(',')[0] || 'unknown';
+  // Sentinel: Use secure IP extraction to prevent header spoofing (taking the last IP)
+  const ip = getClientIp(headersList);
   const rateLimitKey = `horoscope_${ip}`;
 
   if (horoscopeRateLimiter.isRateLimited(rateLimitKey)) {

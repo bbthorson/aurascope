@@ -12,6 +12,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import {postClassificationRateLimiter} from '@/lib/rate-limit';
 import {headers} from 'next/headers';
+import { getClientIp } from '@/lib/ip-utils';
 
 const ClassifyBlueskyPostInputSchema = z.object({
   // Sentinel: Added max length limit to prevent DoS/Token exhaustion
@@ -32,7 +33,8 @@ export async function classifyBlueskyPost(input: ClassifyBlueskyPostInput): Prom
   // Sentinel: Rate limiting to prevent DoS/Token exhaustion
   // Using IP-based rate limiting for fairness
   const headersList = await headers();
-  const ip = headersList.get('x-forwarded-for')?.split(',')[0] || 'unknown';
+  // Sentinel: Use secure IP extraction to prevent header spoofing (taking the last IP)
+  const ip = getClientIp(headersList);
   const rateLimitKey = `classify_post_${ip}`;
 
   if (postClassificationRateLimiter.isRateLimited(rateLimitKey)) {
