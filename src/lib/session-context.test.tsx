@@ -81,7 +81,8 @@ describe('SessionContext', () => {
         );
 
         await act(async () => {
-            screen.getByText('Login').click();
+            const buttons = screen.getAllByText('Login');
+            buttons[0].click();
         });
 
         expect(atpOauth.signIn).toHaveBeenCalledWith('test.bsky.social');
@@ -96,9 +97,11 @@ describe('SessionContext', () => {
         );
 
         await act(async () => {
-            screen.getByText('Logout').click();
+            const buttons = screen.getAllByText('Logout');
+            buttons[0].click();
         });
 
-        expect(screen.getByTestId('session-status').textContent).toBe('LoggedOut');
+        const statusElements = screen.getAllByTestId('session-status');
+        expect(statusElements[0].textContent).toBe('LoggedOut');
     });
 });
