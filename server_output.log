@@ -2,18 +2,13 @@
 > nextn@0.1.0 dev /app
 > next dev --turbopack
 
+ ⚠ Port 3000 is in use by an unknown process, using available port 3001 instead.
    ▲ Next.js 15.5.9 (Turbopack)
-   - Local:        http://localhost:3000
-   - Network:      http://192.168.0.2:3000
+   - Local:        http://localhost:3001
+   - Network:      http://192.168.0.2:3001
 
  ✓ Starting...
- ✓ Ready in 1521ms
- ○ Compiling /verify-tooltip ...
- ✓ Compiled /verify-tooltip in 9.9s
- GET /verify-tooltip 500 in 11088ms
- GET /verify-tooltip 500 in 260ms
- GET /verify-tooltip 500 in 441ms
- GET /verify-tooltip 500 in 227ms
- GET /verify-tooltip 500 in 260ms
- GET /verify-tooltip 200 in 958ms
- GET /verify-tooltip 200 in 230ms
+ ✓ Ready in 3.2s
+ ○ Compiling /verify-explosion ...
+ ✓ Compiled /verify-explosion in 14.6s
+ GET /verify-explosion 200 in 16669ms

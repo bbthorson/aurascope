@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { useEffect, useState, memo } from 'react';
+import { useEffect, useState, memo, useMemo } from 'react';
 
 interface ParticleExplosionProps {
   color: string;
@@ -19,10 +19,12 @@ interface ParticleData {
 }
 
 export default function ParticleExplosion({ color, onComplete, targetDirection = 'left' }: ParticleExplosionProps) {
+  // Restore hydration safety: Start with empty array
   const [particles, setParticles] = useState<ParticleData[]>([]);
 
   useEffect(() => {
-    // Generate random particles once on mount
+    // Generate random particles once on mount (client-only)
+    // This ensures no hydration mismatch for the parent component
     const count = 12;
     const newParticles = Array.from({ length: count }, (_, i) => ({
       id: i,
@@ -37,7 +39,7 @@ export default function ParticleExplosion({ color, onComplete, targetDirection =
     // Cleanup after animation
     const timer = setTimeout(() => {
       onComplete?.();
-    }, 1200); // Slightly longer than max duration to be safe
+    }, 1200);
 
     return () => clearTimeout(timer);
   }, [onComplete, targetDirection]);
@@ -70,26 +72,28 @@ const Particle = memo(function Particle({
 }) {
     const { angle, size, duration, targetOffset } = data;
 
-    // Use null for initial state to avoid hydration mismatch
-    // We only calculate window-dependent values after mount
-    const [targetPos, setTargetPos] = useState({ x: 0, y: 0 });
+    // Optimization: Calculate target position synchronously using useMemo
+    // Safe because Particle is only rendered by the parent's useEffect (client-only)
+    // This prevents the particles from rendering at (0,0) then jumping to position
+    const targetPos = useMemo(() => {
+        // Fallback just in case, though this component should only mount on client
+        if (typeof window === 'undefined') return { x: 0, y: 0 };
 
-    useEffect(() => {
         const winWidth = window.innerWidth;
         const winHeight = window.innerHeight;
 
         if (targetDirection === 'left') {
             // Fly towards left sidebar
-            setTargetPos({
+            return {
                 x: -winWidth / 2 + 40,
                 y: targetOffset
-            });
+            };
         } else {
             // Fly towards bottom nav
-            setTargetPos({
+            return {
                 x: targetOffset,
                 y: winHeight / 2 - 40
-            });
+            };
         }
     }, [targetDirection, targetOffset]);
 
