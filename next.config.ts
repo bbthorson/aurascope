@@ -62,7 +62,7 @@ const nextConfig: NextConfig = {
           },
           {
             key: 'Content-Security-Policy',
-            value: "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://placehold.co https://images.unsplash.com https://picsum.photos https://cdn.bsky.app https://av-cdn.bsky.app; connect-src 'self' https://bsky.social https://*.bsky.network; font-src 'self' data:;",
+            value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://placehold.co https://images.unsplash.com https://picsum.photos https://cdn.bsky.app https://av-cdn.bsky.app; connect-src 'self' https://bsky.social https://*.bsky.network; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none';",
           },
           {
             key: 'Permissions-Policy',
