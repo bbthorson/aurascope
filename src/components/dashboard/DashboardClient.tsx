@@ -119,18 +119,24 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
         // We use cursors internally in FeedManager now
         const morePosts = await feedManager.aggregateFeeds({ limit: 20 });
         
-        const validMorePosts = morePosts.filter(p =>
-            (p.post.record as AppBskyFeedPost.Record)?.text &&
-            !feedViewPosts.some(existing => existing.post.uri === p.post.uri)
-        );
+        // Filter empty text first (cheap)
+        const candidates = morePosts.filter(p => (p.post.record as AppBskyFeedPost.Record)?.text);
 
-        setFeedViewPosts(prev => [...prev, ...validMorePosts]);
+        setFeedViewPosts(prev => {
+            // Optimization: Use Set for O(N) deduplication instead of O(N*M) loop
+            const existingUris = new Set(prev.map(p => p.post.uri));
+            const uniqueNewPosts = candidates.filter(p => !existingUris.has(p.post.uri));
+
+            if (uniqueNewPosts.length === 0) return prev; // Avoid re-render if no new posts
+
+            return [...prev, ...uniqueNewPosts];
+        });
     } catch (error) {
         console.error("Failed to fetch more atmosphere:", error);
     } finally {
         setIsFetching(false);
     }
-  }, [atp, isFetching, feedViewPosts]);
+  }, [atp, isFetching]);
 
   // 2. Curate Feed - Runs when posts change OR vibe vector changes
   const curateReading = useCallback(async () => {
