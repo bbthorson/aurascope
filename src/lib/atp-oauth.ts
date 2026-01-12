@@ -56,3 +56,14 @@ export const restore = async (sub: string): Promise<OAuthSession | undefined> =>
   const client = await getOAuthClient();
   return await client.restore(sub);
 };
+
+export const signOut = async (sub: string) => {
+  const client = await getOAuthClient();
+  try {
+    // Sentinel: Securely revoke session to prevent unauthorized access
+    await client.revoke(sub);
+  } catch (err) {
+    console.warn('Failed to revoke OAuth session:', err);
+    // Continue with local cleanup even if remote revocation fails
+  }
+};
