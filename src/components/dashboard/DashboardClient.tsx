@@ -64,9 +64,12 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
 
   const [loadingMessage, setLoadingMessage] = useState("Consulting the Ether...");
 
+  // Optimization: Prevent unmounting dashboard when appending posts (isLoading only for empty states)
+  const isLoading = (isFetching && feedViewPosts.length === 0) || (isCurating && readingPosts.length === 0);
+
   // Loading Message Effect
   useEffect(() => {
-    if (isFetching || isCurating) {
+    if (isLoading) {
       const messages = [
         "Consulting the Ether...",
         "Aligning with the Stars...",
@@ -80,7 +83,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
       }, 1500);
       return () => clearInterval(interval);
     }
-  }, [isFetching, isCurating]);
+  }, [isLoading]);
 
   // 1. Fetch Feed (Ingest) - Only runs on mount or explicit refresh
   const fetchFeed = useCallback(async () => {
@@ -318,9 +321,6 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
   const handleRelease = useCallback((card: Post) => {
       setProcessedCardIds(prev => [...prev, card.uri]);
   }, []);
-
-  // Optimization: Prevent unmounting dashboard when appending posts (isLoading only for empty states)
-  const isLoading = (isFetching && feedViewPosts.length === 0) || (isCurating && readingPosts.length === 0);
 
   if (isLoading) {
     return (
