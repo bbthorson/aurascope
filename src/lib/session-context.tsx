@@ -9,7 +9,7 @@ import React, {
 } from 'react';
 import { AtpAgent, AtpSessionData, AtpSessionEvent } from '@atproto/api';
 import type { Session } from '@/types';
-import { signIn as atpOauthSignIn, getOAuthClient, init as atpOauthInit, restore as atpOauthRestore } from '@/lib/atp-oauth';
+import { signIn as atpOauthSignIn, getOAuthClient, init as atpOauthInit, restore as atpOauthRestore, signOut as atpOauthSignOut } from '@/lib/atp-oauth';
 
 const agent = new AtpAgent({
   service: 'https://bsky.social',
@@ -30,7 +30,7 @@ type SessionContextType = {
   atp: AtpAgent | undefined;
   oauthSignIn: (handle: string) => Promise<void>;
   finalizeOAuth: (params: URLSearchParams) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 };
 
 const SessionContext = createContext<SessionContextType>({
@@ -38,7 +38,7 @@ const SessionContext = createContext<SessionContextType>({
   atp: agent,
   oauthSignIn: async () => { },
   finalizeOAuth: async () => { },
-  logout: () => { },
+  logout: async () => { },
 });
 
 export const useSession = () => useContext(SessionContext);
@@ -99,10 +99,23 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const logout = () => {
-    // Note: OAuth logout should ideally notify the PDS but 
-    // for now we just clear the local session.
+  const logout = async () => {
+    // Sentinel: Secure Logout Implementation
+    // 1. Revoke OAuth token/session (prevents auto-login on refresh)
+    if (session?.did) {
+      await atpOauthSignOut(session.did);
+    }
+
+    // 2. Clear legacy/fallback session storage (Defense in Depth)
+    // Even if we move away from sessionStorage, we must ensure old tokens are gone.
+    if (typeof window !== 'undefined') {
+      sessionStorage.removeItem('bsky-session');
+    }
+
+    // 3. Clear local React state
     setSession(undefined);
+    // Reset agent to default (logged out) state
+    setActiveAgent(agent);
   };
 
   const value = {
