@@ -175,6 +175,8 @@ const SocialFeed = memo(function SocialFeed({ posts, onInteraction }: { posts: F
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 className="w-full h-48 flex flex-col gap-3 items-center justify-center text-stone-400 border border-dashed border-stone-200 rounded-lg bg-white/10 backdrop-blur-sm"
+                role="status"
+                aria-live="polite"
             >
                 <Sparkles className="w-8 h-8 opacity-40 animate-pulse" aria-hidden="true" />
                 <p className="text-sm italic font-serif">No signals from the ether yet.</p>
@@ -186,7 +188,11 @@ const SocialFeed = memo(function SocialFeed({ posts, onInteraction }: { posts: F
 
     return (
         <TooltipProvider>
-            <div className="space-y-4 w-full max-w-sm mx-auto h-[70vh] overflow-y-auto pr-4">
+            <div
+                className="space-y-4 w-full max-w-sm mx-auto h-[70vh] overflow-y-auto pr-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900 rounded-lg"
+                tabIndex={0}
+                aria-label="Social Feed"
+            >
                 <AnimatePresence>
                     {visiblePosts.map(post => (
                         <SocialFeedItem

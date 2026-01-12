@@ -52,9 +52,9 @@ function AuraProfile({
       </div>
 
       <div className="space-y-3">
-        <p className="text-xs tracking-widest uppercase text-stone-500 text-center">
+        <h3 className="text-xs tracking-widest uppercase text-stone-500 text-center font-normal">
           Vibe Vector
-        </p>
+        </h3>
         <div className="space-y-2">
           {sortedVibes.map(([planet, score]) => {
             const PlanetIcon = planetDetails[planet].icon;
