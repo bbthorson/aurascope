@@ -9,3 +9,7 @@
 ## 2025-05-24 - Accessible Metrics
 **Learning:** Components visualizing data (like progress bars or charts) using simple `div`s are completely invisible to screen readers, who just hear the labels and maybe a percentage text without context.
 **Action:** Always wrap "score" or "meter" visualizations with `role="progressbar"` (or `meter`), and include `aria-valuenow`, `aria-valuemin`, and `aria-valuemax`. Ensure `aria-labelledby` points to the metric's name. Use `useId()` for unique ID generation to avoid collisions in lists.
+
+## 2025-05-24 - Input Adornments
+**Learning:** The `Input` component is a direct wrapper around the HTML input and does not support `startIcon` or `endIcon` props, requiring manual composition for common patterns like handle prefixes.
+**Action:** To add icons or text prefixes (like `@` for handles), wrap the `Input` in a `relative` container and position the element absolutely. Use `pl-` or `pr-` padding on the input to prevent text overlap.
