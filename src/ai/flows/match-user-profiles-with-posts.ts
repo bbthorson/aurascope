@@ -28,14 +28,14 @@ const MatchUserProfilesWithPostsInputSchema = z.object({
       z.object({
         uri: z.string().max(1000),
         text: z.string().max(5000),
-        planet_label: z.string().max(50),
+        planet_label: z.enum(['Mars', 'Venus', 'Mercury', 'Moon', 'Saturn']),
         vibe_score: z.number(),
         resonance_explanation: z.string().optional(),
         created_at: z.string(),
         author: z.object({
           handle: z.string().max(255),
-          displayName: z.string().optional().refine(val => !val || val.length <= 255, { message: "Display name too long" }),
-          avatar: z.string().optional().refine(val => !val || val.length <= 2048, { message: "Avatar URL too long" }),
+          displayName: z.string().max(255).optional(),
+          avatar: z.string().url().max(2048).optional(),
         }),
       })
     )
