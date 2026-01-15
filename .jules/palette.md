@@ -13,3 +13,10 @@
 ## 2025-05-24 - Live Regions for Dynamic Status
 **Learning:** Visual counters (like "3 cards remaining") are often missed by screen readers when they update dynamically.
 **Action:** Wrap such counters in `aria-live="polite"` and `aria-atomic="true"` so updates are announced without interrupting the user's flow.
+## 2025-05-24 - Input Adornments
+**Learning:** The `Input` component is a direct wrapper around the HTML input and does not support `startIcon` or `endIcon` props, requiring manual composition for common patterns like handle prefixes.
+**Action:** To add icons or text prefixes (like `@` for handles), wrap the `Input` in a `relative` container and position the element absolutely. Use `pl-` or `pr-` padding on the input to prevent text overlap.
+
+## 2025-02-23 - Accessibility of Loading States
+**Learning:** The default shadcn/ui Button component visually indicates loading with a spinner but often lacks accessible text for screen readers, leaving them unaware of the state change.
+**Action:** Always couple visual loading indicators (spinners) with `sr-only` text (e.g., "Loading...") and ensure `aria-busy` or similar attributes are used where appropriate.

@@ -126,8 +126,12 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
         const candidates = morePosts.filter(p => (p.post.record as AppBskyFeedPost.Record)?.text);
 
         setFeedViewPosts(prev => {
-            // Optimization: Use Set for O(N) deduplication instead of O(N*M) loop
-            const existingUris = new Set(prev.map(p => p.post.uri));
+            // Optimization: Use Set for O(N) deduplication without intermediate array allocation
+            const existingUris = new Set<string>();
+            for (const p of prev) {
+                existingUris.add(p.post.uri);
+            }
+
             const uniqueNewPosts = candidates.filter(p => !existingUris.has(p.post.uri));
 
             if (uniqueNewPosts.length === 0) return prev; // Avoid re-render if no new posts

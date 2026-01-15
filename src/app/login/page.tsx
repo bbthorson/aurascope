@@ -85,9 +85,21 @@ function Login() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Bluesky Handle</FormLabel>
-                      <FormControl>
-                        <Input placeholder="your-handle.bsky.social" {...field} />
-                      </FormControl>
+                      <div className="relative">
+                        <span
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground select-none pointer-events-none z-10"
+                          aria-hidden="true"
+                        >
+                          @
+                        </span>
+                        <FormControl>
+                          <Input
+                            placeholder="your-handle.bsky.social"
+                            {...field}
+                            className="pl-7"
+                          />
+                        </FormControl>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
