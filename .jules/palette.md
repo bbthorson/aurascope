@@ -9,3 +9,7 @@
 ## 2025-05-24 - Accessible Metrics
 **Learning:** Components visualizing data (like progress bars or charts) using simple `div`s are completely invisible to screen readers, who just hear the labels and maybe a percentage text without context.
 **Action:** Always wrap "score" or "meter" visualizations with `role="progressbar"` (or `meter`), and include `aria-valuenow`, `aria-valuemin`, and `aria-valuemax`. Ensure `aria-labelledby` points to the metric's name. Use `useId()` for unique ID generation to avoid collisions in lists.
+
+## 2025-05-24 - Live Regions for Dynamic Status
+**Learning:** Visual counters (like "3 cards remaining") are often missed by screen readers when they update dynamically.
+**Action:** Wrap such counters in `aria-live="polite"` and `aria-atomic="true"` so updates are announced without interrupting the user's flow.

@@ -63,6 +63,7 @@ const CardDeck = memo(function CardDeck({ cards, onKeep, onRelease }: CardDeckPr
                 return (
                     <motion.div
                         key={card.uri}
+                        aria-hidden="true"
                         className="absolute w-full h-full"
                         style={{
                             zIndex: displayCards.length - index,
@@ -78,7 +79,7 @@ const CardDeck = memo(function CardDeck({ cards, onKeep, onRelease }: CardDeckPr
                     </motion.div>
                 );
             })}
-             <div className="absolute -bottom-12 text-center w-full">
+             <div className="absolute -bottom-12 text-center w-full" aria-live="polite" aria-atomic="true">
                 <p className="text-stone-500 text-sm font-serif italic">
                     {cards.length} card{cards.length !== 1 ? 's' : ''} remaining
                 </p>
