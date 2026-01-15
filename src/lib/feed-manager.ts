@@ -1,6 +1,6 @@
 import { AtpAgent, AppBskyFeedPost, AppBskyFeedDefs } from '@atproto/api';
 import { Post, VibeVector } from '@/types';
-import { PLANET_PATTERNS } from './constants';
+import { PLANET_PATTERNS, ALL_PLANETS_REGEX, KEYWORD_TO_PLANET } from './constants';
 import { classifyBlueskyPost } from '@/ai/flows/classify-bluesky-posts';
 import { matchUserProfilesWithPosts } from '@/ai/flows/match-user-profiles-with-posts';
 
@@ -182,22 +182,43 @@ export class FeedManager {
     }
 
     private heuristicScore(text: string): { planet: keyof VibeVector | null, score: number } {
+        // Optimization: Use single-pass Regex for O(N) matching of all keywords
+        const allMatches = text.match(ALL_PLANETS_REGEX);
+
+        if (!allMatches) {
+            return { planet: null, score: 0 };
+        }
+
+        const planetCounts: Record<string, Set<string>> = {};
+
+        // Single pass aggregation
+        for (const match of allMatches) {
+            const lowerMatch = match.toLowerCase();
+            const planet = KEYWORD_TO_PLANET.get(lowerMatch);
+
+            if (planet) {
+                if (!planetCounts[planet]) {
+                    planetCounts[planet] = new Set();
+                }
+                planetCounts[planet].add(lowerMatch);
+            }
+        }
+
         let bestPlanet: keyof VibeVector | null = null;
         let maxScore = 0;
 
-        // Optimization: Use pre-compiled Global Regex for fast counting (~3x faster)
-        for (const { planet, matcher } of PLANET_PATTERNS) {
-            const matches = text.match(matcher);
+        // Determine best planet
+        // Iterate through PLANET_PATTERNS to ensure consistent tie-breaking order (Mars > Venus > etc.)
+        for (const { planet } of PLANET_PATTERNS) {
+            const counts = planetCounts[planet];
+            if (counts) {
+                const uniqueMatches = counts.size;
+                const score = Math.min(uniqueMatches * 0.2, 1);
 
-            // Count unique keywords found
-            // Use Set to treat multiple occurrences of the same keyword as 1 match (matches original logic)
-            // Note: If regex matches "wine" for "win", it is counted.
-            const uniqueMatches = matches ? new Set(matches.map(m => m.toLowerCase())).size : 0;
-
-            const score = Math.min(uniqueMatches * 0.2, 1);
-            if (score > maxScore) {
-                maxScore = score;
-                bestPlanet = planet;
+                if (score > maxScore) {
+                    maxScore = score;
+                    bestPlanet = planet;
+                }
             }
         }
 

@@ -27,3 +27,25 @@ export const PLANET_PATTERNS = Object.entries(PLANET_KEYWORDS).map(([planet, key
     matcher: new RegExp(pattern, 'gi')
   };
 });
+
+// Optimized Single-Pass Matching
+const allKeywords: { keyword: string; planet: keyof VibeVector }[] = [];
+Object.entries(PLANET_KEYWORDS).forEach(([planet, keywords]) => {
+  keywords.forEach(k => {
+    allKeywords.push({ keyword: k.toLowerCase(), planet: planet as keyof VibeVector });
+  });
+});
+
+// Sort by length descending to match longest phrases first (e.g. "mental health" before "mental")
+allKeywords.sort((a, b) => b.keyword.length - a.keyword.length);
+
+export const KEYWORD_TO_PLANET = new Map<string, keyof VibeVector>();
+allKeywords.forEach(({ keyword, planet }) => {
+    // If a keyword exists for multiple planets, the first one (longest/based on loop order) wins.
+    if (!KEYWORD_TO_PLANET.has(keyword)) {
+        KEYWORD_TO_PLANET.set(keyword, planet);
+    }
+});
+
+const allPattern = allKeywords.map(item => item.keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+export const ALL_PLANETS_REGEX = new RegExp(allPattern, 'gi');

@@ -30,12 +30,30 @@ const SocialFeedItem = memo(function SocialFeedItem({
     const handleRepost = useCallback(() => onInteraction?.(post.post, 'repost'), [post.post, onInteraction]);
     const handleLike = useCallback(() => onInteraction?.(post.post, 'like'), [post.post, onInteraction]);
 
+    // Optimization: Calculate aspect ratio from embed data to prevent layout shift (CLS)
+    // and ensure correct space reservation.
+    let imageWidth = 400;
+    let imageHeight = 300;
+    let hasImage = false;
+    let imageUrl = '';
+
+    if (AppBskyEmbedImages.isView(post.post.embed) && post.post.embed.images.length > 0) {
+        hasImage = true;
+        const img = post.post.embed.images[0];
+        imageUrl = img.thumb;
+        if (img.aspectRatio) {
+            imageWidth = img.aspectRatio.width;
+            imageHeight = img.aspectRatio.height;
+        }
+    }
+
     return (
         <motion.div
             // Optimized: Removed `layout` prop to prevent expensive layout thrashing/measurements
             // during infinite scroll updates. Items are appended, so reordering animation is unnecessary.
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            // Also removed `scale` animation to reduce compositor load during list updates.
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
             transition={{ duration: 0.3 }}
         >
@@ -56,9 +74,18 @@ const SocialFeedItem = memo(function SocialFeedItem({
                         </div>
                         <p className="mt-1 text-stone-700 text-sm leading-relaxed whitespace-pre-wrap">{record.text}</p>
 
-                        {AppBskyEmbedImages.isView(post.post.embed) && post.post.embed.images.length > 0 && (
+                        {hasImage && (
                             <div className="mt-3 rounded-lg overflow-hidden border border-stone-200">
-                                <Image src={post.post.embed.images[0].thumb} alt="Post content" className="w-full h-auto opacity-90" width={400} height={300} />
+                                <Image
+                                    src={imageUrl}
+                                    alt="Post content"
+                                    className="w-full h-auto opacity-90"
+                                    width={imageWidth}
+                                    height={imageHeight}
+                                    // Optimization: Help browser choose appropriate image size
+                                    // Mobile: 100vw, Desktop (max-w-sm container): ~384px
+                                    sizes="(max-width: 640px) 100vw, 384px"
+                                />
                             </div>
                         )}
 
