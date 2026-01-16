@@ -1,0 +1,15 @@
+   ▲ Next.js 15.5.9
+   - Local:        http://localhost:3003
+   - Network:      http://192.168.0.2:3003
+
+ ✓ Starting...
+ ✓ Ready in 2.1s
+ ○ Compiling /verify-loading ...
+ ✓ Compiled /verify-loading in 14.3s (2757 modules)
+ GET /verify-loading 200 in 15877ms
+ ✓ Compiled in 1785ms (1292 modules)
+ ✓ Compiled in 1292ms (1292 modules)
+ ○ Compiling /verify-loading ...
+ ✓ Compiled /verify-loading in 688ms (1447 modules)
+ GET /verify-loading 200 in 1644ms
+[?25h
