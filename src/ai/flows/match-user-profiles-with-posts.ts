@@ -26,16 +26,21 @@ const MatchUserProfilesWithPostsInputSchema = z.object({
   posts: z
     .array(
       z.object({
-        uri: z.string().max(1000),
+        // Sentinel: Ensure URI uses at:// protocol to prevent malicious schemes
+        uri: z.string().startsWith('at://').max(1000),
         text: z.string().max(5000),
         planet_label: z.enum(['Mars', 'Venus', 'Mercury', 'Moon', 'Saturn']),
         vibe_score: z.number(),
         resonance_explanation: z.string().optional(),
         created_at: z.string(),
         author: z.object({
-          handle: z.string().max(255),
+          // Sentinel: Strictly validate handle format to prevent injection/spoofing
+          handle: z.string()
+            .regex(/^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$/, "Invalid handle format")
+            .max(255),
           displayName: z.string().max(255).optional(),
-          avatar: z.string().url().max(2048).optional(),
+          // Sentinel: Enforce HTTPS for avatar URLs to prevent javascript: or data: XSS vectors
+          avatar: z.string().url().startsWith('https://').max(2048).optional(),
         }),
       })
     )
