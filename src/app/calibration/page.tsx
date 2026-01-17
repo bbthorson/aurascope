@@ -177,6 +177,21 @@ export default function CalibrationPage() {
     setHoldProgress(0);
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === ' ' || e.key === 'Enter') {
+      if (e.repeat) return;
+      e.preventDefault();
+      startHold();
+    }
+  };
+
+  const handleKeyUp = (e: React.KeyboardEvent) => {
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      endHold();
+    }
+  };
+
   useEffect(() => {
     if (user.birthDate) {
       const sign = getZodiacSign(user.birthDate);
@@ -273,17 +288,19 @@ export default function CalibrationPage() {
       <div className="space-y-12 px-2">
         {user.elementConfig.sliders.map((s: Slider) => (
           <div key={s.id} className="space-y-5">
-            <p className="text-center font-serif text-lg text-stone-700">{s.label}</p>
+            <p className="text-center font-serif text-lg text-stone-700" id={`label-${s.id}`}>{s.label}</p>
             <div className="flex items-center gap-4 text-[9px] tracking-[0.15em] text-stone-400 uppercase font-bold">
-              <span className="flex-1 text-right transition-colors duration-300" style={{ color: user.sliders[s.id as keyof typeof user.sliders] < 40 ? '#44403C' : '' }}>{s.left}</span>
+              <span className="flex-1 text-right transition-colors duration-300" style={{ color: user.sliders[s.id as keyof typeof user.sliders] < 40 ? '#44403C' : '' }} aria-hidden="true">{s.left}</span>
 
               <input
                 type="range" min="0" max="100" defaultValue="50"
+                aria-labelledby={`label-${s.id}`}
+                aria-valuetext={`${user.sliders[s.id as keyof typeof user.sliders]}% - ${user.sliders[s.id as keyof typeof user.sliders] < 50 ? s.left : s.right}`}
                 onChange={(e) => setUser(u => ({ ...u, sliders: { ...u.sliders, [s.id]: parseInt(e.target.value) } }))}
-                className="w-32 h-0.5 bg-stone-300 rounded-lg appearance-none cursor-pointer accent-stone-700 hover:accent-stone-900"
+                className="w-32 h-0.5 bg-stone-300 rounded-lg appearance-none cursor-pointer accent-stone-700 hover:accent-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2"
               />
 
-              <span className="flex-1 text-left transition-colors duration-300" style={{ color: user.sliders[s.id as keyof typeof user.sliders] > 60 ? '#44403C' : '' }}>{s.right}</span>
+              <span className="flex-1 text-left transition-colors duration-300" style={{ color: user.sliders[s.id as keyof typeof user.sliders] > 60 ? '#44403C' : '' }} aria-hidden="true">{s.right}</span>
             </div>
           </div>
         ))}
@@ -291,11 +308,23 @@ export default function CalibrationPage() {
 
       <div className="pt-6 flex flex-col items-center gap-6">
         <div
-          className="relative cursor-pointer touch-none select-none"
+          className="relative cursor-pointer touch-none select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 rounded-full"
           onMouseDown={startHold} onMouseUp={endHold} onMouseLeave={endHold}
           onTouchStart={startHold} onTouchEnd={endHold}
+          onKeyDown={handleKeyDown}
+          onKeyUp={handleKeyUp}
+          onBlur={endHold}
+          tabIndex={0}
+          role="button"
+          aria-label={t('calibration.phase2.holdToSeal') as string}
         >
-          <svg className="w-20 h-20 transform -rotate-90">
+          <svg className="w-20 h-20 transform -rotate-90"
+             role="progressbar"
+             aria-valuenow={Math.round(holdProgress)}
+             aria-valuemin={0}
+             aria-valuemax={100}
+             aria-label="Calibration progress"
+          >
             <circle cx="40" cy="40" r="38" stroke="#E7E5E4" strokeWidth="1" fill="none" />
             <circle cx="40" cy="40" r="38" stroke="#44403C" strokeWidth="2" fill="none"
               strokeDasharray="238"
@@ -305,7 +334,7 @@ export default function CalibrationPage() {
           </svg>
           <Fingerprint size={28} strokeWidth={1} className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 ${holdProgress > 0 ? 'text-stone-800 scale-110' : 'text-stone-300'} transition-all duration-500`} />
         </div>
-        <p className="text-[10px] tracking-[0.25em] text-stone-400 uppercase animate-pulse">{t('calibration.phase2.holdToSeal') as string}</p>
+        <p className="text-[10px] tracking-[0.25em] text-stone-400 uppercase animate-pulse" aria-hidden="true">{t('calibration.phase2.holdToSeal') as string}</p>
       </div>
     </motion.div>
   );
