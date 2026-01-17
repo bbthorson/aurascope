@@ -15,7 +15,13 @@ import { useToast } from '@/hooks/use-toast';
 import { ExternalLink, Eye, EyeOff } from 'lucide-react';
 
 const loginSchema = z.object({
-  identifier: z.string().min(1, { message: 'Bluesky handle is required' }),
+  identifier: z
+    .string()
+    .min(1, { message: 'Bluesky handle is required' })
+    // Sentinel: Enhanced validation to prevent malformed inputs/XSS vectors
+    .regex(/^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$/, {
+      message: 'Invalid handle format (e.g., handle.bsky.social)',
+    }),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
