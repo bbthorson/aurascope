@@ -1,5 +1,5 @@
 
-> nextn@0.1.0 dev /app
+> nextn@0.1.0 dev
 > next dev --turbopack
 
    ▲ Next.js 15.5.9 (Turbopack)
@@ -7,13 +7,15 @@
    - Network:      http://192.168.0.2:3000
 
  ✓ Starting...
- ✓ Ready in 1521ms
- ○ Compiling /verify-tooltip ...
- ✓ Compiled /verify-tooltip in 9.9s
- GET /verify-tooltip 500 in 11088ms
- GET /verify-tooltip 500 in 260ms
- GET /verify-tooltip 500 in 441ms
- GET /verify-tooltip 500 in 227ms
- GET /verify-tooltip 500 in 260ms
- GET /verify-tooltip 200 in 958ms
- GET /verify-tooltip 200 in 230ms
+ ✓ Ready in 1538ms
+ ○ Compiling /login ...
+ ✓ Compiled /login in 12s
+ GET /login 200 in 13716ms
+
+-----
+[1m[31mFATAL[39m[0m: An unexpected Turbopack error occurred. A panic log has been written to /tmp/next-panic-95881e890ae29647fa98d1f1058729c.log.
+
+To help make Turbopack better, report this error by clicking here: https://github.com/vercel/next.js/discussions/new?category=turbopack-error-report&title=Turbopack%20Error%3A%20%5Bproject%5D%2Fsrc%2Fapp%2Fglobals.css%20%5Bapp-client%5D%20%28css%29&body=Turbopack%20version%3A%20%6096f69990%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20message%3A%0A%60%60%60%0ATurbopack%20Error%3A%20%5Bproject%5D%2Fsrc%2Fapp%2Fglobals.css%20%5Bapp-client%5D%20%28css%29%0A%60%60%60&labels=Turbopack,Turbopack%20Panic%20Backtrace
+-----
+
+ ✓ Compiled in 17.4s

@@ -36,11 +36,15 @@ const SocialFeedItem = memo(function SocialFeedItem({
     let imageHeight = 300;
     let hasImage = false;
     let imageUrl = '';
+    let imageAlt = 'Post content';
 
     if (AppBskyEmbedImages.isView(post.post.embed) && post.post.embed.images.length > 0) {
         hasImage = true;
         const img = post.post.embed.images[0];
         imageUrl = img.thumb;
+        if (img.alt) {
+            imageAlt = img.alt;
+        }
         if (img.aspectRatio) {
             imageWidth = img.aspectRatio.width;
             imageHeight = img.aspectRatio.height;
@@ -78,7 +82,7 @@ const SocialFeedItem = memo(function SocialFeedItem({
                             <div className="mt-3 rounded-lg overflow-hidden border border-stone-200">
                                 <Image
                                     src={imageUrl}
-                                    alt="Post content"
+                                    alt={imageAlt}
                                     className="w-full h-auto opacity-90"
                                     width={imageWidth}
                                     height={imageHeight}
@@ -92,13 +96,14 @@ const SocialFeedItem = memo(function SocialFeedItem({
                         <div className="mt-3 flex gap-4 text-stone-400">
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <button
+                                    <motion.button
+                                        whileTap={{ scale: 0.9 }}
                                         onClick={handleReply}
                                         className="flex items-center gap-1 text-xs hover:text-stone-600 cursor-pointer transition-colors p-2 -ml-2 rounded-md hover:bg-stone-100/50"
-                                        aria-label={`Reply to ${displayName}`}
+                                        aria-label={`Reply to ${displayName}, ${post.post.replyCount || 0} replies`}
                                     >
                                         <MessageCircle size={14} /> {post.post.replyCount || 0}
-                                    </button>
+                                    </motion.button>
                                 </TooltipTrigger>
                                 <TooltipContent>
                                     <p>Reply</p>
@@ -107,13 +112,14 @@ const SocialFeedItem = memo(function SocialFeedItem({
 
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <button
+                                    <motion.button
+                                        whileTap={{ scale: 0.9 }}
                                         onClick={handleRepost}
                                         className="flex items-center gap-1 text-xs hover:text-stone-600 cursor-pointer transition-colors p-2 rounded-md hover:bg-stone-100/50"
-                                        aria-label={`Repost by ${displayName}`}
+                                        aria-label={`Repost by ${displayName}, ${post.post.repostCount || 0} reposts`}
                                     >
                                         <Repeat size={14} /> {post.post.repostCount || 0}
-                                    </button>
+                                    </motion.button>
                                 </TooltipTrigger>
                                 <TooltipContent>
                                     <p>Repost</p>
@@ -122,13 +128,14 @@ const SocialFeedItem = memo(function SocialFeedItem({
 
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <button
+                                    <motion.button
+                                        whileTap={{ scale: 0.9 }}
                                         onClick={handleLike}
                                         className="flex items-center gap-1 text-xs hover:text-stone-600 cursor-pointer transition-colors p-2 rounded-md hover:bg-stone-100/50"
-                                        aria-label={`Like post by ${displayName}`}
+                                        aria-label={`Like post by ${displayName}, ${post.post.likeCount || 0} likes`}
                                     >
                                         <Heart size={14} /> {post.post.likeCount || 0}
-                                    </button>
+                                    </motion.button>
                                 </TooltipTrigger>
                                 <TooltipContent>
                                     <p>Like</p>
