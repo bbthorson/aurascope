@@ -4,7 +4,6 @@ import { Suspense, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -12,13 +11,7 @@ import { Input } from '@/components/ui/input';
 import { motion } from 'framer-motion';
 import { useSession } from '@/lib/session-context';
 import { useToast } from '@/hooks/use-toast';
-import { ExternalLink, Eye, EyeOff } from 'lucide-react';
-
-const loginSchema = z.object({
-  identifier: z.string().min(1, { message: 'Bluesky handle is required' }),
-});
-
-type LoginFormValues = z.infer<typeof loginSchema>;
+import { loginSchema, type LoginFormValues } from './schema';
 
 function Login() {
   const router = useRouter();
@@ -45,8 +38,8 @@ function Login() {
   const onSubmit = async (data: LoginFormValues) => {
     setIsSubmitting(true);
     try {
-      // Sanitize handle: remove leading '@' and trim whitespace
-      const handle = data.identifier.trim().replace(/^@/, '').toLowerCase();
+      // Handle is already validated, trimmed, and lowercased by Zod schema
+      const handle = data.identifier;
       await oauthSignIn(handle);
       // The application will redirect to Bluesky for authorization.
     } catch (error) {
