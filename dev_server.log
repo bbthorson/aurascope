@@ -1,0 +1,15 @@
+
+> nextn@0.1.0 dev /app
+> next dev --turbopack
+
+   ▲ Next.js 15.5.9 (Turbopack)
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.0.2:3000
+
+ ✓ Starting...
+ ✓ Ready in 1499ms
+ ○ Compiling /calibration ...
+ ✓ Compiled /calibration in 10.9s
+ GET /calibration 200 in 13393ms
+ ELIFECYCLE  Command failed.
+[?25h

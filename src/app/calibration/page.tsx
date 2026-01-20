@@ -160,7 +160,7 @@ export default function CalibrationPage() {
     holdInterval.current = setInterval(() => {
       setHoldProgress(prev => {
         if (prev >= 100) {
-          clearInterval(holdInterval.current as NodeJS.Timeout);
+          if (holdInterval.current) clearInterval(holdInterval.current);
           handleNext();
           return 0;
         }
@@ -175,6 +175,20 @@ export default function CalibrationPage() {
     }
     holdInterval.current = null;
     setHoldProgress(0);
+  };
+
+  const handleHoldKeyDown = (e: React.KeyboardEvent) => {
+    if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) {
+      e.preventDefault();
+      startHold();
+    }
+  };
+
+  const handleHoldKeyUp = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      endHold();
+    }
   };
 
   useEffect(() => {
@@ -271,31 +285,44 @@ export default function CalibrationPage() {
       </div>
 
       <div className="space-y-12 px-2">
-        {user.elementConfig.sliders.map((s: Slider) => (
+        {user.elementConfig.sliders.map((s: Slider) => {
+          const val = user.sliders[s.id as keyof typeof user.sliders];
+          const valueText = val < 40 ? `${val}% - ${s.left}` : val > 60 ? `${val}% - ${s.right}` : `${val}% - Balanced`;
+
+          return (
           <div key={s.id} className="space-y-5">
-            <p className="text-center font-serif text-lg text-stone-700">{s.label}</p>
+            <p id={`label-${s.id}`} className="text-center font-serif text-lg text-stone-700">{s.label}</p>
             <div className="flex items-center gap-4 text-[9px] tracking-[0.15em] text-stone-400 uppercase font-bold">
-              <span className="flex-1 text-right transition-colors duration-300" style={{ color: user.sliders[s.id as keyof typeof user.sliders] < 40 ? '#44403C' : '' }}>{s.left}</span>
+              <span className="flex-1 text-right transition-colors duration-300" style={{ color: val < 40 ? '#44403C' : '' }} aria-hidden="true">{s.left}</span>
 
               <input
                 type="range" min="0" max="100" defaultValue="50"
+                aria-labelledby={`label-${s.id}`}
+                aria-valuetext={valueText}
                 onChange={(e) => setUser(u => ({ ...u, sliders: { ...u.sliders, [s.id]: parseInt(e.target.value) } }))}
-                className="w-32 h-0.5 bg-stone-300 rounded-lg appearance-none cursor-pointer accent-stone-700 hover:accent-stone-900"
+                className="w-32 h-0.5 bg-stone-300 rounded-lg appearance-none cursor-pointer accent-stone-700 hover:accent-stone-900 focus-visible:ring-2 focus-visible:ring-stone-500 focus-visible:ring-offset-2"
               />
 
-              <span className="flex-1 text-left transition-colors duration-300" style={{ color: user.sliders[s.id as keyof typeof user.sliders] > 60 ? '#44403C' : '' }}>{s.right}</span>
+              <span className="flex-1 text-left transition-colors duration-300" style={{ color: val > 60 ? '#44403C' : '' }} aria-hidden="true">{s.right}</span>
             </div>
           </div>
-        ))}
+        )})}
       </div>
 
       <div className="pt-6 flex flex-col items-center gap-6">
         <div
-          className="relative cursor-pointer touch-none select-none"
+          role="button"
+          tabIndex={0}
+          aria-label={t('calibration.phase2.holdToSeal') as string}
+          aria-valuenow={holdProgress}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          className="relative cursor-pointer touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-stone-500 rounded-full"
           onMouseDown={startHold} onMouseUp={endHold} onMouseLeave={endHold}
           onTouchStart={startHold} onTouchEnd={endHold}
+          onKeyDown={handleHoldKeyDown} onKeyUp={handleHoldKeyUp}
         >
-          <svg className="w-20 h-20 transform -rotate-90">
+          <svg className="w-20 h-20 transform -rotate-90" aria-hidden="true">
             <circle cx="40" cy="40" r="38" stroke="#E7E5E4" strokeWidth="1" fill="none" />
             <circle cx="40" cy="40" r="38" stroke="#44403C" strokeWidth="2" fill="none"
               strokeDasharray="238"
