@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import type { VibeVector } from '@/types';
 import { cn } from '@/lib/utils';
+import { memo, useMemo } from 'react';
 
 const planetColors: { [key in keyof VibeVector]: string } = {
   mars: 'hsl(var(--mars))',
@@ -12,8 +13,8 @@ const planetColors: { [key in keyof VibeVector]: string } = {
   saturn: 'hsl(var(--saturn))',
 };
 
-export default function AuraBackground({ vibe, isFullScreen = false }: { vibe: VibeVector; isFullScreen?: boolean }) {
-  const getGradientStops = () => {
+function AuraBackground({ vibe, isFullScreen = false }: { vibe: VibeVector; isFullScreen?: boolean }) {
+  const gradient = useMemo(() => {
     const totalVibe = Object.values(vibe).reduce((sum, val) => sum + val, 0);
     if (totalVibe === 0) return 'hsl(var(--primary)) 0%, hsl(var(--accent)) 100%';
 
@@ -27,7 +28,7 @@ export default function AuraBackground({ vibe, isFullScreen = false }: { vibe: V
     }
 
     return stops.join(', ');
-  };
+  }, [vibe]);
   
   return (
     <motion.div
@@ -37,22 +38,27 @@ export default function AuraBackground({ vibe, isFullScreen = false }: { vibe: V
       transition={isFullScreen ? { duration: 1.5, ease: [0.22, 1, 0.36, 1] } : {}}
     >
       <motion.div
-        className="absolute -inset-1/2"
+        // Optimization: Use direct filter: blur() instead of backdrop-filter.
+        // backdrop-filter forces expensive composition repaints on every animation frame.
+        className="absolute -inset-1/2 blur-3xl"
         initial={false}
+        style={{
+          background: `radial-gradient(ellipse at center, ${gradient})`,
+        }}
         animate={{
-          background: `radial-gradient(ellipse at center, ${getGradientStops()})`,
           scale: [1, 1.2, 1],
           rotate: [0, -10, 0],
           opacity: [0.1, 0.2, 0.1],
         }}
         transition={{
-          background: { duration: 10, ease: "linear" }, // Slow transition for color
           scale: { duration: 20, repeat: Infinity, ease: "easeInOut" },
           rotate: { duration: 20, repeat: Infinity, ease: "easeInOut" },
           opacity: { duration: 20, repeat: Infinity, ease: "easeInOut" },
         }}
       />
-      <div className="absolute inset-0 bg-background/50 backdrop-blur-3xl"></div>
+      <div className="absolute inset-0 bg-background/50"></div>
     </motion.div>
   );
 }
+
+export default memo(AuraBackground);

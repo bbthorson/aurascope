@@ -7,13 +7,10 @@
    - Network:      http://192.168.0.2:3000
 
  ✓ Starting...
- ✓ Ready in 1521ms
- ○ Compiling /verify-tooltip ...
- ✓ Compiled /verify-tooltip in 9.9s
- GET /verify-tooltip 500 in 11088ms
- GET /verify-tooltip 500 in 260ms
- GET /verify-tooltip 500 in 441ms
- GET /verify-tooltip 500 in 227ms
- GET /verify-tooltip 500 in 260ms
- GET /verify-tooltip 200 in 958ms
- GET /verify-tooltip 200 in 230ms
+ ✓ Ready in 1563ms
+ ○ Compiling /verify-aura ...
+ ✓ Compiled /verify-aura in 12.3s
+ GET /verify-aura 200 in 14836ms
+ GET /verify-aura 200 in 898ms
+ ELIFECYCLE  Command failed.
+[?25h
