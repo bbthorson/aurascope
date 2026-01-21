@@ -13,7 +13,7 @@ import {matchProfilesRateLimiter} from '@/lib/rate-limit';
 import {headers} from 'next/headers';
 import { getClientIp } from '@/lib/ip-utils';
 
-const MatchUserProfilesWithPostsInputSchema = z.object({
+export const MatchUserProfilesWithPostsInputSchema = z.object({
   userVibeVector: z
     .object({
       mars: z.number(),
@@ -26,7 +26,12 @@ const MatchUserProfilesWithPostsInputSchema = z.object({
   posts: z
     .array(
       z.object({
-        uri: z.string().max(1000),
+        uri: z
+          .string()
+          .max(1000)
+          .refine((s) => s.startsWith('at://') || s.startsWith('https://'), {
+            message: 'URI must start with at:// or https://',
+          }),
         text: z.string().max(5000),
         planet_label: z.enum(['Mars', 'Venus', 'Mercury', 'Moon', 'Saturn']),
         vibe_score: z.number(),
@@ -35,7 +40,14 @@ const MatchUserProfilesWithPostsInputSchema = z.object({
         author: z.object({
           handle: z.string().max(255),
           displayName: z.string().max(255).optional(),
-          avatar: z.string().url().max(2048).optional(),
+          avatar: z
+            .string()
+            .url()
+            .max(2048)
+            .refine((s) => s.startsWith('https://'), {
+              message: 'Avatar URL must be https://',
+            })
+            .optional(),
         }),
       })
     )
