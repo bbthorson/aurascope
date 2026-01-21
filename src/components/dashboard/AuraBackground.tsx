@@ -37,7 +37,7 @@ export default function AuraBackground({ vibe, isFullScreen = false }: { vibe: V
       transition={isFullScreen ? { duration: 1.5, ease: [0.22, 1, 0.36, 1] } : {}}
     >
       <motion.div
-        className="absolute -inset-1/2"
+        className="absolute -inset-1/2 blur-3xl"
         initial={false}
         animate={{
           background: `radial-gradient(ellipse at center, ${getGradientStops()})`,
@@ -52,7 +52,8 @@ export default function AuraBackground({ vibe, isFullScreen = false }: { vibe: V
           opacity: { duration: 20, repeat: Infinity, ease: "easeInOut" },
         }}
       />
-      <div className="absolute inset-0 bg-background/50 backdrop-blur-3xl"></div>
+      {/* Optimization: Removed backdrop-blur-3xl (expensive) in favor of direct blur on the element above */}
+      <div className="absolute inset-0 bg-background/50"></div>
     </motion.div>
   );
 }
