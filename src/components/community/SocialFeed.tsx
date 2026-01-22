@@ -95,7 +95,7 @@ const SocialFeedItem = memo(function SocialFeedItem({
                                     <button
                                         onClick={handleReply}
                                         className="flex items-center gap-1 text-xs hover:text-stone-600 cursor-pointer transition-colors p-2 -ml-2 rounded-md hover:bg-stone-100/50"
-                                        aria-label={`Reply to ${displayName}`}
+                                        aria-label={`Reply to ${displayName}, ${(post.post.replyCount || 0)} ${(post.post.replyCount || 0) === 1 ? 'reply' : 'replies'}`}
                                     >
                                         <MessageCircle size={14} /> {post.post.replyCount || 0}
                                     </button>
@@ -110,7 +110,7 @@ const SocialFeedItem = memo(function SocialFeedItem({
                                     <button
                                         onClick={handleRepost}
                                         className="flex items-center gap-1 text-xs hover:text-stone-600 cursor-pointer transition-colors p-2 rounded-md hover:bg-stone-100/50"
-                                        aria-label={`Repost by ${displayName}`}
+                                        aria-label={`Repost by ${displayName}, ${(post.post.repostCount || 0)} ${(post.post.repostCount || 0) === 1 ? 'repost' : 'reposts'}`}
                                     >
                                         <Repeat size={14} /> {post.post.repostCount || 0}
                                     </button>
@@ -125,7 +125,7 @@ const SocialFeedItem = memo(function SocialFeedItem({
                                     <button
                                         onClick={handleLike}
                                         className="flex items-center gap-1 text-xs hover:text-stone-600 cursor-pointer transition-colors p-2 rounded-md hover:bg-stone-100/50"
-                                        aria-label={`Like post by ${displayName}`}
+                                        aria-label={`Like post by ${displayName}, ${(post.post.likeCount || 0)} ${(post.post.likeCount || 0) === 1 ? 'like' : 'likes'}`}
                                     >
                                         <Heart size={14} /> {post.post.likeCount || 0}
                                     </button>
