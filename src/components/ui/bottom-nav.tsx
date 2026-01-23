@@ -24,6 +24,8 @@ export function BottomNav() {
           <Link
             key={item.href}
             href={item.href}
+            aria-label={item.label}
+            aria-current={isActive ? 'page' : undefined}
             className={cn(
               "flex flex-col items-center justify-center gap-1 p-2 transition-colors",
               isActive ? "text-stone-900" : "text-stone-400 hover:text-stone-600"
