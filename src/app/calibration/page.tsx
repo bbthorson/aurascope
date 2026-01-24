@@ -158,16 +158,20 @@ export default function CalibrationPage() {
   const startHold = () => {
     if (holdInterval.current) return;
     holdInterval.current = setInterval(() => {
-      setHoldProgress(prev => {
-        if (prev >= 100) {
-          clearInterval(holdInterval.current as NodeJS.Timeout);
-          handleNext();
-          return 0;
-        }
-        return prev + 1.5; // Slightly slower for "Friction"
-      });
+      setHoldProgress(prev => (prev >= 100 ? 100 : prev + 1.5));
     }, 20);
   };
+
+  useEffect(() => {
+    if (holdProgress >= 100) {
+      if (holdInterval.current) {
+        clearInterval(holdInterval.current);
+        holdInterval.current = null;
+      }
+      setHoldProgress(0);
+      handleNext();
+    }
+  }, [holdProgress]);
 
   const endHold = () => {
     if (holdInterval.current) {
@@ -175,6 +179,21 @@ export default function CalibrationPage() {
     }
     holdInterval.current = null;
     setHoldProgress(0);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === ' ' || e.key === 'Enter') {
+      if (e.key === ' ') e.preventDefault();
+      if (e.repeat) return;
+      startHold();
+    }
+  };
+
+  const handleKeyUp = (e: React.KeyboardEvent) => {
+    if (e.key === ' ' || e.key === 'Enter') {
+      if (e.key === ' ') e.preventDefault();
+      endHold();
+    }
   };
 
   useEffect(() => {
@@ -291,11 +310,22 @@ export default function CalibrationPage() {
 
       <div className="pt-6 flex flex-col items-center gap-6">
         <div
-          className="relative cursor-pointer touch-none select-none"
+          role="button"
+          tabIndex={0}
+          aria-label={t('calibration.phase2.holdToSeal') as string}
+          onKeyDown={handleKeyDown}
+          onKeyUp={handleKeyUp}
+          className="relative cursor-pointer touch-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 rounded-full"
           onMouseDown={startHold} onMouseUp={endHold} onMouseLeave={endHold}
           onTouchStart={startHold} onTouchEnd={endHold}
         >
-          <svg className="w-20 h-20 transform -rotate-90">
+          <svg
+            className="w-20 h-20 transform -rotate-90"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={holdProgress}
+          >
             <circle cx="40" cy="40" r="38" stroke="#E7E5E4" strokeWidth="1" fill="none" />
             <circle cx="40" cy="40" r="38" stroke="#44403C" strokeWidth="2" fill="none"
               strokeDasharray="238"
