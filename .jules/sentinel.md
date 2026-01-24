@@ -9,3 +9,9 @@
 **Vulnerability:** The `logout` function merely cleared the local React state (`setSession(undefined)`), failing to invalidate the session on the backend or remove the persisted session data from the OAuth client's storage (IndexedDB) or legacy `sessionStorage`. This allowed "zombie sessions" where a simple page refresh would automatically log the user back in.
 **Learning:** Client-side "logout" must explicitly invoke the authentication provider's revocation method (e.g., `client.revoke()`) and aggressively clear all potential local storage locations (`sessionStorage`, `localStorage`) to prevent session resurrection. Simply nulling the UI state is insufficient when underlying libraries persist tokens.
 **Prevention:** Always implement `signOut` or `revoke` calls that communicate with the Identity Provider. Audit all storage mechanisms (Cookies, localStorage, sessionStorage, IndexedDB) used by auth libraries and manually clear them if the library does not guarantee complete cleanup.
+
+## 2025-05-26 - Zod URL Validation Gaps
+
+**Vulnerability:** Zod's default `.url()` validator accepts any valid URL scheme, including dangerous ones like `javascript:alert(1)`. When user-supplied URLs (e.g., avatars) are accepted without protocol restriction, they can become XSS vectors if rendered in `href` or `src` attributes.
+**Learning:** `z.string().url()` validates the *format* of a URL but not its *safety*. It does not imply `http` or `https`.
+**Prevention:** Always use `.refine()` to enforce an allowlist of safe protocols (e.g., `.refine(s => s.startsWith('https://'))`) for any URL field that handles user input or external data.
