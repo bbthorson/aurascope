@@ -20,3 +20,7 @@
 ## 2025-02-23 - Accessibility of Loading States
 **Learning:** The default shadcn/ui Button component visually indicates loading with a spinner but often lacks accessible text for screen readers, leaving them unaware of the state change.
 **Action:** Always couple visual loading indicators (spinners) with `sr-only` text (e.g., "Loading...") and ensure `aria-busy` or similar attributes are used where appropriate.
+
+## 2025-05-25 - Keyboard Accessibility for Hold Gestures
+**Learning:** Custom "hold-to-confirm" interactions (implemented with `onMouseDown`/`onTouchStart`) are inaccessible to keyboard users, blocking them from critical flows like calibration completion.
+**Action:** Always implement `onKeyDown` and `onKeyUp` handlers for `Space` and `Enter` keys to replicate the hold mechanics. Ensure `e.repeat` is handled in `onKeyDown` to prevent re-triggering, and add visual focus indicators (`focus-visible`) since these elements often lack default focus styles.

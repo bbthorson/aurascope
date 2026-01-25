@@ -279,6 +279,7 @@ export default function CalibrationPage() {
 
               <input
                 type="range" min="0" max="100" defaultValue="50"
+                aria-label={s.label}
                 onChange={(e) => setUser(u => ({ ...u, sliders: { ...u.sliders, [s.id]: parseInt(e.target.value) } }))}
                 className="w-32 h-0.5 bg-stone-300 rounded-lg appearance-none cursor-pointer accent-stone-700 hover:accent-stone-900"
               />
@@ -291,9 +292,24 @@ export default function CalibrationPage() {
 
       <div className="pt-6 flex flex-col items-center gap-6">
         <div
-          className="relative cursor-pointer touch-none select-none"
+          role="button"
+          tabIndex={0}
+          aria-label={t('calibration.phase2.holdToSeal') as string}
+          className="relative cursor-pointer touch-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 rounded-full"
           onMouseDown={startHold} onMouseUp={endHold} onMouseLeave={endHold}
           onTouchStart={startHold} onTouchEnd={endHold}
+          onKeyDown={(e) => {
+            if ((e.code === 'Space' || e.key === 'Enter') && !e.repeat) {
+              e.preventDefault();
+              startHold();
+            }
+          }}
+          onKeyUp={(e) => {
+            if (e.code === 'Space' || e.key === 'Enter') {
+              e.preventDefault();
+              endHold();
+            }
+          }}
         >
           <svg className="w-20 h-20 transform -rotate-90">
             <circle cx="40" cy="40" r="38" stroke="#E7E5E4" strokeWidth="1" fill="none" />
