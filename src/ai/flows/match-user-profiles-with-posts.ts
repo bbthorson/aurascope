@@ -13,7 +13,7 @@ import {matchProfilesRateLimiter} from '@/lib/rate-limit';
 import {headers} from 'next/headers';
 import { getClientIp } from '@/lib/ip-utils';
 
-const MatchUserProfilesWithPostsInputSchema = z.object({
+export const MatchUserProfilesWithPostsInputSchema = z.object({
   userVibeVector: z
     .object({
       mars: z.number(),
@@ -26,7 +26,11 @@ const MatchUserProfilesWithPostsInputSchema = z.object({
   posts: z
     .array(
       z.object({
-        uri: z.string().max(1000),
+        // Sentinel: Enforce protocol allowlist (at:// or https://) to prevent malicious schemes
+        uri: z.string().max(1000).refine(
+          val => val.startsWith('at://') || val.startsWith('https://'),
+          { message: "Invalid URI protocol. Must be 'at://' or 'https://'." }
+        ),
         text: z.string().max(5000),
         planet_label: z.enum(['Mars', 'Venus', 'Mercury', 'Moon', 'Saturn']),
         vibe_score: z.number(),
@@ -35,7 +39,8 @@ const MatchUserProfilesWithPostsInputSchema = z.object({
         author: z.object({
           handle: z.string().max(255),
           displayName: z.string().max(255).optional(),
-          avatar: z.string().url().max(2048).optional(),
+          // Sentinel: Enforce https:// for avatars to prevent javascript: XSS
+          avatar: z.string().url().max(2048).startsWith('https://').optional(),
         }),
       })
     )
