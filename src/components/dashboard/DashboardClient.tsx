@@ -18,7 +18,7 @@ import Grimoire from '@/components/dashboard/Grimoire';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import SocialFeed from '@/components/community/SocialFeed';
 import AuraProfile from '@/components/dashboard/AuraProfile';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from '@/hooks/use-toast';
 import { useSession } from '@/lib/session-context';
 import { AppBskyFeedDefs, AppBskyFeedPost } from '@atproto/api';
 import { FeedManager } from '@/lib/feed-manager';
@@ -59,7 +59,6 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
   const [revealedCardsCount, setRevealedCardsCount] = useState(0);
 
   const router = useRouter();
-  const { toast } = useToast();
   const { session, atp } = useSession();
 
   const [loadingMessage, setLoadingMessage] = useState("Consulting the Ether...");
@@ -112,7 +111,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
     } finally {
         setIsFetching(false);
     }
-  }, [atp, toast]);
+  }, [atp]);
 
   const fetchMoreAtmosphere = useCallback(async () => {
     if (!atp?.session || !atp || isFetching) return;
@@ -249,7 +248,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
             description: "You have already saved this reading.",
         });
     }
-  }, [savedPosts, toast]);
+  }, [savedPosts]);
 
   const handleInteraction = useCallback((post: AppBskyFeedDefs.PostView, type: 'like' | 'repost' | 'reply') => {
     // 1. Determine Planet
@@ -307,7 +306,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
           });
       }
     }
-  }, [toast]);
+  }, []);
 
   // Ritual Handlers
   const filteredCards = useMemo(() => {
