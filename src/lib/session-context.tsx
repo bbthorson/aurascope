@@ -28,6 +28,7 @@ const agent = new AtpAgent({
 type SessionContextType = {
   session: Session | undefined;
   atp: AtpAgent | undefined;
+  isLoading: boolean;
   oauthSignIn: (handle: string) => Promise<void>;
   finalizeOAuth: (params: URLSearchParams) => Promise<void>;
   logout: () => Promise<void>;
@@ -36,6 +37,7 @@ type SessionContextType = {
 const SessionContext = createContext<SessionContextType>({
   session: undefined,
   atp: agent,
+  isLoading: true,
   oauthSignIn: async () => { },
   finalizeOAuth: async () => { },
   logout: async () => { },
@@ -46,6 +48,7 @@ export const useSession = () => useContext(SessionContext);
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | undefined>();
   const [activeAgent, setActiveAgent] = useState<AtpAgent>(agent);
+  const [isLoading, setIsLoading] = useState(true);
 
   const checkSession = useCallback(async () => {
     try {
@@ -63,6 +66,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     } catch (e) {
       console.error('Session check failed', e);
       setSession(undefined);
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
@@ -88,14 +93,19 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   };
 
   const finalizeOAuth = async (params: URLSearchParams) => {
-    const client = await getOAuthClient();
-    const { session: oauthSession } = await client.callback(params);
-    if (oauthSession) {
-      const newAgent = new AtpAgent(oauthSession as any);
-      setActiveAgent(newAgent);
-      if (newAgent.session) {
-        setSession(newAgent.session as unknown as Session);
+    setIsLoading(true);
+    try {
+      const client = await getOAuthClient();
+      const { session: oauthSession } = await client.callback(params);
+      if (oauthSession) {
+        const newAgent = new AtpAgent(oauthSession as any);
+        setActiveAgent(newAgent);
+        if (newAgent.session) {
+          setSession(newAgent.session as unknown as Session);
+        }
       }
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -121,6 +131,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const value = {
     session,
     atp: activeAgent,
+    isLoading,
     oauthSignIn,
     finalizeOAuth,
     logout,
