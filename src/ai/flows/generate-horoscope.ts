@@ -6,15 +6,15 @@ import { horoscopeRateLimiter } from '@/lib/rate-limit';
 import { headers } from 'next/headers';
 import { getClientIp } from '@/lib/ip-utils';
 
-const GenerateHoroscopeInputSchema = z.object({
+export const GenerateHoroscopeInputSchema = z.object({
   // Sentinel: Reduced limits to prevent DoS/Token exhaustion. Max 1000 chars per post, max 20 posts.
   posts: z.array(z.string().max(1000)).max(20).describe('A list of text content from recent posts in the user\'s feed.'),
   vibe: z.object({
-    mars: z.number(),
-    venus: z.number(),
-    mercury: z.number(),
-    moon: z.number(),
-    saturn: z.number(),
+    mars: z.number().min(0).max(1),
+    venus: z.number().min(0).max(1),
+    mercury: z.number().min(0).max(1),
+    moon: z.number().min(0).max(1),
+    saturn: z.number().min(0).max(1),
   }).optional().describe('The user\'s current vibe vector.'),
 });
 

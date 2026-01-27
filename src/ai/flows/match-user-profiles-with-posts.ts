@@ -13,14 +13,14 @@ import {matchProfilesRateLimiter} from '@/lib/rate-limit';
 import {headers} from 'next/headers';
 import { getClientIp } from '@/lib/ip-utils';
 
-const MatchUserProfilesWithPostsInputSchema = z.object({
+export const MatchUserProfilesWithPostsInputSchema = z.object({
   userVibeVector: z
     .object({
-      mars: z.number(),
-      venus: z.number(),
-      mercury: z.number(),
-      moon: z.number(),
-      saturn: z.number(),
+      mars: z.number().min(0).max(1),
+      venus: z.number().min(0).max(1),
+      mercury: z.number().min(0).max(1),
+      moon: z.number().min(0).max(1),
+      saturn: z.number().min(0).max(1),
     })
     .describe('The vibe vector of the user.'),
   posts: z
@@ -29,7 +29,7 @@ const MatchUserProfilesWithPostsInputSchema = z.object({
         uri: z.string().max(1000),
         text: z.string().max(5000),
         planet_label: z.enum(['Mars', 'Venus', 'Mercury', 'Moon', 'Saturn']),
-        vibe_score: z.number(),
+        vibe_score: z.number().min(0).max(1),
         resonance_explanation: z.string().optional(),
         created_at: z.string(),
         author: z.object({
