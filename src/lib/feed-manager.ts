@@ -67,18 +67,28 @@ export class FeedManager {
                 this.cursors.set('timeline', timelineRes.data.cursor);
             }
 
-            const timelinePosts = timelineRes.data.feed;
-            const cohortPosts = cohortResults.flat();
-
             // 3. Merge and Deduplicate
-            const allPosts = [...timelinePosts, ...cohortPosts];
             const uniquePostsMap = new Map<string, AppBskyFeedDefs.FeedViewPost>();
 
-            allPosts.forEach(post => {
-                if (!uniquePostsMap.has(post.post.uri)) {
-                    uniquePostsMap.set(post.post.uri, post);
+            // Optimization: Process timeline first (priority)
+            // Use loops to avoid .flat() and spread operator allocations
+            const timelineFeed = timelineRes.data.feed;
+            if (timelineFeed) {
+                for (const post of timelineFeed) {
+                    if (!uniquePostsMap.has(post.post.uri)) {
+                        uniquePostsMap.set(post.post.uri, post);
+                    }
                 }
-            });
+            }
+
+            // Process cohort feeds
+            for (const feed of cohortResults) {
+                for (const post of feed) {
+                    if (!uniquePostsMap.has(post.post.uri)) {
+                        uniquePostsMap.set(post.post.uri, post);
+                    }
+                }
+            }
 
             return Array.from(uniquePostsMap.values());
 
