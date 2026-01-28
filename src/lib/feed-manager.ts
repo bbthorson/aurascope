@@ -1,8 +1,9 @@
 import { AtpAgent, AppBskyFeedPost, AppBskyFeedDefs } from '@atproto/api';
 import { Post, VibeVector } from '@/types';
 import { PLANET_PATTERNS, ALL_PLANETS_REGEX, KEYWORD_TO_PLANET } from './constants';
-import { classifyBlueskyPost } from '@/ai/flows/classify-bluesky-posts';
-import { matchUserProfilesWithPosts } from '@/ai/flows/match-user-profiles-with-posts';
+// Dynamic imports to prevent server-side modules from polluting client bundle
+// import { classifyBlueskyPost } from '@/ai/flows/classify-bluesky-posts';
+// import { matchUserProfilesWithPosts } from '@/ai/flows/match-user-profiles-with-posts';
 
 // Fallback/Default Cohort Feed (e.g., "Mutuals" or similar popular feed)
 export const DEFAULT_COHORT_FEEDS = [
@@ -96,6 +97,10 @@ export class FeedManager {
         vibeVector: VibeVector,
         classificationCache?: Map<string, Post>
     ): Promise<Post[]> {
+        // Dynamic import to avoid bundling server-side Genkit code in client
+        const { classifyBlueskyPost } = await import('@/ai/flows/classify-bluesky-posts');
+        const { matchUserProfilesWithPosts } = await import('@/ai/flows/match-user-profiles-with-posts');
+
         // A. Fast Scoring
         const scoredCandidates = posts.map(post => {
             const record = post.post.record as AppBskyFeedPost.Record;

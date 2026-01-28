@@ -80,7 +80,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
       const interval = setInterval(() => {
         i = (i + 1) % messages.length;
         setLoadingMessage(messages[i]);
-      }, 1500);
+      }, 3000);
       return () => clearInterval(interval);
     }
   }, [isLoading]);
@@ -329,9 +329,25 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
   if (isLoading) {
     return (
       <div className="relative flex min-h-[90vh] w-full flex-col items-center justify-center p-8">
-        <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-          <Sparkles className="w-12 h-12 text-primary animate-spin-slow" />
-          <h2 className="text-2xl font-serif italic text-primary">{loadingMessage}</h2>
+        <div
+          className="flex flex-1 flex-col items-center justify-center gap-4 text-center"
+          role="status"
+          aria-live="polite"
+        >
+          <Sparkles className="w-12 h-12 text-primary animate-spin-slow" aria-hidden="true" />
+          <h2 className="text-2xl font-serif italic text-primary min-h-[2rem]">
+            <AnimatePresence mode="wait">
+               <motion.span
+                  key={loadingMessage}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.5 }}
+               >
+                 {loadingMessage}
+               </motion.span>
+            </AnimatePresence>
+          </h2>
           <p className="text-stone-500">The ether is buzzing. Please wait a moment.</p>
         </div>
       </div>
