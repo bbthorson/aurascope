@@ -396,50 +396,50 @@ export default function CalibrationPage() {
 
   const renderLoading = (message: string) => (
     <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center justify-center gap-4 py-16">
-      <Sparkles className="w-8 h-8 text-stone-400 animate-pulse" />
-      <p className="text-stone-500 font-serif italic text-sm">{message}</p>
+      <Sparkles className="w-8 h-8 text-muted-foreground animate-pulse" />
+      <p className="text-muted-foreground font-serif italic text-sm">{message}</p>
     </motion.div>
   );
 
   const renderPhase1 = () => (
     <motion.div key="p1" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1 }} className="space-y-12">
       <div className="text-center space-y-4">
-        <h2 className="text-3xl font-serif text-stone-800 tracking-tight">{t('calibration.phase1.title') as string}</h2>
-        <p className="text-stone-500 font-serif italic text-sm">{t('calibration.phase1.subtitle') as string}</p>
+        <h2 className="text-3xl font-serif text-foreground tracking-tight">{t('calibration.phase1.title') as string}</h2>
+        <p className="text-muted-foreground font-serif italic text-sm">{t('calibration.phase1.subtitle') as string}</p>
       </div>
 
       <div className="space-y-8 px-4 max-w-xs mx-auto">
         <div className="group relative">
-          <label className="text-[10px] font-bold tracking-[0.2em] text-stone-400 absolute -top-4 left-0 uppercase">{t('calibration.phase1.dateOfArrival') as string}</label>
+          <label className="text-[10px] font-bold tracking-[0.2em] text-muted-foreground absolute -top-4 left-0 uppercase">{t('calibration.phase1.dateOfArrival') as string}</label>
           <input
             type="date"
             value={birthDate}
-            className="w-full bg-transparent border-b border-stone-300 py-2 text-stone-800 font-serif text-xl focus:outline-none focus:border-stone-500 transition-colors text-center"
+            className="w-full bg-transparent border-b border-border py-2 text-foreground font-serif text-xl focus:outline-none focus:border-muted-foreground transition-colors text-center"
             onChange={(e) => setBirthDate(e.target.value)}
           />
         </div>
 
         <div className="grid grid-cols-2 gap-8">
           <div className="group relative">
-            <label className="text-[10px] font-bold tracking-[0.2em] text-stone-400 absolute -top-4 left-0 uppercase">{t('calibration.phase1.moment') as string}</label>
+            <label className="text-[10px] font-bold tracking-[0.2em] text-muted-foreground absolute -top-4 left-0 uppercase">{t('calibration.phase1.moment') as string}</label>
             <input
               type="time"
               value={birthTime}
-              className="w-full bg-transparent border-b border-stone-300 py-2 text-stone-800 font-serif text-lg focus:outline-none focus:border-stone-500 transition-colors text-center"
+              className="w-full bg-transparent border-b border-border py-2 text-foreground font-serif text-lg focus:outline-none focus:border-muted-foreground transition-colors text-center"
               onChange={(e) => setBirthTime(e.target.value)}
             />
           </div>
           <div className="group relative">
-            <label className="text-[10px] font-bold tracking-[0.2em] text-stone-400 absolute -top-4 left-0 uppercase">{t('calibration.phase1.origin') as string}</label>
+            <label className="text-[10px] font-bold tracking-[0.2em] text-muted-foreground absolute -top-4 left-0 uppercase">{t('calibration.phase1.origin') as string}</label>
             <div className="flex items-center justify-center">
-              <input type="text" placeholder={t('calibration.phase1.cityOrZip') as string} maxLength={5} className="w-full bg-transparent border-b border-stone-300 py-2 text-stone-800 font-serif text-lg focus:outline-none focus:border-stone-500 transition-colors placeholder:text-stone-300 text-center" />
+              <input type="text" placeholder={t('calibration.phase1.cityOrZip') as string} maxLength={5} className="w-full bg-transparent border-b border-border py-2 text-foreground font-serif text-lg focus:outline-none focus:border-muted-foreground transition-colors placeholder:text-muted-foreground/50 text-center" />
             </div>
           </div>
         </div>
       </div>
 
       <div className="pt-8 flex justify-center">
-        <button disabled={!birthDate} onClick={transitionToPhase2} className="group flex flex-col items-center gap-3 text-stone-400 hover:text-stone-800 transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
+        <button disabled={!birthDate} onClick={transitionToPhase2} className="group flex flex-col items-center gap-3 text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
           <span className="text-[10px] tracking-[0.3em] uppercase font-medium">{t('calibration.phase1.beginAlignment') as string}</span>
           <Feather size={20} className="group-hover:-translate-y-1 transition-transform duration-700 ease-out" />
         </button>
@@ -450,8 +450,8 @@ export default function CalibrationPage() {
   const renderPhase2 = () => (
     <motion.div key="p2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1 }} className="space-y-12">
       <div className="text-center space-y-3">
-        <h2 className="text-2xl font-serif text-stone-800">{t('calibration.phase2.reflectingNature', { sign }) as string}</h2>
-        <p className="text-stone-500 text-xs leading-relaxed max-w-xs mx-auto">
+        <h2 className="text-2xl font-serif text-foreground">{t('calibration.phase2.reflectingNature', { sign }) as string}</h2>
+        <p className="text-muted-foreground text-xs leading-relaxed max-w-xs mx-auto">
           {t('calibration.phase2.elementEnergyPre') as string}
           <span className={`font-semibold ${elementConfig.accent}`}>{elementConfig.element}</span>
           {t('calibration.phase2.elementEnergyPost') as string}
@@ -467,9 +467,9 @@ export default function CalibrationPage() {
           <div className="space-y-12 px-2">
             {sliders.map((s) => (
               <div key={s.id} className="space-y-5">
-                <p className="text-center font-serif text-lg text-stone-700">{s.label}</p>
-                <div className="flex items-center gap-4 text-[9px] tracking-[0.15em] text-stone-400 uppercase font-bold">
-                  <span className="flex-1 text-right transition-colors duration-300" style={{ color: (sliderValues[s.id] ?? 50) < 40 ? '#44403C' : '' }}>
+                <p className="text-center font-serif text-lg text-foreground/80">{s.label}</p>
+                <div className="flex items-center gap-4 text-[9px] tracking-[0.15em] text-muted-foreground uppercase font-bold">
+                  <span className="flex-1 text-right transition-colors duration-300" style={{ color: (sliderValues[s.id] ?? 50) < 40 ? 'hsl(260 20% 98%)' : '' }}>
                     {s.left}
                   </span>
                   <input
@@ -478,9 +478,9 @@ export default function CalibrationPage() {
                     max="100"
                     value={sliderValues[s.id] ?? 50}
                     onChange={(e) => setSliderValues((prev) => ({ ...prev, [s.id]: parseInt(e.target.value) }))}
-                    className="w-32 h-0.5 bg-stone-300 rounded-lg appearance-none cursor-pointer accent-stone-700 hover:accent-stone-900"
+                    className="w-32 h-0.5 bg-border rounded-lg appearance-none cursor-pointer accent-accent"
                   />
-                  <span className="flex-1 text-left transition-colors duration-300" style={{ color: (sliderValues[s.id] ?? 50) > 60 ? '#44403C' : '' }}>
+                  <span className="flex-1 text-left transition-colors duration-300" style={{ color: (sliderValues[s.id] ?? 50) > 60 ? 'hsl(260 20% 98%)' : '' }}>
                     {s.right}
                   </span>
                 </div>
@@ -498,12 +498,12 @@ export default function CalibrationPage() {
               onTouchEnd={endHold}
             >
               <svg className="w-20 h-20 transform -rotate-90">
-                <circle cx="40" cy="40" r="38" stroke="#E7E5E4" strokeWidth="1" fill="none" />
-                <circle cx="40" cy="40" r="38" stroke="#44403C" strokeWidth="2" fill="none" strokeDasharray="238" strokeDashoffset={238 - (238 * holdProgress) / 100} className="transition-all duration-75" />
+                <circle cx="40" cy="40" r="38" stroke="hsl(224 10% 25%)" strokeWidth="1" fill="none" />
+                <circle cx="40" cy="40" r="38" stroke="hsl(40 60% 80%)" strokeWidth="2" fill="none" strokeDasharray="238" strokeDashoffset={238 - (238 * holdProgress) / 100} className="transition-all duration-75" />
               </svg>
-              <Fingerprint size={28} strokeWidth={1} className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 ${holdProgress > 0 ? 'text-stone-800 scale-110' : 'text-stone-300'} transition-all duration-500`} />
+              <Fingerprint size={28} strokeWidth={1} className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 ${holdProgress > 0 ? 'text-foreground scale-110' : 'text-muted-foreground/50'} transition-all duration-500`} />
             </div>
-            <p className="text-[10px] tracking-[0.25em] text-stone-400 uppercase animate-pulse">{t('calibration.phase2.holdToSeal') as string}</p>
+            <p className="text-[10px] tracking-[0.25em] text-muted-foreground uppercase animate-pulse">{t('calibration.phase2.holdToSeal') as string}</p>
           </div>
         </>
       )}
@@ -517,8 +517,8 @@ export default function CalibrationPage() {
     return (
       <motion.div key="p3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1 }} className="space-y-10">
         <div className="text-center space-y-2">
-          <h2 className="text-2xl font-serif text-stone-800">{t('calibration.phase3.title') as string}</h2>
-          <p className="text-stone-400 text-xs tracking-widest uppercase">{t('calibration.phase3.subtitle') as string}</p>
+          <h2 className="text-2xl font-serif text-foreground">{t('calibration.phase3.title') as string}</h2>
+          <p className="text-muted-foreground text-xs tracking-widest uppercase">{t('calibration.phase3.subtitle') as string}</p>
         </div>
 
         {questionsLoading || !currentQ ? (
@@ -533,18 +533,18 @@ export default function CalibrationPage() {
               transition={{ duration: 0.5 }}
               className="space-y-8"
             >
-              <p className="text-stone-800 font-serif text-xl text-center leading-relaxed px-4">{currentQ.question}</p>
+              <p className="text-foreground font-serif text-xl text-center leading-relaxed px-4">{currentQ.question}</p>
 
               <div className="grid grid-cols-1 gap-4 px-2">
                 <button
                   onClick={() => handleBinaryAnswer('A')}
-                  className="group w-full py-5 px-6 text-left font-serif text-base text-stone-600 border border-stone-200 rounded-2xl transition-all hover:border-stone-500 hover:text-stone-800 hover:bg-white/40 hover:shadow-sm hover:translate-x-1 active:scale-[0.98]"
+                  className="group w-full py-5 px-6 text-left font-serif text-base text-foreground/70 border border-border rounded-2xl transition-all hover:border-accent/50 hover:text-foreground hover:bg-white/5 hover:shadow-sm hover:translate-x-1 active:scale-[0.98]"
                 >
                   {currentQ.optionA.text}
                 </button>
                 <button
                   onClick={() => handleBinaryAnswer('B')}
-                  className="group w-full py-5 px-6 text-left font-serif text-base text-stone-600 border border-stone-200 rounded-2xl transition-all hover:border-stone-500 hover:text-stone-800 hover:bg-white/40 hover:shadow-sm hover:translate-x-1 active:scale-[0.98]"
+                  className="group w-full py-5 px-6 text-left font-serif text-base text-foreground/70 border border-border rounded-2xl transition-all hover:border-accent/50 hover:text-foreground hover:bg-white/5 hover:shadow-sm hover:translate-x-1 active:scale-[0.98]"
                 >
                   {currentQ.optionB.text}
                 </button>
@@ -555,12 +555,12 @@ export default function CalibrationPage() {
                 {Array.from({ length: Math.min(answeredCount + 1, MAX_QUESTIONS) }).map((_, i) => (
                   <div
                     key={i}
-                    className={`w-1.5 h-1.5 rounded-full transition-all duration-500 ${i < answeredCount ? 'bg-stone-500' : 'bg-stone-300'}`}
+                    className={`w-1.5 h-1.5 rounded-full transition-all duration-500 ${i < answeredCount ? 'bg-accent' : 'bg-border'}`}
                   />
                 ))}
               </div>
               {answeredCount >= MIN_QUESTIONS && (
-                <p className="text-center text-[10px] tracking-[0.2em] text-stone-400 uppercase animate-pulse">
+                <p className="text-center text-[10px] tracking-[0.2em] text-muted-foreground uppercase animate-pulse">
                   {t('calibration.phase3.convergingMessage') as string}
                 </p>
               )}
@@ -579,13 +579,13 @@ export default function CalibrationPage() {
     return (
       <motion.div key="p4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1 }} className="space-y-8 w-full">
         <div className="text-center space-y-4">
-          <div className="inline-block px-4 py-1 border border-stone-800/20 rounded-full text-[9px] tracking-[0.25em] uppercase text-stone-600 mb-2 bg-white/20 backdrop-blur-sm">
+          <div className="inline-block px-4 py-1 border border-border rounded-full text-[9px] tracking-[0.25em] uppercase text-muted-foreground mb-2 bg-white/5 backdrop-blur-sm">
             {t('calibration.result.analysisComplete') as string}
           </div>
-          <h2 className="text-4xl md:text-5xl font-serif text-stone-800 leading-tight">{archetype.title}</h2>
-          <div className="flex justify-center items-center gap-2 text-stone-500 text-[10px] tracking-[0.2em] uppercase">
+          <h2 className="text-4xl md:text-5xl font-serif text-foreground leading-tight text-glow-gold">{archetype.title}</h2>
+          <div className="flex justify-center items-center gap-2 text-muted-foreground text-[10px] tracking-[0.2em] uppercase">
             <span>{sign}</span>
-            <span className="text-stone-300">&bull;</span>
+            <span className="text-muted-foreground/50">&bull;</span>
             <span>{elementConfig.element}</span>
           </div>
         </div>
@@ -594,8 +594,8 @@ export default function CalibrationPage() {
         <div className="space-y-3 px-4 max-w-xs mx-auto">
           {planets.map(([planet, val]) => (
             <div key={planet} className="flex items-center gap-3">
-              <span className="text-[9px] tracking-[0.15em] text-stone-400 uppercase font-bold w-16 text-right">{planet}</span>
-              <div className="flex-1 h-1.5 bg-stone-200 rounded-full overflow-hidden">
+              <span className="text-[9px] tracking-[0.15em] text-muted-foreground uppercase font-bold w-16 text-right">{planet}</span>
+              <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
                 <motion.div
                   className={`h-full rounded-full ${elementConfig.bgAccent}`}
                   initial={{ width: '0%' }}
@@ -608,12 +608,12 @@ export default function CalibrationPage() {
         </div>
 
         <div className="text-center max-w-sm mx-auto space-y-8">
-          <p className="font-serif text-lg leading-relaxed text-stone-700 italic">{archetype.desc}</p>
-          <button onClick={() => router.push('/dashboard')} className="border border-stone-800 text-stone-800 rounded-full px-6 py-2 text-sm font-bold tracking-widest hover:bg-stone-800 hover:text-white transition-colors">
+          <p className="font-serif text-lg leading-relaxed text-foreground/80 italic">{archetype.desc}</p>
+          <button onClick={() => router.push('/dashboard')} className="border border-accent text-accent rounded-full px-6 py-2 text-sm font-bold tracking-widest hover:bg-accent hover:text-accent-foreground transition-colors">
             {t('calibration.result.enterTheEther') as string}
           </button>
-          <div className="h-px w-12 bg-stone-300 mx-auto" />
-          <button onClick={reset} className="flex items-center justify-center gap-2 mx-auto text-stone-400 hover:text-stone-600 transition-colors">
+          <div className="h-px w-12 bg-border mx-auto" />
+          <button onClick={reset} className="flex items-center justify-center gap-2 mx-auto text-muted-foreground hover:text-foreground transition-colors">
             <RefreshCw size={14} />
             <span className="text-xs">{t('calibration.result.startOver') as string}</span>
           </button>

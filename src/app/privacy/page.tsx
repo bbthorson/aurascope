@@ -4,24 +4,24 @@ import { ArrowLeft } from 'lucide-react';
 
 export default function PrivacyPage() {
   return (
-    <main className="min-h-screen w-full bg-[#FDFBF7] text-[#44403C] font-sans">
+    <main className="min-h-screen w-full bg-background text-foreground font-sans">
       <div className="relative z-10 max-w-2xl mx-auto py-20 px-6 space-y-12">
-        <Link href="/" className="group flex items-center gap-2 text-sm text-stone-500 hover:text-stone-800 transition-colors">
+        <Link href="/" className="group flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
           Back to Home
         </Link>
 
         <div className="space-y-4">
             <h1 className="text-5xl font-serif italic">Privacy Policy</h1>
-            <p className="text-stone-500">Last updated: December 06, 2025</p>
+            <p className="text-muted-foreground">Last updated: December 06, 2025</p>
         </div>
 
-        <div className="space-y-6 text-base font-light leading-relaxed text-stone-700 prose">
+        <div className="space-y-6 text-base font-light leading-relaxed text-foreground/80 prose prose-invert">
             <p>
                 Aurascopes (&quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our application.
             </p>
 
-            <h2 className="text-2xl font-serif text-stone-800">1. Information We Collect</h2>
+            <h2 className="text-2xl font-serif text-foreground">1. Information We Collect</h2>
             <p>
                 The information we collect is solely for the purpose of generating your personalized &quot;Aurascope&quot; and curating content. This includes:
             </p>
@@ -30,7 +30,7 @@ export default function PrivacyPage() {
                 <li><strong>Usage Data:</strong> We may collect anonymous data about your interactions with the service to improve the experience.</li>
             </ul>
 
-            <h2 className="text-2xl font-serif text-stone-800">2. Use of Your Information</h2>
+            <h2 className="text-2xl font-serif text-foreground">2. Use of Your Information</h2>
             <p>
                 The data you provide is the key to your experience. We use it to:
             </p>
@@ -43,18 +43,18 @@ export default function PrivacyPage() {
                 <strong>We will never sell your personal data.</strong> Your Aurascope is yours alone. It is a sacred mirror, not a commodity.
             </p>
 
-            <h2 className="text-2xl font-serif text-stone-800">3. Data Security</h2>
+            <h2 className="text-2xl font-serif text-foreground">3. Data Security</h2>
             <p>
                 We implement a variety of security measures to maintain the safety of your personal information. Your data is your story, and we treat it with the confidentiality it deserves.
             </p>
-            
-            <h2 className="text-2xl font-serif text-stone-800">4. Contact Us</h2>
+
+            <h2 className="text-2xl font-serif text-foreground">4. Contact Us</h2>
             <p>
                 If you have any questions or concerns about this Privacy Policy, please contact us at contact@aura.scope.cards.
             </p>
         </div>
 
-         <div className="pt-12 text-center text-stone-400 text-xs tracking-widest">
+         <div className="pt-12 text-center text-muted-foreground text-xs tracking-widest">
             AURASCOPES
         </div>
       </div>

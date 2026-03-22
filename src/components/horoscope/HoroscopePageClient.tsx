@@ -80,7 +80,7 @@ export default function HoroscopePageClient() {
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-6 text-center">
         <Sparkles className="w-16 h-16 text-primary animate-spin-slow" />
         <h2 className="text-3xl font-serif italic text-primary">Consulting the Stars...</h2>
-        <p className="text-stone-500 text-lg max-w-md">We are weaving the threads of the atmosphere into your daily guidance.</p>
+        <p className="text-muted-foreground text-lg max-w-md">We are weaving the threads of the atmosphere into your daily guidance.</p>
       </div>
     );
   }
@@ -99,7 +99,7 @@ export default function HoroscopePageClient() {
         <h1 className="text-6xl md:text-8xl font-serif italic text-primary text-glow">
           {horoscope?.theme}
         </h1>
-        <p className="text-xl md:text-2xl font-serif text-stone-700 leading-relaxed max-w-2xl mx-auto">
+        <p className="text-xl md:text-2xl font-serif text-foreground/80 leading-relaxed max-w-2xl mx-auto">
           {horoscope?.horoscope}
         </p>
       </motion.div>
@@ -111,7 +111,7 @@ export default function HoroscopePageClient() {
       >
         <Button
             onClick={() => router.push('/dashboard')}
-            className="group text-lg px-8 py-6 rounded-full bg-stone-900 text-stone-50 hover:bg-stone-800 transition-all shadow-xl shadow-stone-900/20"
+            className="group text-lg px-8 py-6 rounded-full bg-accent text-accent-foreground hover:bg-accent/80 transition-all shadow-xl shadow-black/20"
         >
             Reveal Your Cards
             <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />

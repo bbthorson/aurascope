@@ -15,7 +15,7 @@ export function BottomNav() {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 flex h-20 items-center justify-around border-t border-stone-200/50 bg-white/80 backdrop-blur-md md:hidden">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 flex h-20 items-center justify-around border-t nav-glass md:hidden">
       {navItems.map((item) => {
         const isActive = pathname === item.href;
         const Icon = item.icon;
@@ -26,16 +26,15 @@ export function BottomNav() {
             href={item.href}
             className={cn(
               "flex flex-col items-center justify-center gap-1 p-2 transition-colors",
-              isActive ? "text-stone-900" : "text-stone-400 hover:text-stone-600"
+              isActive ? "text-accent" : "text-muted-foreground hover:text-foreground"
             )}
           >
             <div className={cn(
                 "p-2 rounded-full transition-all",
-                 isActive ? "bg-stone-100" : "bg-transparent"
+                 isActive ? "bg-accent/15" : "bg-transparent"
             )}>
                 <Icon size={24} strokeWidth={isActive ? 2.5 : 2} />
             </div>
-            {/* <span className="text-[10px] font-medium">{item.label}</span> */}
           </Link>
         );
       })}

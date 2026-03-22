@@ -348,7 +348,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
                </motion.span>
             </AnimatePresence>
           </h2>
-          <p className="text-stone-500">The ether is buzzing. Please wait a moment.</p>
+          <p className="text-muted-foreground">The ether is buzzing. Please wait a moment.</p>
         </div>
       </div>
     )
@@ -363,15 +363,15 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
           <h2 className="text-3xl font-headline text-glow">The Ether is Quiet</h2>
           <p className="text-muted-foreground">We couldn&apos;t find any resonant posts for your vibe right now. <br /> Try again in a bit.</p>
           <div className="flex gap-4">
-            <Button onClick={() => fetchFeed()} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
+            <Button onClick={() => fetchFeed()} variant="outline" className="mt-4 bg-transparent border-border text-foreground hover:bg-white/10">
               <RefreshCw className="mr-2 h-4 w-4" />
               Try Again
             </Button>
-            <Button onClick={() => fetchFeed()} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
+            <Button onClick={() => fetchFeed()} variant="outline" className="mt-4 bg-transparent border-border text-foreground hover:bg-white/10">
               <Sparkles className="mr-2 h-4 w-4" />
               Broaden Search
             </Button>
-            <Button onClick={() => router.push('/calibration')} variant="outline" className="mt-4 bg-transparent border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white">
+            <Button onClick={() => router.push('/calibration')} variant="outline" className="mt-4 bg-transparent border-border text-foreground hover:bg-white/10">
               <Orbit className="mr-2 h-4 w-4" />
               Recalibrate
             </Button>
@@ -389,7 +389,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
       <header className="relative z-10 w-full max-w-7xl mx-auto py-8 flex justify-between items-start">
         <div>
           <h1 className="font-serif text-5xl italic">Your Reading</h1>
-          <p className="text-stone-500 mt-2">A transmission from the cosmos, curated for your unique resonance.</p>
+          <p className="text-muted-foreground mt-2">A transmission from the cosmos, curated for your unique resonance.</p>
         </div>
       </header>
 
@@ -423,7 +423,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
 
                 {/* Mobile Actions */}
                 <div className="flex items-center justify-center gap-4 py-8 lg:hidden">
-                     <Button onClick={() => fetchFeed()} variant="outline" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
+                     <Button onClick={() => fetchFeed()} variant="outline" className="rounded-full bg-white/5 backdrop-blur-sm border-border text-muted-foreground hover:bg-white/10 hover:text-foreground">
                       <RefreshCw className="mr-2 h-4 w-4" />
                       New Reading
                     </Button>
@@ -446,19 +446,19 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
                   </div>
                   
                   <div className="space-y-4 max-w-md relative z-10">
-                    <h2 className="text-3xl font-serif italic text-stone-200">The Stars have Spoken</h2>
-                    <p className="text-stone-400 leading-relaxed">
+                    <h2 className="text-3xl font-serif italic text-foreground">The Stars have Spoken</h2>
+                    <p className="text-muted-foreground leading-relaxed">
                         Your ritual is complete. Take a moment to sit with these transmissions. 
                         What resonance do you carry with you into the physical realm?
                     </p>
                   </div>
 
                   <div className="flex flex-col gap-4 items-center">
-                      <Button onClick={() => router.push('/grimoire')} variant="outline" className="rounded-full bg-white/5 backdrop-blur-sm border-stone-800/50 text-stone-300 hover:bg-white/10">
+                      <Button onClick={() => router.push('/grimoire')} variant="outline" className="rounded-full bg-white/5 backdrop-blur-sm border-border text-muted-foreground hover:bg-white/10">
                         <BookMarked className="mr-2 h-4 w-4" />
                         View your Grimoire
                       </Button>
-                      <Button onClick={() => fetchFeed()} variant="ghost" size="sm" className="text-stone-500 hover:text-stone-300">
+                      <Button onClick={() => fetchFeed()} variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
                           <RefreshCw className="mr-2 h-3 w-3" />
                           Begin a New Alignment
                       </Button>
@@ -475,7 +475,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
                 <motion.p 
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    className="text-stone-500 font-serif italic text-lg bg-stone-900/40 backdrop-blur-md p-6 rounded-full border border-stone-800/30 shadow-2xl"
+                    className="text-muted-foreground font-serif italic text-lg bg-card/60 backdrop-blur-md p-6 rounded-full border border-border shadow-2xl"
                 >
                     The Atmosphere recedes during your Reading...
                 </motion.p>
@@ -484,14 +484,14 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
           <div className="lg:sticky lg:top-8 space-y-8">
             <AuraProfile archetype={archetype} vibeVector={localVibeVector} />
             <div>
-              <h2 className="font-serif text-3xl italic text-stone-600 mb-4">The Atmosphere</h2>
+              <h2 className="font-serif text-3xl italic text-foreground mb-4">The Atmosphere</h2>
               <SocialFeed posts={feedViewPosts} onInteraction={handleInteraction} />
               {feedViewPosts.length > 0 && !isRitualInProgress && (
                 <div className="mt-8 flex justify-center pb-12">
                     <Button 
                         onClick={fetchMoreAtmosphere} 
                         variant="ghost" 
-                        className="text-stone-500 hover:text-stone-300 hover:bg-stone-900/50 rounded-full px-8 border border-stone-800/30"
+                        className="text-muted-foreground hover:text-foreground hover:bg-white/10 rounded-full px-8 border border-border"
                         isLoading={isFetching}
                     >
                         Expand the Atmosphere
@@ -509,7 +509,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
             <Tooltip>
               <TooltipTrigger asChild>
                 <DialogTrigger asChild>
-                  <Button variant="outline" size="icon" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900" aria-label="Open Grimoire">
+                  <Button variant="outline" size="icon" className="rounded-full bg-white/5 backdrop-blur-sm border-border text-muted-foreground hover:bg-white/10 hover:text-foreground" aria-label="Open Grimoire">
                     <BookMarked />
                   </Button>
                 </DialogTrigger>
@@ -522,11 +522,11 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
           <Grimoire savedPosts={savedPosts} />
         </Dialog>
 
-        <Button onClick={() => fetchFeed()} variant="outline" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
+        <Button onClick={() => fetchFeed()} variant="outline" className="rounded-full bg-white/5 backdrop-blur-sm border-border text-muted-foreground hover:bg-white/10 hover:text-foreground">
           <RefreshCw className="mr-2 h-4 w-4" />
           New Reading
         </Button>
-        <Button onClick={() => router.push('/calibration')} variant="outline" className="rounded-full bg-white/30 backdrop-blur-sm border-stone-800/20 text-stone-600 hover:bg-white/80 hover:text-stone-900">
+        <Button onClick={() => router.push('/calibration')} variant="outline" className="rounded-full bg-white/5 backdrop-blur-sm border-border text-muted-foreground hover:bg-white/10 hover:text-foreground">
           <Orbit className="mr-2 h-4 w-4" />
           Recalibrate
         </Button>

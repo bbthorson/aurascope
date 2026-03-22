@@ -37,8 +37,8 @@ export const PLANET_DETAILS: {
     },
     Saturn: {
         icon: Saturn,
-        color: 'stone-500',
-        style: 'shadow-lg shadow-stone-500/20',
+        color: 'saturn',
+        style: 'shadow-lg shadow-saturn/20',
         explanation: 'Saturn is the planet of structure and discipline, teaching lessons of responsibility and commitment.',
     },
 };

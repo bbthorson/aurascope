@@ -49,7 +49,7 @@ export default function TarotCard({ post, isStatic = false, onSavePost }: { post
             >
                 {/* Front of the card */}
                 <Card
-                    className={`absolute w-full h-full backface-hidden overflow-hidden bg-white/5 backdrop-blur-xl border border-stone-800/20 flex flex-col items-center justify-center text-center p-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900 ${details.style}`}
+                    className={`absolute w-full h-full backface-hidden overflow-hidden bg-white/5 backdrop-blur-xl border border-border flex flex-col items-center justify-center text-center p-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${details.style}`}
                     onClick={handleCardClick}
                     role={!isStatic ? "button" : undefined}
                     tabIndex={!isStatic ? 0 : undefined}
@@ -71,13 +71,13 @@ export default function TarotCard({ post, isStatic = false, onSavePost }: { post
 
                 {/* Back of the card */}
                 <Card
-                    className="absolute w-full h-full backface-hidden overflow-hidden bg-white/5 backdrop-blur-xl border border-stone-800/20 flex flex-col rotate-y-180"
+                    className="absolute w-full h-full backface-hidden overflow-hidden bg-white/5 backdrop-blur-xl border border-border flex flex-col rotate-y-180"
                     onClick={handleCardClick}
                     inert={!isFlipped ? true : undefined}
                     aria-hidden={!isFlipped}
                 >
                     <div className="absolute inset-0 bg-grid-slate-900/[0.05]"></div>
-                    <div className="flex-grow p-8 overflow-y-auto flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-inset" tabIndex={0}>
+                    <div className="flex-grow p-8 overflow-y-auto flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset" tabIndex={0}>
                         <div className="flex items-center gap-3 mb-4">
                             {post.author.avatar && (
                                 <Image
@@ -85,36 +85,36 @@ export default function TarotCard({ post, isStatic = false, onSavePost }: { post
                                     alt={post.author.displayName || post.author.handle}
                                     width={32}
                                     height={32}
-                                    className="rounded-full border border-stone-800/20"
+                                    className="rounded-full border border-border"
                                 />
                             )}
                             <div className="flex flex-col">
-                                <span className="text-sm font-semibold text-stone-200">{post.author.displayName || post.author.handle}</span>
-                                <span className="text-xs text-stone-400">@{post.author.handle}</span>
+                                <span className="text-sm font-semibold text-foreground">{post.author.displayName || post.author.handle}</span>
+                                <span className="text-xs text-muted-foreground">@{post.author.handle}</span>
                             </div>
                         </div>
-                        <p className="text-lg leading-loose font-serif text-stone-300">{post.text}</p>
+                        <p className="text-lg leading-loose font-serif text-foreground/80">{post.text}</p>
                         <div className="mt-auto pt-6">
-                            <div className="p-4 rounded-xl bg-stone-900/40 border border-stone-800/50 backdrop-blur-sm">
-                                <h4 className="text-[10px] uppercase tracking-widest text-stone-500 font-bold mb-2 flex items-center gap-2">
+                            <div className="p-4 rounded-xl bg-card/60 border border-border backdrop-blur-sm">
+                                <h4 className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-2 flex items-center gap-2">
                                     <Sparkles className="w-3 h-3" />
                                     The Inspiration
                                 </h4>
-                                <p className="text-sm italic text-stone-400 leading-relaxed">
+                                <p className="text-sm italic text-muted-foreground leading-relaxed">
                                     {post.resonance_explanation}
                                 </p>
                             </div>
                         </div>
                     </div>
                     {!isStatic && (
-                        <div className="flex-shrink-0 flex items-center justify-center gap-2 p-4 border-t border-stone-800/20 bg-black/10">
+                        <div className="flex-shrink-0 flex items-center justify-center gap-2 p-4 border-t border-border bg-black/10">
                             {onSavePost &&
-                                <Button onClick={(e) => { e.stopPropagation(); onSavePost(post); }} variant="ghost" size="sm" className="rounded-full text-stone-400 hover:bg-white/10 hover:text-white">
+                                <Button onClick={(e) => { e.stopPropagation(); onSavePost(post); }} variant="ghost" size="sm" className="rounded-full text-muted-foreground hover:bg-white/10 hover:text-foreground">
                                     <BookMarked className="mr-2 h-4 w-4" />
                                     Save to Grimoire
                                 </Button>
                             }
-                            <Button asChild variant="ghost" size="sm" className="rounded-full text-stone-400 hover:bg-white/10 hover:text-white" onClick={(e) => e.stopPropagation()}>
+                            <Button asChild variant="ghost" size="sm" className="rounded-full text-muted-foreground hover:bg-white/10 hover:text-foreground" onClick={(e) => e.stopPropagation()}>
                                 <a href={`https://bsky.app/profile/${post.author.handle}/post/${post.uri.split('/').pop()}`} target="_blank" rel="noopener noreferrer" aria-label="View on Bluesky (opens in a new tab)">
                                     <MessageCircle className="mr-2 h-4 w-4" />
                                     View on Bluesky
@@ -125,7 +125,7 @@ export default function TarotCard({ post, isStatic = false, onSavePost }: { post
                     )}
                     <button
                         onClick={(e) => { e.stopPropagation(); setIsFlipped(false); }}
-                        className="absolute top-0 inset-x-0 h-8 flex items-center justify-center text-xs text-muted-foreground hover:bg-white/5 focus-visible:bg-white/10 outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-inset"
+                        className="absolute top-0 inset-x-0 h-8 flex items-center justify-center text-xs text-muted-foreground hover:bg-white/5 focus-visible:bg-white/10 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                         aria-label="Flip card back"
                     >
                         Click to flip back

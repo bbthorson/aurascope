@@ -102,7 +102,7 @@ function SwipeableCard({ post, onKeep, onRelease }: SwipeableCardProps) {
                 onDragEnd={handleDragEnd}
                 animate={exitX ? { x: exitX, opacity: 0 } : { x: 0, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="w-full h-full perspective-1000 cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900 rounded-xl"
+                className="w-full h-full perspective-1000 cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-xl"
                 tabIndex={0}
                 role="button"
                 aria-label={`${isFlipped ? 'Revealed' : 'Hidden'} card for ${post.planet_label}. Press Enter to flip. Right Arrow to keep, Left Arrow to release.`}
@@ -116,7 +116,7 @@ function SwipeableCard({ post, onKeep, onRelease }: SwipeableCardProps) {
                 >
                     {/* Front (Face Down) */}
                     <Card
-                        className="absolute w-full h-full backface-hidden overflow-hidden bg-stone-900 border-stone-800 flex flex-col items-center justify-center"
+                        className="absolute w-full h-full backface-hidden overflow-hidden bg-card border-border flex flex-col items-center justify-center"
                         onClick={handleFlip}
                         style={{
                             borderColor: `hsl(var(${planetVar}) / 0.5)`,
@@ -126,28 +126,28 @@ function SwipeableCard({ post, onKeep, onRelease }: SwipeableCardProps) {
                         aria-hidden={isFlipped}
                     >
                         <div className="absolute inset-0 bg-grid-slate-900/[0.05] pointer-events-none"></div>
-                        <div className="absolute inset-4 border-2 border-stone-800 opacity-50 rounded-lg pointer-events-none"></div>
+                        <div className="absolute inset-4 border-2 border-border opacity-50 rounded-lg pointer-events-none"></div>
                         <PlanetIcon
                             className="w-32 h-32 animate-pulse"
                             style={{ color: `hsl(var(${planetVar}))` }}
                         />
                         <div className="md:hidden flex flex-col items-center">
-                            <p className="mt-8 font-serif italic text-stone-400">Tap to Flip</p>
-                            <p className="absolute bottom-8 text-xs text-stone-500">Swipe Right to Keep, Left to Release</p>
+                            <p className="mt-8 font-serif italic text-muted-foreground">Tap to Flip</p>
+                            <p className="absolute bottom-8 text-xs text-muted-foreground">Swipe Right to Keep, Left to Release</p>
                         </div>
                         <div className="hidden md:flex flex-col items-center">
-                            <p className="mt-8 font-serif italic text-stone-400">Click or Space to Flip</p>
-                            <div className="absolute bottom-8 flex gap-4 text-xs text-stone-500 items-center">
-                                <span className="flex items-center gap-1"><span className="px-1.5 py-0.5 bg-stone-800/50 rounded border border-stone-700/50 text-[10px] font-sans">←</span> Release</span>
-                                <span className="w-1 h-1 rounded-full bg-stone-700"></span>
-                                <span className="flex items-center gap-1">Keep <span className="px-1.5 py-0.5 bg-stone-800/50 rounded border border-stone-700/50 text-[10px] font-sans">→</span></span>
+                            <p className="mt-8 font-serif italic text-muted-foreground">Click or Space to Flip</p>
+                            <div className="absolute bottom-8 flex gap-4 text-xs text-muted-foreground items-center">
+                                <span className="flex items-center gap-1"><span className="px-1.5 py-0.5 bg-white/10 rounded border border-border text-[10px] font-sans">←</span> Release</span>
+                                <span className="w-1 h-1 rounded-full bg-border"></span>
+                                <span className="flex items-center gap-1">Keep <span className="px-1.5 py-0.5 bg-white/10 rounded border border-border text-[10px] font-sans">→</span></span>
                             </div>
                         </div>
                     </Card>
 
                     {/* Back (Face Up / Revealed) */}
                     <Card
-                        className="absolute w-full h-full backface-hidden overflow-hidden bg-stone-950/90 border-stone-800 flex flex-col rotate-y-180"
+                        className="absolute w-full h-full backface-hidden overflow-hidden bg-card/90 border-border flex flex-col rotate-y-180"
                         onClick={handleFlip} // Allow flipping back
                         inert={!isFlipped ? true : undefined}
                         aria-hidden={!isFlipped}
@@ -160,7 +160,7 @@ function SwipeableCard({ post, onKeep, onRelease }: SwipeableCardProps) {
                             ></div>
                             <PlanetIcon className="w-16 h-16 relative z-10" style={{ color: `hsl(var(${planetVar}))` }} />
                             <div className="absolute bottom-2 left-4 z-10">
-                                <p className="text-xs uppercase tracking-widest text-stone-500">Omen</p>
+                                <p className="text-xs uppercase tracking-widest text-muted-foreground">Omen</p>
                                 <p className="font-bold text-white shadow-black drop-shadow-md">{post.planet_label}</p>
                             </div>
                         </div>
@@ -174,23 +174,23 @@ function SwipeableCard({ post, onKeep, onRelease }: SwipeableCardProps) {
                                         alt={post.author.handle}
                                         width={40}
                                         height={40}
-                                        className="rounded-full border border-stone-700"
+                                        className="rounded-full border border-border"
                                     />
                                 )}
                                 <div>
-                                    <p className="font-semibold text-stone-200">{post.author.displayName || post.author.handle}</p>
-                                    <p className="text-xs text-stone-500">@{post.author.handle}</p>
+                                    <p className="font-semibold text-foreground">{post.author.displayName || post.author.handle}</p>
+                                    <p className="text-xs text-muted-foreground">@{post.author.handle}</p>
                                 </div>
                             </div>
 
-                            <p className="text-lg leading-relaxed font-serif text-stone-300">
+                            <p className="text-lg leading-relaxed font-serif text-foreground/80">
                                 {post.text}
                             </p>
 
                             {/* Omen / Explanation */}
-                            <div className="mt-auto pt-4 border-t border-stone-800/50 shrink-0">
-                                <p className="text-xs text-stone-500 mb-2 uppercase tracking-wider">The Inspiration</p>
-                                <p className="text-sm text-stone-400 italic">
+                            <div className="mt-auto pt-4 border-t border-border/50 shrink-0">
+                                <p className="text-xs text-muted-foreground mb-2 uppercase tracking-wider">The Inspiration</p>
+                                <p className="text-sm text-muted-foreground italic">
                                     {post.resonance_explanation}
                                 </p>
                             </div>

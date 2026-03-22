@@ -19,10 +19,10 @@ const StaticCardBack = memo(function StaticCardBack({ planetLabel }: { planetLab
     const planetVar = `--${planetLabel.toLowerCase()}`;
 
     return (
-        <Card className={`w-full h-full bg-stone-900 border-stone-800 shadow-xl flex items-center justify-center relative overflow-hidden`}>
+        <Card className={`w-full h-full bg-card border-border shadow-xl flex items-center justify-center relative overflow-hidden`}>
             <div className="absolute inset-0 bg-grid-slate-900/[0.05] opacity-50"></div>
             {/* Decorative back pattern */}
-            <div className="absolute inset-4 border-2 border-stone-800 opacity-50 rounded-lg"></div>
+            <div className="absolute inset-4 border-2 border-border opacity-50 rounded-lg"></div>
             <div className="absolute inset-0 flex items-center justify-center opacity-20">
                 <PlanetIcon
                     className="w-32 h-32"
@@ -80,7 +80,7 @@ const CardDeck = memo(function CardDeck({ cards, onKeep, onRelease }: CardDeckPr
                 );
             })}
              <div className="absolute -bottom-12 text-center w-full" aria-live="polite" aria-atomic="true">
-                <p className="text-stone-500 text-sm font-serif italic">
+                <p className="text-muted-foreground text-sm font-serif italic">
                     {cards.length} card{cards.length !== 1 ? 's' : ''} remaining
                 </p>
             </div>

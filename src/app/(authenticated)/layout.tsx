@@ -23,7 +23,7 @@ export default function AuthenticatedLayout({
         className={cn(
           "min-h-screen w-full font-sans transition-colors duration-500",
           "p-4 md:p-8 md:pl-28 pb-24 md:pb-8",
-          "bg-[#FDFBF7] text-[#44403C]"
+          "bg-background text-foreground"
         )}
       >
         {children}

@@ -75,23 +75,23 @@ export default function GrimoirePageClient() {
     }, [toast]);
 
     if (isLoading) {
-        return <div className="p-8 text-center text-stone-500 font-serif">Summoning your collection...</div>;
+        return <div className="p-8 text-center text-muted-foreground font-serif">Summoning your collection...</div>;
     }
 
     return (
         <div className="relative flex w-full flex-col">
             <header className="relative z-10 w-full max-w-7xl mx-auto py-8 mb-4">
                 <h1 className="font-serif text-5xl italic text-primary">Grimoire</h1>
-                <p className="text-stone-500 mt-2">A collection of the energies you&apos;ve chosen to keep.</p>
+                <p className="text-muted-foreground mt-2">A collection of the energies you&apos;ve chosen to keep.</p>
             </header>
 
             <div className="relative z-10 w-full max-w-7xl mx-auto">
                 {savedPosts.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-24 text-center border border-dashed border-stone-300 rounded-lg bg-white/30">
-                        <Sparkles className="h-12 w-12 text-stone-300 mb-4" />
-                        <p className="text-xl text-stone-600 font-serif italic mb-2">The Altar is empty.</p>
-                        <p className="text-stone-500 mb-6">Visit the Dashboard to gather energy.</p>
-                        <Button asChild variant="outline" className="border-stone-300 text-stone-600 hover:bg-white hover:text-stone-800">
+                    <div className="flex flex-col items-center justify-center py-24 text-center border border-dashed border-border rounded-lg bg-card/30">
+                        <Sparkles className="h-12 w-12 text-muted-foreground mb-4" />
+                        <p className="text-xl text-foreground/80 font-serif italic mb-2">The Altar is empty.</p>
+                        <p className="text-muted-foreground mb-6">Visit the Dashboard to gather energy.</p>
+                        <Button asChild variant="outline" className="border-border text-muted-foreground hover:bg-white/10 hover:text-foreground">
                             <Link href="/dashboard">Return to Dashboard</Link>
                         </Button>
                     </div>

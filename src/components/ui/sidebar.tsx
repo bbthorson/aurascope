@@ -26,17 +26,17 @@ const Sidebar = () => {
     ];
 
     return (
-        <aside className="fixed inset-y-0 left-0 z-20 flex h-full w-20 flex-col items-center justify-between border-r border-stone-200 bg-white/50 py-8 backdrop-blur-sm">
+        <aside className="fixed inset-y-0 left-0 z-20 flex h-full w-20 flex-col items-center justify-between border-r nav-glass py-8">
             <div className="flex flex-col items-center gap-8">
                 <Link href="/dashboard">
-                    <div className="text-2xl font-bold italic text-stone-800">A.</div>
+                    <div className="text-2xl font-bold italic text-foreground text-glow-gold">A.</div>
                 </Link>
                 <nav className="flex flex-col items-center gap-6">
                     <TooltipProvider>
                         {navItems.map((item) => (
                             <Tooltip key={item.label}>
                                 <TooltipTrigger asChild>
-                                    <Button asChild variant="ghost" size="icon" className={`rounded-full ${pathname === item.href ? 'bg-stone-800 text-white' : 'text-stone-500 hover:bg-stone-200'}`}>
+                                    <Button asChild variant="ghost" size="icon" className={`rounded-full ${pathname === item.href ? 'bg-accent/20 text-accent' : 'text-muted-foreground hover:bg-white/10'}`}>
                                         <Link href={item.href} aria-label={item.label}>
                                             {item.icon}
                                         </Link>
@@ -54,7 +54,7 @@ const Sidebar = () => {
                 <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <Button onClick={handleLogout} variant="ghost" size="icon" className="rounded-full text-stone-500 hover:bg-stone-200" aria-label="Logout">
+                            <Button onClick={handleLogout} variant="ghost" size="icon" className="rounded-full text-muted-foreground hover:bg-white/10" aria-label="Logout">
                                 <LogOut size={24} />
                             </Button>
                         </TooltipTrigger>

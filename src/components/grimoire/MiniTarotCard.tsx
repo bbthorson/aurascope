@@ -26,17 +26,17 @@ function MiniTarotCard({ post, onRemove }: MiniTarotCardProps) {
             case 'Venus': return 'text-pink-400';
             case 'Mercury': return 'text-yellow-500';
             case 'Moon': return 'text-sky-300';
-            case 'Saturn': return 'text-stone-500';
-            default: return 'text-stone-500';
+            case 'Saturn': return 'text-saturn';
+            default: return 'text-muted-foreground';
         }
     };
 
     const textColorClass = getTextClass(post.planet_label);
 
     return (
-        <Card className="flex flex-col w-full break-inside-avoid mb-6 bg-white/60 backdrop-blur-sm border border-stone-200/60 overflow-hidden hover:border-stone-400/50 hover:shadow-md transition-all duration-300">
+        <Card className="flex flex-col w-full break-inside-avoid mb-6 bg-card/80 backdrop-blur-sm border border-border overflow-hidden hover:border-accent/30 hover:shadow-md transition-all duration-300">
             {/* Header / Author */}
-            <div className="p-3 flex items-center justify-between border-b border-stone-100/50 bg-stone-50/30">
+            <div className="p-3 flex items-center justify-between border-b border-border/50 bg-white/5">
                 <div className="flex items-center gap-2 overflow-hidden">
                     {post.author.avatar ? (
                         <Image
@@ -44,19 +44,19 @@ function MiniTarotCard({ post, onRemove }: MiniTarotCardProps) {
                             alt={post.author.displayName || post.author.handle}
                             width={24}
                             height={24}
-                            className="rounded-full border border-stone-200 shrink-0"
+                            className="rounded-full border border-border shrink-0"
                         />
                     ) : (
-                        <div className="w-6 h-6 rounded-full bg-stone-200 shrink-0" />
+                        <div className="w-6 h-6 rounded-full bg-muted shrink-0" />
                     )}
                     <div className="flex flex-col min-w-0">
-                        <span className="text-xs font-semibold text-stone-700 truncate">{post.author.displayName || post.author.handle}</span>
+                        <span className="text-xs font-semibold text-foreground truncate">{post.author.displayName || post.author.handle}</span>
                     </div>
                 </div>
                 <Tooltip>
                     <TooltipTrigger asChild>
                         <div
-                            className={`flex items-center gap-1 ${textColorClass} cursor-help rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400`}
+                            className={`flex items-center gap-1 ${textColorClass} cursor-help rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
                             role="img"
                             aria-label={`${post.planet_label} Energy`}
                             tabIndex={0}
@@ -72,18 +72,18 @@ function MiniTarotCard({ post, onRemove }: MiniTarotCardProps) {
 
             {/* Content */}
             <div className="p-4">
-                <p className="text-sm font-serif text-stone-700 leading-relaxed whitespace-pre-wrap">{post.text}</p>
+                <p className="text-sm font-serif text-foreground leading-relaxed whitespace-pre-wrap">{post.text}</p>
             </div>
 
             {/* Footer / Actions */}
-            <div className="p-2 border-t border-stone-100/50 bg-stone-50/30 flex items-center justify-end gap-1">
+            <div className="p-2 border-t border-border/50 bg-white/5 flex items-center justify-end gap-1">
                 <Tooltip>
                     <TooltipTrigger asChild>
                         <Button
                             asChild
                             variant="ghost"
                             size="icon"
-                            className="h-7 w-7 text-stone-400 hover:text-stone-700 hover:bg-stone-100"
+                            className="h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-white/10"
                             aria-label="View on Bluesky (opens in a new tab)"
                         >
                             <a
@@ -106,7 +106,7 @@ function MiniTarotCard({ post, onRemove }: MiniTarotCardProps) {
                             onClick={() => onRemove(post)}
                             variant="ghost"
                             size="icon"
-                            className="h-7 w-7 text-stone-400 hover:text-red-500 hover:bg-red-50"
+                            className="h-7 w-7 text-muted-foreground hover:text-red-400 hover:bg-red-500/10"
                             aria-label="Remove from Grimoire"
                         >
                             <Trash2 className="h-3.5 w-3.5" />

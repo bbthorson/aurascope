@@ -41,18 +41,18 @@ function AuraProfile({
   ).sort((a, b) => b[1] - a[1]);
 
   return (
-    <Card className="bg-white/30 backdrop-blur-sm p-6 border-stone-200 shadow-sm">
+    <Card className="bg-card/80 backdrop-blur-xl p-6 border-border card-glow">
       <div className="text-center mb-6">
-        <p className="text-xs tracking-widest uppercase text-stone-500">
+        <p className="text-xs tracking-widest uppercase text-muted-foreground">
           Your Archetype
         </p>
-        <h2 className="text-2xl font-serif italic text-stone-800">
+        <h2 className="text-2xl font-serif italic text-foreground text-glow-gold">
           {archetype}
         </h2>
       </div>
 
       <div className="space-y-3">
-        <h3 className="text-xs tracking-widest uppercase text-stone-500 text-center font-normal">
+        <h3 className="text-xs tracking-widest uppercase text-muted-foreground text-center font-normal">
           Vibe Vector
         </h3>
         <div className="space-y-2">
@@ -61,13 +61,13 @@ function AuraProfile({
             const labelId = `${uniqueId}-${planet}`;
             return (
               <div key={planet} className="grid grid-cols-5 items-center gap-2 text-sm">
-                <div className="col-span-1 flex items-center gap-2 text-stone-600" id={labelId}>
+                <div className="col-span-1 flex items-center gap-2 text-foreground/80" id={labelId}>
                   <PlanetIcon className="h-4 w-4" />
                   <span className='capitalize'>{planet}</span>
                 </div>
                 <div className="col-span-3">
                   <div
-                    className="w-full bg-stone-200/70 rounded-full h-2"
+                    className="w-full bg-white/10 rounded-full h-2"
                     role="progressbar"
                     aria-valuenow={Math.round(score * 100)}
                     aria-valuemin={0}
@@ -85,7 +85,7 @@ function AuraProfile({
                     />
                   </div>
                 </div>
-                <div className="col-span-1 text-right text-stone-500 text-xs font-mono" aria-hidden="true">
+                <div className="col-span-1 text-right text-muted-foreground text-xs font-mono" aria-hidden="true">
                     {(score * 100).toFixed(0)}%
                 </div>
               </div>
