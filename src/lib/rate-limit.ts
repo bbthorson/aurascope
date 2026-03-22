@@ -74,3 +74,6 @@ export const matchProfilesRateLimiter = new RateLimiter(60 * 1000, 20);
 
 // 5 requests per minute per IP for horoscope generation (daily ritual)
 export const horoscopeRateLimiter = new RateLimiter(60 * 1000, 5);
+
+// 10 requests per minute per IP for calibration flows (one-time onboarding)
+export const calibrationRateLimiter = new RateLimiter(60 * 1000, 10);

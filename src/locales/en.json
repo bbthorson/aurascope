@@ -17,9 +17,10 @@
       "holdToSeal": "Hold to Seal Intention"
     },
     "phase3": {
-      "title": "The Final Threads.",
-      "subtitle": "Select what calls to you",
-      "revealPattern": "Reveal The Pattern"
+      "title": "Almost There.",
+      "subtitle": "A few more nudges to find your frequency.",
+      "convergingMessage": "The pattern is forming...",
+      "loading": "Consulting the stars..."
     },
     "result": {
       "analysisComplete": "Analysis Complete",
@@ -36,19 +37,25 @@
           "id": "s1",
           "label": "Where does your spirit recharge?",
           "left": "In Silence",
-          "right": "In The Spotlight"
+          "right": "In The Spotlight",
+          "leftPlanet": "moon",
+          "rightPlanet": "mars"
         },
         {
           "id": "s2",
           "label": "When the path is blocked...",
           "left": "I Wait",
-          "right": "I Burn Through"
+          "right": "I Burn Through",
+          "leftPlanet": "saturn",
+          "rightPlanet": "mars"
         },
         {
           "id": "s3",
           "label": "How do you seek truth?",
           "left": "Through Study",
-          "right": "Through Experience"
+          "right": "Through Experience",
+          "leftPlanet": "mercury",
+          "rightPlanet": "venus"
         }
       ]
     },
@@ -59,19 +66,25 @@
           "id": "s1",
           "label": "How do you view the unknown?",
           "left": "With Caution",
-          "right": "With Hunger"
+          "right": "With Hunger",
+          "leftPlanet": "saturn",
+          "rightPlanet": "mars"
         },
         {
           "id": "s2",
           "label": "Your ideal connection is...",
           "left": "Deep & Private",
-          "right": "Wide & Open"
+          "right": "Wide & Open",
+          "leftPlanet": "moon",
+          "rightPlanet": "venus"
         },
         {
           "id": "s3",
           "label": "Your gift to the world is...",
           "left": "Structure",
-          "right": "Action"
+          "right": "Action",
+          "leftPlanet": "saturn",
+          "rightPlanet": "mercury"
         }
       ]
     },
@@ -82,19 +95,25 @@
           "id": "s1",
           "label": "Your mind prefers...",
           "left": "One Deep Truth",
-          "right": "Infinite Possibilities"
+          "right": "Infinite Possibilities",
+          "leftPlanet": "saturn",
+          "rightPlanet": "mercury"
         },
         {
           "id": "s2",
           "label": "You respect...",
           "left": "The Ancestors",
-          "right": "The Rebels"
+          "right": "The Rebels",
+          "leftPlanet": "moon",
+          "rightPlanet": "mars"
         },
         {
           "id": "s3",
           "label": "In conflict, you are...",
           "left": "The Peacekeeper",
-          "right": "The Provocateur"
+          "right": "The Provocateur",
+          "leftPlanet": "venus",
+          "rightPlanet": "mercury"
         }
       ]
     },
@@ -105,19 +124,25 @@
           "id": "s1",
           "label": "How do you carry emotion?",
           "left": "I Hold It",
-          "right": "I Release It"
+          "right": "I Release It",
+          "leftPlanet": "moon",
+          "rightPlanet": "mars"
         },
         {
           "id": "s2",
           "label": "Your sanctuary is...",
           "left": "Quiet",
-          "right": "Alive"
+          "right": "Alive",
+          "leftPlanet": "saturn",
+          "rightPlanet": "venus"
         },
         {
           "id": "s3",
           "label": "You navigate by...",
           "left": "Logic",
-          "right": "Intuition"
+          "right": "Intuition",
+          "leftPlanet": "mercury",
+          "rightPlanet": "moon"
         }
       ]
     }
@@ -396,6 +421,96 @@
       }
     ]
   },
+  "binaryQuestions": {
+    "fire": [
+      {
+        "question": "A path splits beneath a canopy of embers. Which way calls to you?",
+        "optionA": { "text": "The trail blazing with light", "planet": "mars", "weight": 0.15 },
+        "optionB": { "text": "The path that smolders quietly", "planet": "moon", "weight": 0.15 }
+      },
+      {
+        "question": "The forge is hot. What do you shape?",
+        "optionA": { "text": "A blade for what lies ahead", "planet": "mars", "weight": 0.13 },
+        "optionB": { "text": "Something beautiful and strange", "planet": "venus", "weight": 0.15 }
+      },
+      {
+        "question": "A rival speaks your name. What rises in you?",
+        "optionA": { "text": "A grin and a challenge", "planet": "mercury", "weight": 0.15 },
+        "optionB": { "text": "A slow, steady fire", "planet": "saturn", "weight": 0.13 }
+      },
+      {
+        "question": "The bonfire dies to coals. What do you do?",
+        "optionA": { "text": "Stoke it back to roaring", "planet": "mars", "weight": 0.12 },
+        "optionB": { "text": "Sit with the warmth that remains", "planet": "venus", "weight": 0.15 }
+      }
+    ],
+    "earth": [
+      {
+        "question": "You discover a hidden garden behind a crumbling wall.",
+        "optionA": { "text": "Tend it back to life", "planet": "venus", "weight": 0.15 },
+        "optionB": { "text": "Map its boundaries first", "planet": "saturn", "weight": 0.15 }
+      },
+      {
+        "question": "A seed is placed in your palm. What do you feel?",
+        "optionA": { "text": "The weight of what it could become", "planet": "saturn", "weight": 0.13 },
+        "optionB": { "text": "A whisper of something ancient", "planet": "moon", "weight": 0.15 }
+      },
+      {
+        "question": "The mountain offers two routes to the summit.",
+        "optionA": { "text": "The proven trail, worn smooth", "planet": "saturn", "weight": 0.12 },
+        "optionB": { "text": "The unmarked ridge with the view", "planet": "mercury", "weight": 0.15 }
+      },
+      {
+        "question": "Night falls over the harvest. What calls you outside?",
+        "optionA": { "text": "The silence between the stars", "planet": "moon", "weight": 0.15 },
+        "optionB": { "text": "The satisfaction of the day's work", "planet": "mars", "weight": 0.13 }
+      }
+    ],
+    "air": [
+      {
+        "question": "A thought arrives uninvited, brilliant and strange.",
+        "optionA": { "text": "Chase it before it escapes", "planet": "mercury", "weight": 0.15 },
+        "optionB": { "text": "Let it settle into something useful", "planet": "saturn", "weight": 0.13 }
+      },
+      {
+        "question": "Two voices debate in a crowded room. You side with—",
+        "optionA": { "text": "The one who makes them laugh", "planet": "mercury", "weight": 0.12 },
+        "optionB": { "text": "The one who makes them feel", "planet": "venus", "weight": 0.15 }
+      },
+      {
+        "question": "The wind carries a song you've never heard before.",
+        "optionA": { "text": "Learn its melody", "planet": "venus", "weight": 0.15 },
+        "optionB": { "text": "Find its source", "planet": "mars", "weight": 0.13 }
+      },
+      {
+        "question": "A mirror shows you not as you are, but as you could be.",
+        "optionA": { "text": "Study every detail", "planet": "moon", "weight": 0.15 },
+        "optionB": { "text": "Shatter it and choose your own form", "planet": "mars", "weight": 0.15 }
+      }
+    ],
+    "water": [
+      {
+        "question": "The tide reveals something buried in the sand.",
+        "optionA": { "text": "Unearth it with bare hands", "planet": "mars", "weight": 0.15 },
+        "optionB": { "text": "Wait for the next wave to show more", "planet": "moon", "weight": 0.15 }
+      },
+      {
+        "question": "A dream returns for the third night in a row.",
+        "optionA": { "text": "Follow it deeper", "planet": "moon", "weight": 0.13 },
+        "optionB": { "text": "Write it down before it fades", "planet": "mercury", "weight": 0.15 }
+      },
+      {
+        "question": "Someone extends a hand across dark water.",
+        "optionA": { "text": "Take it without question", "planet": "venus", "weight": 0.15 },
+        "optionB": { "text": "Offer yours first", "planet": "mars", "weight": 0.13 }
+      },
+      {
+        "question": "The ocean floor holds a locked chest.",
+        "optionA": { "text": "Find the key, however long it takes", "planet": "saturn", "weight": 0.15 },
+        "optionB": { "text": "Listen to what hums inside it", "planet": "moon", "weight": 0.12 }
+      }
+    ]
+  },
   "archetypeDictionary": {
     "adjectives": {
       "Fire": {
@@ -420,16 +535,18 @@
       }
     },
     "nouns": {
-      "A": "Sage",
-      "B": "Weaver",
-      "C": "Alchemist",
-      "D": "Sovereign"
+      "mars": "Sovereign",
+      "venus": "Weaver",
+      "mercury": "Sage",
+      "moon": "Alchemist",
+      "saturn": "Architect"
     },
     "descriptions": {
-      "A": "You seek truth above all else. Your path is one of observation and deep synthesis.",
-      "B": "You exist in the spaces between people. Your power lies in binding things together.",
-      "C": "You are never static. You turn the lead of daily life into the gold of experience.",
-      "D": "You bring order to chaos. You do not wait for permission to build your world."
+      "mars": "You lead with fire and instinct. The world bends to those who move first.",
+      "venus": "You exist in the spaces between people. Your power lies in binding things together.",
+      "mercury": "You seek truth above all else. Your path is one of observation and deep synthesis.",
+      "moon": "You are never static. You turn the lead of daily life into the gold of experience.",
+      "saturn": "You bring order to chaos. You do not wait for permission to build your world."
     }
   }
 }

@@ -1,24 +1,41 @@
-
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { Feather, Fingerprint, RefreshCw } from 'lucide-react';
+import { Feather, Fingerprint, RefreshCw, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import zodiacReference from '@/lib/zodiac_reference.json';
 import { useTranslation } from '@/hooks/use-translation';
+import { generateCalibrationSliders } from '@/ai/flows/generate-calibration-sliders';
+import { generateBinaryQuestions } from '@/ai/flows/generate-binary-questions';
+import type { VibeVector, PlanetKey, CalibrationSlider, BinaryQuestion, BinaryAnswer } from '@/types';
 
 // ==========================================
 // 1. TYPE DEFINITIONS
 // ==========================================
 
-type ZodiacData = { [key: string]: { element: string; theme: string; accent: string; bgAccent: string; sliders: Slider[] } };
-type Slider = { id: string; label: string; left: string; right: string };
-type MCQuestion = { id: string; text: string; options: { val: string; text: string }[] };
+type ZodiacData = {
+  [key: string]: {
+    element: string;
+    theme: string;
+    accent: string;
+    bgAccent: string;
+    sliders: Array<{ id: string; label: string; left: string; right: string; leftPlanet: PlanetKey; rightPlanet: PlanetKey }>;
+  };
+};
+
 type ArchetypeDictionary = {
   adjectives: { [key: string]: { inward: string; balanced: string; outward: string } };
   nouns: { [key: string]: string };
   descriptions: { [key: string]: string };
+};
+
+type FallbackBinaryQuestions = {
+  [key: string]: Array<{
+    question: string;
+    optionA: { text: string; planet: PlanetKey; weight: number };
+    optionB: { text: string; planet: PlanetKey; weight: number };
+  }>;
 };
 
 // ==========================================
@@ -33,19 +50,77 @@ const getZodiacSign = (birthDate: string) => {
 
   for (const sign of zodiacReference) {
     const { start, end } = sign.date_range;
-    if (start > end) { // Spans across different years, e.g., Capricorn
-      if (formattedDate >= start || formattedDate <= end) {
-        return sign.sign;
-      }
+    if (start > end) {
+      if (formattedDate >= start || formattedDate <= end) return sign;
     } else {
-      if (formattedDate >= start && formattedDate <= end) {
-        return sign.sign;
-      }
+      if (formattedDate >= start && formattedDate <= end) return sign;
     }
   }
-
   return null;
 };
+
+const getElementKey = (sign: string): string => {
+  if (['Aries', 'Leo', 'Sagittarius'].includes(sign)) return 'fire';
+  if (['Taurus', 'Virgo', 'Capricorn'].includes(sign)) return 'earth';
+  if (['Gemini', 'Libra', 'Aquarius'].includes(sign)) return 'air';
+  return 'water';
+};
+
+const CONVERGENCE_THRESHOLD = 0.08;
+const MIN_QUESTIONS = 3;
+const MAX_QUESTIONS = 8;
+const BATCH_SIZE = 4;
+
+function computeVibeVector(
+  element: string,
+  sliders: CalibrationSlider[],
+  sliderValues: Record<string, number>,
+  answers: BinaryAnswer[],
+  questions: BinaryQuestion[]
+): VibeVector {
+  const vector: VibeVector = { mars: 0.1, venus: 0.1, mercury: 0.1, moon: 0.1, saturn: 0.1 };
+
+  // Layer 1: Element
+  if (element === 'Fire') vector.mars += 0.3;
+  else if (element === 'Earth') vector.saturn += 0.3;
+  else if (element === 'Air') vector.mercury += 0.3;
+  else vector.moon += 0.3;
+
+  // Layer 2: Sliders
+  for (const slider of sliders) {
+    const val = (sliderValues[slider.id] ?? 50) / 100;
+    vector[slider.rightPlanet] += val * 0.1;
+    vector[slider.leftPlanet] += (1 - val) * 0.1;
+  }
+
+  // Layer 3: Binary questions
+  for (const answer of answers) {
+    const q = questions[answer.questionIndex];
+    if (!q) continue;
+    const chosen = answer.chosen === 'A' ? q.optionA : q.optionB;
+    vector[chosen.planet] += chosen.weight;
+  }
+
+  // Normalize
+  const total = Object.values(vector).reduce((sum, v) => sum + v, 0);
+  if (total > 0) {
+    for (const key of Object.keys(vector) as PlanetKey[]) {
+      vector[key] = Math.round(Math.max(0, Math.min(1, vector[key] / total)) * 100) / 100;
+    }
+  }
+  return vector;
+}
+
+function vibeVectorStdDev(v: VibeVector): number {
+  const values = Object.values(v);
+  const mean = values.reduce((a, b) => a + b, 0) / values.length;
+  const variance = values.reduce((sum, val) => sum + (val - mean) ** 2, 0) / values.length;
+  return Math.sqrt(variance);
+}
+
+function getDominantPlanet(v: VibeVector): PlanetKey {
+  return (Object.entries(v) as [PlanetKey, number][]).reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+}
 
 // ==========================================
 // 3. MAIN COMPONENT
@@ -54,166 +129,277 @@ const getZodiacSign = (birthDate: string) => {
 export default function CalibrationPage() {
   const { t } = useTranslation();
   const ZODIAC_DATA = t('zodiac') as unknown as ZodiacData;
-  const ALL_MC_QUESTIONS = t('mcQuestions') as unknown as { [key: string]: MCQuestion[] };
   const ARCHETYPE_DICTIONARY = t('archetypeDictionary') as unknown as ArchetypeDictionary;
+  const FALLBACK_BINARY = t('binaryQuestions') as unknown as FallbackBinaryQuestions;
 
-
-  const getElement = useCallback((sign: string) => {
-    if (["Aries", "Leo", "Sagittarius"].includes(sign)) return ZODIAC_DATA.fire;
-    if (["Taurus", "Virgo", "Capricorn"].includes(sign)) return ZODIAC_DATA.earth;
-    if (["Gemini", "Libra", "Aquarius"].includes(sign)) return ZODIAC_DATA.air;
-    return ZODIAC_DATA.water;
-  }, [ZODIAC_DATA]);
-
-
-  const [step, setStep] = useState(0);
   const router = useRouter();
+  const [step, setStep] = useState(0);
+  const [aiAvailable, setAiAvailable] = useState(true);
 
-  // User State
-  const [user, setUser] = useState({
-    birthDate: "", birthTime: "",
-    sign: "", elementConfig: ZODIAC_DATA.air,
-    sliders: { s1: 50, s2: 50, s3: 50 },
-    mc: { q1: "", q2: "", q3: "" }
-  });
+  // Phase 1: Birth chart
+  const [birthDate, setBirthDate] = useState('');
+  const [birthTime, setBirthTime] = useState('');
+  const [sign, setSign] = useState('');
+  const [signArchetype, setSignArchetype] = useState('');
+  const [elementKey, setElementKey] = useState('air');
+  const elementConfig = ZODIAC_DATA[elementKey] || ZODIAC_DATA.air;
 
-  // Derived Result State
-  const [archetype, setArchetype] = useState({ title: "", desc: "" });
+  // Phase 2: Sliders
+  const [sliders, setSliders] = useState<CalibrationSlider[]>([]);
+  const [sliderValues, setSliderValues] = useState<Record<string, number>>({});
+  const [slidersLoading, setSlidersLoading] = useState(false);
 
-  // Animation Refs
+  // Phase 2: Hold interaction
   const [holdProgress, setHoldProgress] = useState(0);
   const holdInterval = useRef<NodeJS.Timeout | null>(null);
 
-  const calculateVibeVector = () => {
-    const vector = { mars: 0.1, venus: 0.1, mercury: 0.1, moon: 0.1, saturn: 0.1 };
+  // Phase 3: Binary questions
+  const [binaryQuestions, setBinaryQuestions] = useState<BinaryQuestion[]>([]);
+  const [binaryAnswers, setBinaryAnswers] = useState<BinaryAnswer[]>([]);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [questionsLoading, setQuestionsLoading] = useState(false);
 
-    // Layer 1: Essence (Element)
-    const element = user.elementConfig.element;
-    if (element === 'Fire') vector.mars += 0.3;
-    if (element === 'Earth') vector.saturn += 0.3;
-    if (element === 'Air') vector.mercury += 0.3;
-    if (element === 'Water') vector.moon += 0.3;
+  // Result
+  const [archetype, setArchetype] = useState({ title: '', desc: '' });
 
-    // Layer 2: Polarity (Sliders)
-    const avg = (user.sliders.s1 + user.sliders.s2 + user.sliders.s3) / 300; // Average as 0-1
-    if (avg < 0.4) { // Inward
-      vector.moon += 0.1;
-      vector.saturn += 0.1;
-    } else if (avg > 0.6) { // Outward
-      vector.mars += 0.1;
-      vector.mercury += 0.1;
-    } else { // Balanced
-      vector.venus += 0.1;
-    }
+  // ==========================================
+  // EFFECTS
+  // ==========================================
 
-    // Layer 3: Role (MCQs)
-    Object.values(user.mc).forEach(val => {
-      if (val === 'A') vector.mercury += 0.1; // Wisdom/Sage
-      if (val === 'B') vector.venus += 0.1;   // Connection/Weaver
-      if (val === 'C') vector.moon += 0.1;     // Change/Alchemist
-      if (val === 'D') vector.saturn += 0.1;   // Authority/Sovereign
-    });
-
-    const total = Object.values(vector).reduce((sum, val) => sum + val, 0);
-    if (total > 0) {
-      for (const key in vector) {
-        const planetKey = key as keyof typeof vector;
-        vector[planetKey] = Math.max(0, Math.min(1, vector[planetKey] / total));
-        vector[planetKey] = Math.round(vector[planetKey] * 100) / 100;
+  useEffect(() => {
+    if (birthDate) {
+      const zodiac = getZodiacSign(birthDate);
+      if (zodiac) {
+        setSign(zodiac.sign);
+        setSignArchetype(zodiac.archetype);
+        setElementKey(getElementKey(zodiac.sign));
       }
     }
-    return vector;
-  };
+  }, [birthDate]);
 
+  // ==========================================
+  // PHASE TRANSITIONS
+  // ==========================================
 
-  // --- LOGIC: Calculate Result ---
-  const calculateResult = () => {
-    // 1. Determine Polarity (Slider Avg)
-    const avg = (user.sliders.s1 + user.sliders.s2 + user.sliders.s3) / 3;
-    let polarity = "balanced";
-    if (avg < 40) polarity = "inward";
-    if (avg > 60) polarity = "outward";
+  const transitionToPhase2 = useCallback(async () => {
+    setSlidersLoading(true);
+    setStep(1);
 
-    // 2. Determine Role (Mode of MC answers)
-    const counts: { [key: string]: number } = { A: 0, B: 0, C: 0, D: 0 };
-    Object.values(user.mc).forEach(val => { if (val) counts[val]++ });
-    // Find key with max value. If tie, default to priority order A>B>C>D
-    const roleKey = Object.keys(counts).reduce((a, b) => counts[a] >= counts[b] ? a : b);
+    try {
+      if (aiAvailable) {
+        const result = await generateCalibrationSliders({
+          sign,
+          element: elementConfig.element,
+          archetype: signArchetype,
+        });
+        const aiSliders: CalibrationSlider[] = result.sliders.map((s, i) => ({
+          id: `s${i}`,
+          ...s,
+        }));
+        setSliders(aiSliders);
+        setSliderValues(Object.fromEntries(aiSliders.map((s) => [s.id, 50])));
+        setSlidersLoading(false);
+        return;
+      }
+    } catch (err) {
+      console.warn('AI slider generation failed, using fallbacks:', err);
+      setAiAvailable(false);
+    }
 
-    // 3. Construct Title
-    const element = user.elementConfig.element as keyof typeof ARCHETYPE_DICTIONARY.adjectives;
-    const adj = ARCHETYPE_DICTIONARY.adjectives[element][polarity as keyof typeof ARCHETYPE_DICTIONARY.adjectives[typeof element]];
-    const noun = ARCHETYPE_DICTIONARY.nouns[roleKey as keyof typeof ARCHETYPE_DICTIONARY.nouns];
+    // Fallback to hardcoded sliders
+    const fallback = elementConfig.sliders;
+    const fallbackSliders: CalibrationSlider[] = fallback.map((s) => ({
+      id: s.id,
+      label: s.label,
+      left: s.left,
+      right: s.right,
+      leftPlanet: s.leftPlanet,
+      rightPlanet: s.rightPlanet,
+    }));
+    setSliders(fallbackSliders);
+    setSliderValues(Object.fromEntries(fallbackSliders.map((s) => [s.id, 50])));
+    setSlidersLoading(false);
+  }, [aiAvailable, sign, elementConfig, signArchetype]);
 
-    // 4. Construct Description
-    const desc = ARCHETYPE_DICTIONARY.descriptions[roleKey as keyof typeof ARCHETYPE_DICTIONARY.descriptions];
+  const transitionToPhase3 = useCallback(async () => {
+    setQuestionsLoading(true);
+    setStep(2);
 
-    setArchetype({
-      title: `The ${adj} ${noun}`,
-      desc: desc
-    });
-  };
+    const currentVector = computeVibeVector(elementConfig.element, sliders, sliderValues, [], []);
 
-  // --- LOGIC: Event Handlers ---
+    try {
+      if (aiAvailable) {
+        const result = await generateBinaryQuestions({
+          sign,
+          element: elementConfig.element,
+          archetype: signArchetype,
+          currentVibeVector: currentVector,
+          previousQuestions: [],
+          batchSize: BATCH_SIZE,
+        });
+        setBinaryQuestions(result.questions);
+        setCurrentQuestionIndex(0);
+        setQuestionsLoading(false);
+        return;
+      }
+    } catch (err) {
+      console.warn('AI binary question generation failed, using fallbacks:', err);
+      setAiAvailable(false);
+    }
+
+    // Fallback
+    const fallback = FALLBACK_BINARY[elementKey] || FALLBACK_BINARY.air;
+    setBinaryQuestions(fallback);
+    setCurrentQuestionIndex(0);
+    setQuestionsLoading(false);
+  }, [aiAvailable, sign, elementConfig, signArchetype, sliders, sliderValues, elementKey, FALLBACK_BINARY]);
+
+  const fetchMoreQuestions = useCallback(async () => {
+    const currentVector = computeVibeVector(elementConfig.element, sliders, sliderValues, binaryAnswers, binaryQuestions);
+    const previousTexts = binaryQuestions.map((q) => q.question);
+
+    setQuestionsLoading(true);
+    try {
+      if (aiAvailable) {
+        const result = await generateBinaryQuestions({
+          sign,
+          element: elementConfig.element,
+          archetype: signArchetype,
+          currentVibeVector: currentVector,
+          previousQuestions: previousTexts,
+          batchSize: BATCH_SIZE,
+        });
+        setBinaryQuestions((prev) => [...prev, ...result.questions]);
+        setQuestionsLoading(false);
+        return;
+      }
+    } catch (err) {
+      console.warn('AI follow-up questions failed:', err);
+      setAiAvailable(false);
+    }
+
+    // If we can't get more, force convergence
+    setQuestionsLoading(false);
+    finalize();
+  }, [aiAvailable, sign, elementConfig, signArchetype, sliders, sliderValues, binaryAnswers, binaryQuestions]);
+
+  // ==========================================
+  // CONVERGENCE & FINALIZATION
+  // ==========================================
+
+  const finalize = useCallback(() => {
+    const vector = computeVibeVector(elementConfig.element, sliders, sliderValues, binaryAnswers, binaryQuestions);
+    const dominant = getDominantPlanet(vector);
+
+    // Determine polarity from dominant planet type
+    const introspective: PlanetKey[] = ['moon', 'saturn'];
+    const expressive: PlanetKey[] = ['mars', 'mercury', 'venus'];
+    let polarity = 'balanced';
+    if (introspective.includes(dominant)) polarity = 'inward';
+    if (expressive.includes(dominant) && vector[dominant] > 0.25) polarity = 'outward';
+
+    const element = elementConfig.element as keyof typeof ARCHETYPE_DICTIONARY.adjectives;
+    const adj = ARCHETYPE_DICTIONARY.adjectives[element]?.[polarity as 'inward' | 'balanced' | 'outward'] || 'Luminous';
+    const noun = ARCHETYPE_DICTIONARY.nouns[dominant] || 'Seeker';
+    const desc = ARCHETYPE_DICTIONARY.descriptions[dominant] || 'Your path unfolds uniquely.';
+
+    setArchetype({ title: `The ${adj} ${noun}`, desc });
+
+    // Store results
+    sessionStorage.setItem('vibeVector', JSON.stringify(vector));
+    sessionStorage.setItem('archetype', `The ${adj} ${noun}`);
+
+    setStep(3);
+  }, [elementConfig, sliders, sliderValues, binaryAnswers, binaryQuestions, ARCHETYPE_DICTIONARY]);
+
+  const handleBinaryAnswer = useCallback(
+    (chosen: 'A' | 'B') => {
+      const newAnswer: BinaryAnswer = { questionIndex: currentQuestionIndex, chosen };
+      const updatedAnswers = [...binaryAnswers, newAnswer];
+      setBinaryAnswers(updatedAnswers);
+
+      const totalAnswered = updatedAnswers.length;
+      const vector = computeVibeVector(elementConfig.element, sliders, sliderValues, updatedAnswers, binaryQuestions);
+      const stddev = vibeVectorStdDev(vector);
+
+      // Check convergence
+      if (totalAnswered >= MIN_QUESTIONS && stddev >= CONVERGENCE_THRESHOLD) {
+        setTimeout(() => finalize(), 600);
+        return;
+      }
+
+      // Hit max questions
+      if (totalAnswered >= MAX_QUESTIONS) {
+        setTimeout(() => finalize(), 600);
+        return;
+      }
+
+      // More questions in current batch
+      const nextIndex = currentQuestionIndex + 1;
+      if (nextIndex < binaryQuestions.length) {
+        setTimeout(() => setCurrentQuestionIndex(nextIndex), 600);
+        return;
+      }
+
+      // Need another batch
+      setTimeout(() => {
+        setCurrentQuestionIndex(nextIndex);
+        fetchMoreQuestions();
+      }, 600);
+    },
+    [currentQuestionIndex, binaryAnswers, binaryQuestions, elementConfig, sliders, sliderValues, finalize, fetchMoreQuestions]
+  );
+
+  // ==========================================
+  // HOLD INTERACTION (Phase 2)
+  // ==========================================
+
   const startHold = () => {
     if (holdInterval.current) return;
     holdInterval.current = setInterval(() => {
-      setHoldProgress(prev => {
+      setHoldProgress((prev) => {
         if (prev >= 100) {
           clearInterval(holdInterval.current as NodeJS.Timeout);
-          handleNext();
+          transitionToPhase3();
           return 0;
         }
-        return prev + 1.5; // Slightly slower for "Friction"
+        return prev + 1.5;
       });
     }, 20);
   };
 
   const endHold = () => {
-    if (holdInterval.current) {
-      clearInterval(holdInterval.current);
-    }
+    if (holdInterval.current) clearInterval(holdInterval.current);
     holdInterval.current = null;
     setHoldProgress(0);
   };
 
-  useEffect(() => {
-    if (user.birthDate) {
-      const sign = getZodiacSign(user.birthDate);
-      if (sign) {
-        const config = getElement(sign);
-        setUser(u => ({ ...u, sign, elementConfig: config }));
-      }
-    }
-  }, [user.birthDate, getElement]);
-
-  const handleNext = () => {
-    if (step === 2) {
-      calculateResult();
-    }
-    setStep(s => s + 1);
-  };
-
-  const enterTheEther = () => {
-    const vibeVector = calculateVibeVector();
-    sessionStorage.setItem('vibeVector', JSON.stringify(vibeVector));
-    sessionStorage.setItem('archetype', archetype.title);
-    router.push(`/dashboard`);
-  };
-
   const reset = () => {
     setStep(0);
-    setUser({
-      birthDate: "", birthTime: "",
-      sign: "", elementConfig: ZODIAC_DATA.air,
-      sliders: { s1: 50, s2: 50, s3: 50 },
-      mc: { q1: "", q2: "", q3: "" }
-    });
+    setBirthDate('');
+    setBirthTime('');
+    setSign('');
+    setSignArchetype('');
+    setElementKey('air');
+    setSliders([]);
+    setSliderValues({});
+    setBinaryQuestions([]);
+    setBinaryAnswers([]);
+    setCurrentQuestionIndex(0);
+    setAiAvailable(true);
+    setArchetype({ title: '', desc: '' });
   };
 
   // ==========================================
   // 4. RENDER PHASES
   // ==========================================
+
+  const renderLoading = (message: string) => (
+    <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center justify-center gap-4 py-16">
+      <Sparkles className="w-8 h-8 text-stone-400 animate-pulse" />
+      <p className="text-stone-500 font-serif italic text-sm">{message}</p>
+    </motion.div>
+  );
 
   const renderPhase1 = () => (
     <motion.div key="p1" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1 }} className="space-y-12">
@@ -225,16 +411,22 @@ export default function CalibrationPage() {
       <div className="space-y-8 px-4 max-w-xs mx-auto">
         <div className="group relative">
           <label className="text-[10px] font-bold tracking-[0.2em] text-stone-400 absolute -top-4 left-0 uppercase">{t('calibration.phase1.dateOfArrival') as string}</label>
-          <input type="date" className="w-full bg-transparent border-b border-stone-300 py-2 text-stone-800 font-serif text-xl focus:outline-none focus:border-stone-500 transition-colors text-center"
-            onChange={(e) => setUser({ ...user, birthDate: e.target.value })}
+          <input
+            type="date"
+            value={birthDate}
+            className="w-full bg-transparent border-b border-stone-300 py-2 text-stone-800 font-serif text-xl focus:outline-none focus:border-stone-500 transition-colors text-center"
+            onChange={(e) => setBirthDate(e.target.value)}
           />
         </div>
 
         <div className="grid grid-cols-2 gap-8">
           <div className="group relative">
             <label className="text-[10px] font-bold tracking-[0.2em] text-stone-400 absolute -top-4 left-0 uppercase">{t('calibration.phase1.moment') as string}</label>
-            <input type="time" className="w-full bg-transparent border-b border-stone-300 py-2 text-stone-800 font-serif text-lg focus:outline-none focus:border-stone-500 transition-colors text-center"
-              onChange={(e) => setUser({ ...user, birthTime: e.target.value })}
+            <input
+              type="time"
+              value={birthTime}
+              className="w-full bg-transparent border-b border-stone-300 py-2 text-stone-800 font-serif text-lg focus:outline-none focus:border-stone-500 transition-colors text-center"
+              onChange={(e) => setBirthTime(e.target.value)}
             />
           </div>
           <div className="group relative">
@@ -247,7 +439,7 @@ export default function CalibrationPage() {
       </div>
 
       <div className="pt-8 flex justify-center">
-        <button disabled={!user.birthDate} onClick={handleNext} className="group flex flex-col items-center gap-3 text-stone-400 hover:text-stone-800 transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
+        <button disabled={!birthDate} onClick={transitionToPhase2} className="group flex flex-col items-center gap-3 text-stone-400 hover:text-stone-800 transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
           <span className="text-[10px] tracking-[0.3em] uppercase font-medium">{t('calibration.phase1.beginAlignment') as string}</span>
           <Feather size={20} className="group-hover:-translate-y-1 transition-transform duration-700 ease-out" />
         </button>
@@ -258,60 +450,69 @@ export default function CalibrationPage() {
   const renderPhase2 = () => (
     <motion.div key="p2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1 }} className="space-y-12">
       <div className="text-center space-y-3">
-        <h2 className="text-2xl font-serif text-stone-800">{t('calibration.phase2.reflectingNature', { sign: user.sign }) as string}</h2>
+        <h2 className="text-2xl font-serif text-stone-800">{t('calibration.phase2.reflectingNature', { sign }) as string}</h2>
         <p className="text-stone-500 text-xs leading-relaxed max-w-xs mx-auto">
           {t('calibration.phase2.elementEnergyPre') as string}
-          <span className={`font-semibold ${user.elementConfig.accent}`}>
-            {user.elementConfig.element}
-          </span>
+          <span className={`font-semibold ${elementConfig.accent}`}>{elementConfig.element}</span>
           {t('calibration.phase2.elementEnergyPost') as string}
           <br />
           {t('calibration.phase2.elementEnergyFinal') as string}
         </p>
       </div>
 
-      <div className="space-y-12 px-2">
-        {user.elementConfig.sliders.map((s: Slider) => (
-          <div key={s.id} className="space-y-5">
-            <p className="text-center font-serif text-lg text-stone-700">{s.label}</p>
-            <div className="flex items-center gap-4 text-[9px] tracking-[0.15em] text-stone-400 uppercase font-bold">
-              <span className="flex-1 text-right transition-colors duration-300" style={{ color: user.sliders[s.id as keyof typeof user.sliders] < 40 ? '#44403C' : '' }}>{s.left}</span>
-
-              <input
-                type="range" min="0" max="100" defaultValue="50"
-                onChange={(e) => setUser(u => ({ ...u, sliders: { ...u.sliders, [s.id]: parseInt(e.target.value) } }))}
-                className="w-32 h-0.5 bg-stone-300 rounded-lg appearance-none cursor-pointer accent-stone-700 hover:accent-stone-900"
-              />
-
-              <span className="flex-1 text-left transition-colors duration-300" style={{ color: user.sliders[s.id as keyof typeof user.sliders] > 60 ? '#44403C' : '' }}>{s.right}</span>
-            </div>
+      {slidersLoading ? (
+        renderLoading('Consulting the stars...')
+      ) : (
+        <>
+          <div className="space-y-12 px-2">
+            {sliders.map((s) => (
+              <div key={s.id} className="space-y-5">
+                <p className="text-center font-serif text-lg text-stone-700">{s.label}</p>
+                <div className="flex items-center gap-4 text-[9px] tracking-[0.15em] text-stone-400 uppercase font-bold">
+                  <span className="flex-1 text-right transition-colors duration-300" style={{ color: (sliderValues[s.id] ?? 50) < 40 ? '#44403C' : '' }}>
+                    {s.left}
+                  </span>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={sliderValues[s.id] ?? 50}
+                    onChange={(e) => setSliderValues((prev) => ({ ...prev, [s.id]: parseInt(e.target.value) }))}
+                    className="w-32 h-0.5 bg-stone-300 rounded-lg appearance-none cursor-pointer accent-stone-700 hover:accent-stone-900"
+                  />
+                  <span className="flex-1 text-left transition-colors duration-300" style={{ color: (sliderValues[s.id] ?? 50) > 60 ? '#44403C' : '' }}>
+                    {s.right}
+                  </span>
+                </div>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
 
-      <div className="pt-6 flex flex-col items-center gap-6">
-        <div
-          className="relative cursor-pointer touch-none select-none"
-          onMouseDown={startHold} onMouseUp={endHold} onMouseLeave={endHold}
-          onTouchStart={startHold} onTouchEnd={endHold}
-        >
-          <svg className="w-20 h-20 transform -rotate-90">
-            <circle cx="40" cy="40" r="38" stroke="#E7E5E4" strokeWidth="1" fill="none" />
-            <circle cx="40" cy="40" r="38" stroke="#44403C" strokeWidth="2" fill="none"
-              strokeDasharray="238"
-              strokeDashoffset={238 - (238 * holdProgress) / 100}
-              className="transition-all duration-75"
-            />
-          </svg>
-          <Fingerprint size={28} strokeWidth={1} className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 ${holdProgress > 0 ? 'text-stone-800 scale-110' : 'text-stone-300'} transition-all duration-500`} />
-        </div>
-        <p className="text-[10px] tracking-[0.25em] text-stone-400 uppercase animate-pulse">{t('calibration.phase2.holdToSeal') as string}</p>
-      </div>
+          <div className="pt-6 flex flex-col items-center gap-6">
+            <div
+              className="relative cursor-pointer touch-none select-none"
+              onMouseDown={startHold}
+              onMouseUp={endHold}
+              onMouseLeave={endHold}
+              onTouchStart={startHold}
+              onTouchEnd={endHold}
+            >
+              <svg className="w-20 h-20 transform -rotate-90">
+                <circle cx="40" cy="40" r="38" stroke="#E7E5E4" strokeWidth="1" fill="none" />
+                <circle cx="40" cy="40" r="38" stroke="#44403C" strokeWidth="2" fill="none" strokeDasharray="238" strokeDashoffset={238 - (238 * holdProgress) / 100} className="transition-all duration-75" />
+              </svg>
+              <Fingerprint size={28} strokeWidth={1} className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 ${holdProgress > 0 ? 'text-stone-800 scale-110' : 'text-stone-300'} transition-all duration-500`} />
+            </div>
+            <p className="text-[10px] tracking-[0.25em] text-stone-400 uppercase animate-pulse">{t('calibration.phase2.holdToSeal') as string}</p>
+          </div>
+        </>
+      )}
     </motion.div>
   );
 
   const renderPhase3 = () => {
-    const questions = ALL_MC_QUESTIONS[user.elementConfig.element.toLowerCase()] || ALL_MC_QUESTIONS['air'];
+    const currentQ = binaryQuestions[currentQuestionIndex];
+    const answeredCount = binaryAnswers.length;
 
     return (
       <motion.div key="p3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1 }} className="space-y-10">
@@ -320,104 +521,106 @@ export default function CalibrationPage() {
           <p className="text-stone-400 text-xs tracking-widest uppercase">{t('calibration.phase3.subtitle') as string}</p>
         </div>
 
-        <div className="space-y-8">
-          {questions.map((q: MCQuestion) => (
-            <div key={q.id} className="space-y-4">
-              <p className="text-stone-800 font-serif text-lg text-center leading-tight">{q.text}</p>
-              <div className="grid grid-cols-1 gap-3">
-                {q.options.map((opt) => (
-                  <button key={opt.val}
-                    onClick={() => {
-                      setUser(u => ({ ...u, mc: { ...u.mc, [q.id]: opt.val } }));
-                      if (Object.values({ ...user.mc, [q.id]: opt.val }).every(Boolean)) {
-                        setTimeout(() => handleNext(), 1200);
-                      }
-                    }}
-                    className={`
-                    group flex items-center w-full py-3 px-4 text-sm font-sans tracking-wide transition-all border-l-2 
-                    ${user.mc[q.id as keyof typeof user.mc] === opt.val
-                        ? "border-stone-800 text-stone-900 bg-white/40 shadow-sm translate-x-1"
-                        : "border-stone-200 text-stone-400 hover:border-stone-400 hover:text-stone-600 hover:bg-white/20"} 
-                    text-left relative overflow-hidden`}
-                  >
-                    <span className={`text-[10px] font-bold mr-3 w-4 ${user.mc[q.id as keyof typeof user.mc] === opt.val ? 'text-stone-800' : 'text-stone-300'}`}>{opt.val}</span>
-                    {opt.text}
-                  </button>
+        {questionsLoading || !currentQ ? (
+          renderLoading(t('calibration.phase3.loading') as string)
+        ) : (
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`q-${currentQuestionIndex}`}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.5 }}
+              className="space-y-8"
+            >
+              <p className="text-stone-800 font-serif text-xl text-center leading-relaxed px-4">{currentQ.question}</p>
+
+              <div className="grid grid-cols-1 gap-4 px-2">
+                <button
+                  onClick={() => handleBinaryAnswer('A')}
+                  className="group w-full py-5 px-6 text-left font-serif text-base text-stone-600 border border-stone-200 rounded-2xl transition-all hover:border-stone-500 hover:text-stone-800 hover:bg-white/40 hover:shadow-sm hover:translate-x-1 active:scale-[0.98]"
+                >
+                  {currentQ.optionA.text}
+                </button>
+                <button
+                  onClick={() => handleBinaryAnswer('B')}
+                  className="group w-full py-5 px-6 text-left font-serif text-base text-stone-600 border border-stone-200 rounded-2xl transition-all hover:border-stone-500 hover:text-stone-800 hover:bg-white/40 hover:shadow-sm hover:translate-x-1 active:scale-[0.98]"
+                >
+                  {currentQ.optionB.text}
+                </button>
+              </div>
+
+              {/* Subtle progress dots */}
+              <div className="flex justify-center gap-1.5 pt-4">
+                {Array.from({ length: Math.min(answeredCount + 1, MAX_QUESTIONS) }).map((_, i) => (
+                  <div
+                    key={i}
+                    className={`w-1.5 h-1.5 rounded-full transition-all duration-500 ${i < answeredCount ? 'bg-stone-500' : 'bg-stone-300'}`}
+                  />
                 ))}
+              </div>
+              {answeredCount >= MIN_QUESTIONS && (
+                <p className="text-center text-[10px] tracking-[0.2em] text-stone-400 uppercase animate-pulse">
+                  {t('calibration.phase3.convergingMessage') as string}
+                </p>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        )}
+      </motion.div>
+    );
+  };
+
+  const renderResult = () => {
+    const vector = computeVibeVector(elementConfig.element, sliders, sliderValues, binaryAnswers, binaryQuestions);
+    const planets = Object.entries(vector) as [PlanetKey, number][];
+    const maxVal = Math.max(...planets.map(([, v]) => v));
+
+    return (
+      <motion.div key="p4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1 }} className="space-y-8 w-full">
+        <div className="text-center space-y-4">
+          <div className="inline-block px-4 py-1 border border-stone-800/20 rounded-full text-[9px] tracking-[0.25em] uppercase text-stone-600 mb-2 bg-white/20 backdrop-blur-sm">
+            {t('calibration.result.analysisComplete') as string}
+          </div>
+          <h2 className="text-4xl md:text-5xl font-serif text-stone-800 leading-tight">{archetype.title}</h2>
+          <div className="flex justify-center items-center gap-2 text-stone-500 text-[10px] tracking-[0.2em] uppercase">
+            <span>{sign}</span>
+            <span className="text-stone-300">&bull;</span>
+            <span>{elementConfig.element}</span>
+          </div>
+        </div>
+
+        {/* Vibe vector visualization */}
+        <div className="space-y-3 px-4 max-w-xs mx-auto">
+          {planets.map(([planet, val]) => (
+            <div key={planet} className="flex items-center gap-3">
+              <span className="text-[9px] tracking-[0.15em] text-stone-400 uppercase font-bold w-16 text-right">{planet}</span>
+              <div className="flex-1 h-1.5 bg-stone-200 rounded-full overflow-hidden">
+                <motion.div
+                  className={`h-full rounded-full ${elementConfig.bgAccent}`}
+                  initial={{ width: '0%' }}
+                  animate={{ width: `${maxVal > 0 ? (val / maxVal) * 100 : 0}%` }}
+                  transition={{ duration: 1, delay: 0.3 }}
+                />
               </div>
             </div>
           ))}
         </div>
-        <div className="pt-8 flex justify-center h-16">
-          {(!user.mc.q1 || !user.mc.q2 || !user.mc.q3) &&
-            <button disabled className="text-[10px] tracking-[0.3em] uppercase text-stone-400">
-              {t('calibration.phase3.revealPattern') as string}
-            </button>
-          }
+
+        <div className="text-center max-w-sm mx-auto space-y-8">
+          <p className="font-serif text-lg leading-relaxed text-stone-700 italic">{archetype.desc}</p>
+          <button onClick={() => router.push('/dashboard')} className="border border-stone-800 text-stone-800 rounded-full px-6 py-2 text-sm font-bold tracking-widest hover:bg-stone-800 hover:text-white transition-colors">
+            {t('calibration.result.enterTheEther') as string}
+          </button>
+          <div className="h-px w-12 bg-stone-300 mx-auto" />
+          <button onClick={reset} className="flex items-center justify-center gap-2 mx-auto text-stone-400 hover:text-stone-600 transition-colors">
+            <RefreshCw size={14} />
+            <span className="text-xs">{t('calibration.result.startOver') as string}</span>
+          </button>
         </div>
       </motion.div>
-    )
+    );
   };
-
-  const renderResult = () => (
-    <motion.div key="p4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1 }} className="space-y-8 w-full">
-      <div className="text-center space-y-4">
-        <div className="inline-block px-4 py-1 border border-stone-800/20 rounded-full text-[9px] tracking-[0.25em] uppercase text-stone-600 mb-2 bg-white/20 backdrop-blur-sm">
-          {t('calibration.result.analysisComplete') as string}
-        </div>
-        <h2 className="text-4xl md:text-5xl font-serif text-stone-800 leading-tight">{archetype.title}</h2>
-        <div className="flex justify-center items-center gap-2 text-stone-500 text-[10px] tracking-[0.2em] uppercase">
-          <span>{user.sign}</span>
-          <span className="text-stone-300">•</span>
-          <span>{user.elementConfig.element}</span>
-        </div>
-      </div>
-
-      {/* Dynamic Generative Visual */}
-      <div className="relative w-64 h-64 mx-auto my-8 group">
-        <div className="absolute inset-0 border border-stone-400/30 rounded-full scale-90 animate-pulse-slow"></div>
-        <div className="absolute inset-0 border border-stone-400/10 rounded-full scale-110"></div>
-
-        <svg viewBox="0 0 100 100" className="absolute top-0 left-0 w-full h-full drop-shadow-xl transition-all duration-1000 ease-out">
-          {/* Background Element Triangle */}
-          <polygon points="50,15 85,80 15,80" fill="none" stroke="#A8A29E" strokeWidth="0.5" opacity="0.3" />
-
-          {/* User Data Shape */}
-          <polygon
-            points={`50,${100 - user.sliders.s1} ${user.sliders.s2},90 90,${user.sliders.s3}`}
-            fill="currentColor"
-            className={`${user.elementConfig.accent} opacity-20`}
-          />
-          <polygon
-            points={`50,${100 - user.sliders.s1} ${user.sliders.s2},90 90,${user.sliders.s3}`}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1"
-            className={user.elementConfig.accent}
-          />
-
-          {/* Vertices */}
-          <circle cx="50" cy={100 - user.sliders.s1} r="2" className={`${user.elementConfig.accent} fill-current`} />
-          <circle cx={user.sliders.s2} cy="90" r="2" className={`${user.elementConfig.accent} fill-current`} />
-          <circle cx="90" cy={user.sliders.s3} r="2" className={`${user.elementConfig.accent} fill-current`} />
-        </svg>
-      </div>
-
-      <div className="text-center max-w-sm mx-auto space-y-8">
-        <p className="font-serif text-lg leading-relaxed text-stone-700 italic">
-          {t('calibration.result.unlockCosmos') as string}
-        </p>
-        <button onClick={enterTheEther} className="border border-stone-800 text-stone-800 rounded-full px-6 py-2 text-sm font-bold tracking-widest hover:bg-stone-800 hover:text-white transition-colors">
-          {t('calibration.result.enterTheEther') as string}
-        </button>
-        <div className="h-px w-12 bg-stone-300 mx-auto"></div>
-        <button onClick={reset} className="flex items-center justify-center gap-2 mx-auto text-stone-400 hover:text-stone-600 transition-colors">
-          <RefreshCw size={14} />
-          <span className="text-xs">{t('calibration.result.startOver') as string}</span>
-        </button>
-      </div>
-    </motion.div>
-  );
 
   const renderContent = () => {
     switch (step) {
@@ -427,23 +630,21 @@ export default function CalibrationPage() {
       case 3: return renderResult();
       default: return null;
     }
-  }
+  };
 
   return (
-    <main className={`min-h-screen w-full bg-gradient-to-br ${user.elementConfig.theme} flex items-center justify-center p-6 font-sans transition-colors duration-1000`}>
+    <main className={`min-h-screen w-full bg-gradient-to-br ${elementConfig.theme} flex items-center justify-center p-6 font-sans transition-colors duration-1000`}>
       <div className="w-full max-w-lg bg-white/30 backdrop-blur-2xl border border-white/40 rounded-3xl p-4 md:p-8 shadow-2xl overflow-hidden relative">
         <div className="absolute top-0 left-0 w-full h-1">
           <motion.div
-            className={`h-full ${user.elementConfig.bgAccent}`}
+            className={`h-full ${elementConfig.bgAccent}`}
             initial={{ width: '0%' }}
             animate={{ width: `${(step / 3) * 100}%` }}
-            transition={{ duration: 0.7, ease: "easeInOut" }}
+            transition={{ duration: 0.7, ease: 'easeInOut' }}
           />
         </div>
 
-        <AnimatePresence mode="wait">
-          {renderContent()}
-        </AnimatePresence>
+        <AnimatePresence mode="wait">{renderContent()}</AnimatePresence>
       </div>
     </main>
   );

@@ -32,4 +32,32 @@ export type Post = {
   };
 };
 
+export type PlanetKey = keyof VibeVector;
+
+export type CalibrationSlider = {
+  id: string;
+  label: string;
+  left: string;
+  right: string;
+  leftPlanet: PlanetKey;
+  rightPlanet: PlanetKey;
+};
+
+export type BinaryOption = {
+  text: string;
+  planet: PlanetKey;
+  weight: number;
+};
+
+export type BinaryQuestion = {
+  question: string;
+  optionA: BinaryOption;
+  optionB: BinaryOption;
+};
+
+export type BinaryAnswer = {
+  questionIndex: number;
+  chosen: 'A' | 'B';
+};
+
 export type { SessionInfo as Session } from '@/lib/session-context';
