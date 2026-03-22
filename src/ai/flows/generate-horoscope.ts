@@ -23,6 +23,8 @@ export type GenerateHoroscopeInput = z.infer<typeof GenerateHoroscopeInputSchema
 const GenerateHoroscopeOutputSchema = z.object({
   horoscope: z.string().describe('A 2-3 sentence daily horoscope based on the vibe of the feed.'),
   theme: z.string().describe('A 1-3 word theme for the day (e.g. "Creative Chaos", "Quiet Reflection").'),
+  mantra: z.string().describe('A short mantra for the day (3-7 words, e.g. "Embrace the chaos within", "Let stillness speak").'),
+  luckyPlanet: z.enum(['mars', 'venus', 'mercury', 'moon', 'saturn']).describe('The planet most active in today\'s cosmic weather based on the feed atmosphere.'),
 });
 
 export type GenerateHoroscopeOutput = z.infer<typeof GenerateHoroscopeOutputSchema>;
@@ -59,10 +61,14 @@ const prompt = ai.definePrompt({
   - If the posts are chaotic, advise on how to navigate chaos.
   - If the posts are calm, advise on how to use the peace.
   - Use the vibe vector to tailor the message (e.g. if Mars is high, focus on action; if Moon is high, focus on emotion).
+  - Generate a short mantra (3-7 words) that captures the day's energy.
+  - Identify which planet is most active today based on the feed atmosphere.
 
   Output Format:
   - horoscope: The text of the horoscope.
-  - theme: A short theme title.
+  - theme: A short theme title (1-3 words).
+  - mantra: A short mantra for the day (3-7 words).
+  - luckyPlanet: The most active planet today (mars, venus, mercury, moon, or saturn).
   `,
 });
 
@@ -81,7 +87,9 @@ const generateHoroscopeFlow = ai.defineFlow(
       // Fallback in case of AI failure
       return {
         horoscope: "The stars are clouded today. Trust your intuition and proceed with kindness.",
-        theme: "Obscured Destiny"
+        theme: "Obscured Destiny",
+        mantra: "Trust the unseen path",
+        luckyPlanet: 'moon' as const,
       };
     }
   }

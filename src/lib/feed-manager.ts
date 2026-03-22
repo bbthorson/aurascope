@@ -16,6 +16,9 @@ interface AggregateOptions {
     useCursors?: boolean;
 }
 
+// Public API agent for fetching public feeds (avoids PDS proxy issues)
+const publicAgent = new Agent({ service: 'https://public.api.bsky.app' });
+
 export class FeedManager {
     private agent: Agent;
     private cursors: Map<string, string> = new Map();
@@ -43,13 +46,13 @@ export class FeedManager {
             }
             const timelinePromise = this.agent.app.bsky.feed.getTimeline(timelineParams);
 
-            // 2. Fetch Cohort Feeds
+            // 2. Fetch Cohort Feeds (use public API to avoid PDS proxy issues)
             const cohortPromises = cohortFeeds.map(uri => {
                 const feedParams: any = { feed: uri, limit: halfLimit };
                 if (useCursors && this.cursors.has(uri)) {
                     feedParams.cursor = this.cursors.get(uri);
                 }
-                return this.agent.app.bsky.feed.getFeed(feedParams)
+                return publicAgent.app.bsky.feed.getFeed(feedParams)
                     .then(res => {
                         if (useCursors && res.data.cursor) {
                             this.cursors.set(uri, res.data.cursor);

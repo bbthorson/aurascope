@@ -1,34 +1,35 @@
 'use client';
 
 import { Suspense, useEffect, useRef } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useSession } from '@/lib/session-context';
-import { useToast } from '@/hooks/use-toast';
 import { Sparkles } from 'lucide-react';
 
 function OAuthCallbackContent() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const { handleOAuthCallback } = useSession();
-  const { toast } = useToast();
-  const processed = useRef(false);
+  const { session } = useSession();
+  const redirected = useRef(false);
 
+  // SessionProvider's init() already processes the OAuth callback automatically.
+  // We just wait for the session to appear, then redirect.
   useEffect(() => {
-    if (processed.current) return;
-    processed.current = true;
+    if (redirected.current) return;
+    if (session) {
+      redirected.current = true;
+      router.replace('/aurascope');
+    }
+  }, [session, router]);
 
-    handleOAuthCallback(searchParams)
-      .then(() => router.replace('/horoscope'))
-      .catch((error) => {
-        console.error('OAuth callback failed:', error);
-        toast({
-          variant: 'destructive',
-          title: 'Authentication Failed',
-          description: 'Could not complete the handshake with Bluesky.',
-        });
+  // Timeout fallback: if no session after 10s, redirect to login
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (!redirected.current) {
+        redirected.current = true;
         router.replace('/login');
-      });
-  }, [handleOAuthCallback, router, searchParams, toast]);
+      }
+    }, 10000);
+    return () => clearTimeout(timeout);
+  }, [router]);
 
   return (
     <div className="min-h-screen w-full flex flex-col items-center justify-center bg-background text-primary gap-4">

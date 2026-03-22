@@ -112,6 +112,30 @@ export async function readTodayHoroscope(agent: Agent, did: string): Promise<Hor
   }
 }
 
+export async function listHoroscopes(agent: Agent, did: string, limit = 10): Promise<HoroscopeEntry[]> {
+  try {
+    const { data } = await agent.com.atproto.repo.listRecords({
+      repo: did,
+      collection: COLLECTIONS.horoscope,
+      limit,
+      reverse: true,
+    });
+
+    return data.records.map(record => {
+      const val = record.value as Record<string, unknown>;
+      return {
+        rkey: record.uri.split('/').pop()!,
+        horoscope: val.horoscope as string,
+        theme: val.theme as string,
+        vibeSnapshot: val.vibeSnapshot as VibeVector | undefined,
+        createdAt: val.createdAt as string,
+      };
+    });
+  } catch {
+    return [];
+  }
+}
+
 // --- Grimoire ---
 
 export type GrimoireEntry = {

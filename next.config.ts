@@ -37,6 +37,14 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      { source: '/dashboard', destination: '/feed', permanent: true },
+      { source: '/horoscope', destination: '/aurascope', permanent: true },
+      { source: '/grimoire', destination: '/profile', permanent: true },
+      { source: '/settings', destination: '/profile', permanent: true },
+    ];
+  },
   async headers() {
     return [
       {
@@ -56,7 +64,7 @@ const nextConfig: NextConfig = {
           },
           {
             key: 'Content-Security-Policy',
-            value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://placehold.co https://images.unsplash.com https://picsum.photos https://cdn.bsky.app https://av-cdn.bsky.app; connect-src 'self' https://bsky.social https://*.bsky.social https://*.bsky.network https://plc.directory https://public.api.bsky.app; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none';",
+            value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://placehold.co https://images.unsplash.com https://picsum.photos https://cdn.bsky.app https://av-cdn.bsky.app; connect-src 'self' https://bsky.social https://*.bsky.social https://*.bsky.network https://*.host.bsky.network https://plc.directory https://public.api.bsky.app; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none';",
           },
           {
             key: 'Permissions-Policy',

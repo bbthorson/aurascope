@@ -11,7 +11,7 @@ import { memo } from 'react';
 
 interface MiniTarotCardProps {
     post: Post;
-    onRemove: (post: Post) => void;
+    onRemove?: (post: Post) => void;
 }
 
 function MiniTarotCard({ post, onRemove }: MiniTarotCardProps) {
@@ -100,22 +100,24 @@ function MiniTarotCard({ post, onRemove }: MiniTarotCardProps) {
                     </TooltipContent>
                 </Tooltip>
 
-                <Tooltip>
-                    <TooltipTrigger asChild>
-                        <Button
-                            onClick={() => onRemove(post)}
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7 text-muted-foreground hover:text-red-400 hover:bg-red-500/10"
-                            aria-label="Remove from Grimoire"
-                        >
-                            <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                        <p>Remove from Grimoire</p>
-                    </TooltipContent>
-                </Tooltip>
+                {onRemove && (
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button
+                                onClick={() => onRemove(post)}
+                                variant="ghost"
+                                size="icon"
+                                className="h-7 w-7 text-muted-foreground hover:text-red-400 hover:bg-red-500/10"
+                                aria-label="Remove from Grimoire"
+                            >
+                                <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>Remove from Grimoire</p>
+                        </TooltipContent>
+                    </Tooltip>
+                )}
             </div>
         </Card>
     );

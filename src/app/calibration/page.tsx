@@ -609,7 +609,7 @@ export default function CalibrationPage() {
 
         <div className="text-center max-w-sm mx-auto space-y-8">
           <p className="font-serif text-lg leading-relaxed text-foreground/80 italic">{archetype.desc}</p>
-          <button onClick={() => router.push('/dashboard')} className="border border-accent text-accent rounded-full px-6 py-2 text-sm font-bold tracking-widest hover:bg-accent hover:text-accent-foreground transition-colors">
+          <button onClick={() => router.push('/aurascope')} className="border border-accent text-accent rounded-full px-6 py-2 text-sm font-bold tracking-widest hover:bg-accent hover:text-accent-foreground transition-colors">
             {t('calibration.result.enterTheEther') as string}
           </button>
           <div className="h-px w-12 bg-border mx-auto" />

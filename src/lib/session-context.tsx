@@ -19,7 +19,6 @@ type SessionContextType = {
   session: SessionInfo | undefined;
   agent: Agent | undefined;
   oauthSignIn: (handle: string) => Promise<void>;
-  handleOAuthCallback: (params: URLSearchParams) => Promise<void>;
   logout: () => Promise<void>;
 };
 
@@ -27,7 +26,6 @@ const SessionContext = createContext<SessionContextType>({
   session: undefined,
   agent: undefined,
   oauthSignIn: async () => {},
-  handleOAuthCallback: async () => {},
   logout: async () => {},
 });
 
@@ -37,7 +35,9 @@ async function resolveSession(agent: Agent): Promise<SessionInfo | undefined> {
   const did = agent.did;
   if (!did) return undefined;
   try {
-    const { data } = await agent.getProfile({ actor: did });
+    // Use public API for profile resolution to avoid PDS auth issues
+    const publicAgent = new Agent({ service: 'https://public.api.bsky.app' });
+    const { data } = await publicAgent.getProfile({ actor: did });
     return { did, handle: data.handle };
   } catch {
     // Fallback to DID if profile fetch fails
@@ -77,14 +77,6 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const handleOAuthCallback = useCallback(async (params: URLSearchParams) => {
-    const client = await getOAuthClient();
-    const { session: oauthSession } = await client.initCallback(params);
-    const newAgent = new Agent(oauthSession);
-    setAgent(newAgent);
-    setSession(await resolveSession(newAgent));
-  }, []);
-
   const logout = useCallback(async () => {
     if (session?.did) {
       try {
@@ -100,7 +92,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <SessionContext.Provider
-      value={{ session, agent, oauthSignIn, handleOAuthCallback, logout }}
+      value={{ session, agent, oauthSignIn, logout }}
     >
       {children}
     </SessionContext.Provider>

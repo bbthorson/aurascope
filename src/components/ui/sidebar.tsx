@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookMarked, Settings, LogOut, Orbit, Sparkles } from 'lucide-react';
+import { LogOut, Orbit, Sparkles, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useSession } from '@/lib/session-context';
@@ -19,16 +19,15 @@ const Sidebar = () => {
     }
 
     const navItems = [
-        { href: '/horoscope', icon: <Sparkles size={24} />, label: 'Horoscope' },
-        { href: '/dashboard', icon: <Orbit size={24} />, label: 'Dashboard' },
-        { href: '/grimoire', icon: <BookMarked size={24} />, label: 'Grimoire' },
-        { href: '/settings', icon: <Settings size={24} />, label: 'Settings' },
+        { href: '/aurascope', icon: <Sparkles size={24} />, label: 'Aurascope' },
+        { href: '/feed', icon: <Orbit size={24} />, label: 'Feed' },
+        { href: '/profile', icon: <User size={24} />, label: 'Profile' },
     ];
 
     return (
         <aside className="fixed inset-y-0 left-0 z-20 flex h-full w-20 flex-col items-center justify-between border-r nav-glass py-8">
             <div className="flex flex-col items-center gap-8">
-                <Link href="/dashboard">
+                <Link href="/aurascope">
                     <div className="text-2xl font-bold italic text-foreground text-glow-gold">A.</div>
                 </Link>
                 <nav className="flex flex-col items-center gap-6">

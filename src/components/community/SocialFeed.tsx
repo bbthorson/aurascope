@@ -143,7 +143,7 @@ const SocialFeedItem = memo(function SocialFeedItem({
 });
 
 // Simple Render Component for the Feed with Infinite Scroll
-const SocialFeed = memo(function SocialFeed({ posts, onInteraction }: { posts: FeedViewPost[], onInteraction?: (post: AppBskyFeedDefs.PostView, type: 'like' | 'repost' | 'reply') => void }) {
+const SocialFeed = memo(function SocialFeed({ posts, onInteraction, finite = false }: { posts: FeedViewPost[], onInteraction?: (post: AppBskyFeedDefs.PostView, type: 'like' | 'repost' | 'reply') => void, finite?: boolean }) {
     // Optimization: Render items in chunks using Intersection Observer (Infinite Scroll)
     // This reduces the initial render cost (DOM nodes + Framer Motion init) significantly
     const [visibleCount, setVisibleCount] = useState(15);
@@ -229,8 +229,8 @@ const SocialFeed = memo(function SocialFeed({ posts, onInteraction }: { posts: F
                         />
                     ))}
                 </AnimatePresence>
-                {/* Sentinel for IntersectionObserver */}
-                {visibleCount < posts.length && (
+                {/* Sentinel for IntersectionObserver (disabled in finite mode) */}
+                {!finite && visibleCount < posts.length && (
                     <div ref={onSentinelRefChange} className="h-4 w-full bg-transparent" aria-hidden="true" />
                 )}
             </div>

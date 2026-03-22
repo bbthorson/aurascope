@@ -37,7 +37,7 @@ function Login() {
     // If user is already logged in, send them to the dashboard.
     // The dashboard will handle logic for calibration if needed.
     if (session) {
-        router.replace('/horoscope');
+        router.replace('/aurascope');
     }
   }, [session, router]);
 

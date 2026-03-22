@@ -24,7 +24,6 @@ vi.mock('@/lib/atp-oauth', () => ({
 const mockClient = {
     init: vi.fn(),
     signIn: vi.fn(),
-    initCallback: vi.fn(),
     revoke: vi.fn(),
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
@@ -32,13 +31,12 @@ const mockClient = {
 
 // Test component to access context
 const TestComponent = () => {
-    const { session, oauthSignIn, logout, handleOAuthCallback } = useSession();
+    const { session, oauthSignIn, logout } = useSession();
     return (
         <div>
             <div data-testid="session-status">{session ? 'LoggedIn' : 'LoggedOut'}</div>
             <button onClick={() => oauthSignIn('test.bsky.social')}>Login</button>
             <button onClick={() => logout()}>Logout</button>
-            <button onClick={() => handleOAuthCallback(new URLSearchParams('code=123'))}>Callback</button>
         </div>
     );
 };

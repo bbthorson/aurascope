@@ -2,16 +2,16 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Orbit, BookMarked, Settings } from 'lucide-react';
+import { Sparkles, Orbit, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function BottomNav() {
   const pathname = usePathname();
 
   const navItems = [
-    { href: '/dashboard', icon: Orbit, label: 'Home' },
-    { href: '/grimoire', icon: BookMarked, label: 'Grimoire' },
-    { href: '/settings', icon: Settings, label: 'Settings' },
+    { href: '/aurascope', icon: Sparkles, label: 'Aurascope' },
+    { href: '/feed', icon: Orbit, label: 'Feed' },
+    { href: '/profile', icon: User, label: 'Profile' },
   ];
 
   return (
