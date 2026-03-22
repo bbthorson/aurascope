@@ -32,6 +32,9 @@
   "zodiac": {
     "fire": {
       "element": "Fire",
+      "theme": "from-red-950/30 to-background",
+      "accent": "text-red-400",
+      "bgAccent": "bg-red-500",
       "sliders": [
         {
           "id": "s1",
@@ -61,6 +64,9 @@
     },
     "earth": {
       "element": "Earth",
+      "theme": "from-emerald-950/30 to-background",
+      "accent": "text-emerald-400",
+      "bgAccent": "bg-emerald-500",
       "sliders": [
         {
           "id": "s1",
@@ -90,6 +96,9 @@
     },
     "air": {
       "element": "Air",
+      "theme": "from-sky-950/30 to-background",
+      "accent": "text-sky-400",
+      "bgAccent": "bg-sky-500",
       "sliders": [
         {
           "id": "s1",
@@ -119,6 +128,9 @@
     },
     "water": {
       "element": "Water",
+      "theme": "from-indigo-950/30 to-background",
+      "accent": "text-indigo-400",
+      "bgAccent": "bg-indigo-500",
       "sliders": [
         {
           "id": "s1",

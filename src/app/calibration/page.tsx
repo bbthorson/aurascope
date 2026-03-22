@@ -571,45 +571,93 @@ export default function CalibrationPage() {
     );
   };
 
+  const PLANET_COLORS: Record<PlanetKey, string> = {
+    mars: 'bg-mars',
+    venus: 'bg-venus',
+    mercury: 'bg-mercury',
+    moon: 'bg-moon',
+    saturn: 'bg-saturn',
+  };
+
+  const PLANET_LABELS: Record<PlanetKey, string> = {
+    mars: 'Mars',
+    venus: 'Venus',
+    mercury: 'Mercury',
+    moon: 'Moon',
+    saturn: 'Saturn',
+  };
+
   const renderResult = () => {
     const vector = computeVibeVector(elementConfig.element, sliders, sliderValues, binaryAnswers, binaryQuestions);
-    const planets = Object.entries(vector) as [PlanetKey, number][];
-    const maxVal = Math.max(...planets.map(([, v]) => v));
+    const planets = (Object.entries(vector) as [PlanetKey, number][]).sort((a, b) => b[1] - a[1]);
+    const dominant = planets[0];
 
     return (
-      <motion.div key="p4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1 }} className="space-y-8 w-full">
-        <div className="text-center space-y-4">
-          <div className="inline-block px-4 py-1 border border-border rounded-full text-[9px] tracking-[0.25em] uppercase text-muted-foreground mb-2 bg-white/5 backdrop-blur-sm">
+      <motion.div key="p4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.2 }} className="space-y-10 w-full">
+        <div className="text-center space-y-5">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.3, duration: 0.6 }}
+            className="inline-block px-5 py-1.5 border border-accent/30 rounded-full text-[9px] tracking-[0.25em] uppercase text-accent/80 bg-accent/5 backdrop-blur-sm"
+          >
             {t('calibration.result.analysisComplete') as string}
-          </div>
-          <h2 className="text-4xl md:text-5xl font-serif text-foreground leading-tight text-glow-gold">{archetype.title}</h2>
-          <div className="flex justify-center items-center gap-2 text-muted-foreground text-[10px] tracking-[0.2em] uppercase">
+          </motion.div>
+          <motion.h2
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6, duration: 0.8 }}
+            className="text-4xl md:text-5xl font-serif text-foreground leading-tight text-glow-gold"
+          >
+            {archetype.title}
+          </motion.h2>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.9, duration: 0.6 }}
+            className="flex justify-center items-center gap-3 text-muted-foreground text-[10px] tracking-[0.2em] uppercase"
+          >
             <span>{sign}</span>
-            <span className="text-muted-foreground/50">&bull;</span>
+            <span className="text-accent/40">&bull;</span>
             <span>{elementConfig.element}</span>
-          </div>
+          </motion.div>
         </div>
 
         {/* Vibe vector visualization */}
-        <div className="space-y-3 px-4 max-w-xs mx-auto">
-          {planets.map(([planet, val]) => (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.1, duration: 0.8 }}
+          className="space-y-3 px-4 max-w-xs mx-auto"
+        >
+          {planets.map(([planet, val], i) => (
             <div key={planet} className="flex items-center gap-3">
-              <span className="text-[9px] tracking-[0.15em] text-muted-foreground uppercase font-bold w-16 text-right">{planet}</span>
-              <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
+              <span className={`text-[9px] tracking-[0.15em] uppercase font-bold w-20 text-right ${planet === dominant[0] ? 'text-foreground' : 'text-muted-foreground'}`}>
+                {PLANET_LABELS[planet]}
+              </span>
+              <div className="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
                 <motion.div
-                  className={`h-full rounded-full ${elementConfig.bgAccent}`}
+                  className={`h-full rounded-full ${PLANET_COLORS[planet]}`}
                   initial={{ width: '0%' }}
-                  animate={{ width: `${maxVal > 0 ? (val / maxVal) * 100 : 0}%` }}
-                  transition={{ duration: 1, delay: 0.3 }}
+                  animate={{ width: `${val * 100}%` }}
+                  transition={{ duration: 1, delay: 1.3 + i * 0.15, ease: 'easeOut' }}
                 />
               </div>
+              <span className="text-[10px] text-muted-foreground font-mono w-8 text-right">
+                {(val * 100).toFixed(0)}%
+              </span>
             </div>
           ))}
-        </div>
+        </motion.div>
 
-        <div className="text-center max-w-sm mx-auto space-y-8">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 2.2, duration: 0.8 }}
+          className="text-center max-w-sm mx-auto space-y-8"
+        >
           <p className="font-serif text-lg leading-relaxed text-foreground/80 italic">{archetype.desc}</p>
-          <button onClick={() => router.push('/aurascope')} className="border border-accent text-accent rounded-full px-6 py-2 text-sm font-bold tracking-widest hover:bg-accent hover:text-accent-foreground transition-colors">
+          <button onClick={() => router.push('/aurascope')} className="border border-accent text-accent rounded-full px-8 py-3 text-sm font-bold tracking-[0.2em] uppercase hover:bg-accent hover:text-accent-foreground transition-all duration-300">
             {t('calibration.result.enterTheEther') as string}
           </button>
           <div className="h-px w-12 bg-border mx-auto" />
@@ -617,7 +665,7 @@ export default function CalibrationPage() {
             <RefreshCw size={14} />
             <span className="text-xs">{t('calibration.result.startOver') as string}</span>
           </button>
-        </div>
+        </motion.div>
       </motion.div>
     );
   };

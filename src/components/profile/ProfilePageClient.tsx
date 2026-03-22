@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { LogOut, RefreshCw, Sparkles, ExternalLink } from 'lucide-react';
+import { LogOut, RefreshCw, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -36,10 +36,15 @@ export default function ProfilePageClient() {
     if (!session) { router.replace('/login'); return; }
 
     async function loadProfile() {
-      // Load vibe vector
+      let loadedVibe: VibeVector | null = null;
+
+      // Load vibe vector from PDS
       if (agent && session) {
         const pdsVibe = await readVibeVector(agent, session.did);
-        if (pdsVibe) setVibeVector(pdsVibe);
+        if (pdsVibe) {
+          loadedVibe = pdsVibe;
+          setVibeVector(pdsVibe);
+        }
 
         // Load avatar from public API
         try {
@@ -51,7 +56,7 @@ export default function ProfilePageClient() {
       }
 
       // Fallback to sessionStorage
-      if (!vibeVector) {
+      if (!loadedVibe) {
         const stored = sessionStorage.getItem('vibeVector');
         if (stored) {
           try { setVibeVector(JSON.parse(stored)); } catch { /* ignore */ }
