@@ -3,17 +3,14 @@ import React from 'react';
 import { render, screen, waitFor, act } from '@testing-library/react';
 import { SessionProvider, useSession } from './session-context';
 import * as atpOauth from '@/lib/atp-oauth';
-import { AtpAgent } from '@atproto/api';
 
 // Mock @atproto/api
 vi.mock('@atproto/api', () => {
     return {
-        AtpAgent: class {
-            session: any;
-            service: string;
-            constructor(opts: any) {
-                this.session = opts?.session || undefined;
-                this.service = opts?.service || 'https://bsky.social';
+        Agent: class {
+            did: string | undefined;
+            constructor(session: any) {
+                this.did = session?.sub || session?.did;
             }
         },
     };
@@ -21,21 +18,27 @@ vi.mock('@atproto/api', () => {
 
 // Mock @/lib/atp-oauth
 vi.mock('@/lib/atp-oauth', () => ({
-    signIn: vi.fn(),
     getOAuthClient: vi.fn(),
-    init: vi.fn(),
-    restore: vi.fn(),
 }));
+
+const mockClient = {
+    init: vi.fn(),
+    signIn: vi.fn(),
+    initCallback: vi.fn(),
+    revoke: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+};
 
 // Test component to access context
 const TestComponent = () => {
-    const { session, oauthSignIn, logout, finalizeOAuth } = useSession();
+    const { session, oauthSignIn, logout, handleOAuthCallback } = useSession();
     return (
         <div>
             <div data-testid="session-status">{session ? 'LoggedIn' : 'LoggedOut'}</div>
             <button onClick={() => oauthSignIn('test.bsky.social')}>Login</button>
             <button onClick={() => logout()}>Logout</button>
-            <button onClick={() => finalizeOAuth(new URLSearchParams('code=123'))}>Finalize</button>
+            <button onClick={() => handleOAuthCallback(new URLSearchParams('code=123'))}>Callback</button>
         </div>
     );
 };
@@ -43,6 +46,8 @@ const TestComponent = () => {
 describe('SessionContext', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        (atpOauth.getOAuthClient as any).mockResolvedValue(mockClient);
+        mockClient.init.mockResolvedValue(undefined);
     });
 
     afterEach(() => {
@@ -58,8 +63,8 @@ describe('SessionContext', () => {
         expect(screen.getByText('Child Content')).toBeDefined();
     });
 
-    it('initializes and checks session', async () => {
-        (atpOauth.init as any).mockResolvedValue({ session: null });
+    it('initializes and checks session via client.init()', async () => {
+        mockClient.init.mockResolvedValue(undefined);
 
         render(
             <SessionProvider>
@@ -68,7 +73,7 @@ describe('SessionContext', () => {
         );
 
         await waitFor(() => {
-            expect(atpOauth.init).toHaveBeenCalled();
+            expect(mockClient.init).toHaveBeenCalled();
         });
         expect(screen.getByTestId('session-status').textContent).toBe('LoggedOut');
     });
@@ -85,11 +90,10 @@ describe('SessionContext', () => {
             buttons[0].click();
         });
 
-        expect(atpOauth.signIn).toHaveBeenCalledWith('test.bsky.social');
+        expect(mockClient.signIn).toHaveBeenCalledWith('test.bsky.social', expect.objectContaining({ state: expect.any(String) }));
     });
 
     it('handles logout', async () => {
-        // Setup initial logged in state mock if needed, but for now test clear
         render(
             <SessionProvider>
                 <TestComponent />

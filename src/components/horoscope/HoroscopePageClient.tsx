@@ -13,12 +13,12 @@ import { AppBskyFeedPost } from '@atproto/api';
 
 export default function HoroscopePageClient() {
   const router = useRouter();
-  const { session, atp } = useSession();
+  const { session, agent } = useSession();
   const [loading, setLoading] = useState(true);
   const [horoscope, setHoroscope] = useState<{ horoscope: string; theme: string } | null>(null);
 
   const fetchHoroscope = useCallback(async () => {
-    if (!atp?.session || !atp) return;
+    if (!agent) return;
 
     try {
       // Check local storage for today's horoscope to avoid re-generating on every visit
@@ -31,7 +31,7 @@ export default function HoroscopePageClient() {
       }
 
       setLoading(true);
-      const feedManager = new FeedManager(atp);
+      const feedManager = new FeedManager(agent);
       const posts = await feedManager.aggregateFeeds({ limit: 20 });
 
       // Extract text from posts
@@ -67,7 +67,7 @@ export default function HoroscopePageClient() {
     } finally {
       setLoading(false);
     }
-  }, [atp]);
+  }, [agent]);
 
   useEffect(() => {
     if (session) {

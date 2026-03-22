@@ -5,6 +5,11 @@ vi.mock('@atproto/oauth-client-browser', () => {
     BrowserOAuthClient: vi.fn().mockImplementation(function() {
       return {
         signIn: vi.fn(),
+        init: vi.fn(),
+        initCallback: vi.fn(),
+        revoke: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
       };
     }),
   };
@@ -16,56 +21,35 @@ describe('ATP OAuth Configuration Logic', () => {
     vi.resetModules();
   });
 
-  it('should use default values when environment variables are missing', async () => {
-    const { CLIENT_ID, REDIRECT_URI, PUBLIC_URL } = await import('./atp-oauth');
+  it('should use default PUBLIC_URL when env var is missing', async () => {
+    const { PUBLIC_URL } = await import('./atp-oauth');
     expect(PUBLIC_URL).toBe('https://aura.scope.cards');
-    expect(CLIENT_ID).toBe('https://aura.scope.cards/client-metadata.json');
-    expect(REDIRECT_URI).toBe('https://aura.scope.cards/oauth/callback');
   });
 
   it('should prefer environment variables when provided', async () => {
     vi.stubEnv('NEXT_PUBLIC_URL', 'https://aurascope.io');
-    vi.stubEnv('NEXT_PUBLIC_OAUTH_CLIENT_ID', 'https://aurascope.io/meta.json');
-    
-    // We need to re-import or use a fresh copy because of how ES modules work.
-    // In Vitest, we might need to use dynamic import after stubbing.
-    const { CLIENT_ID, REDIRECT_URI, PUBLIC_URL } = await import(`./atp-oauth?t=${Date.now()}`);
-    
+
+    const { PUBLIC_URL } = await import(`./atp-oauth?t=${Date.now()}`);
     expect(PUBLIC_URL).toBe('https://aurascope.io');
-    expect(CLIENT_ID).toBe('https://aurascope.io/meta.json');
-    expect(CLIENT_ID).toBeDefined();
-    expect(REDIRECT_URI).toBeDefined();
   });
 
-  it('should export createOAuthClient', async () => {
-    // @ts-ignore
-    const { createOAuthClient } = await import('./atp-oauth');
-    expect(createOAuthClient).toBeTypeOf('function');
+  it('should export getOAuthClient', async () => {
+    const { getOAuthClient } = await import('./atp-oauth');
+    expect(getOAuthClient).toBeTypeOf('function');
   });
 
-  it('should export signIn', async () => {
-    // @ts-ignore
-    const { signIn } = await import('./atp-oauth');
-    expect(signIn).toBeTypeOf('function');
-  });
-
-  it('should call oauthClient.signIn with handle', async () => {
-    const { signIn, getOAuthClient } = await import('./atp-oauth');
+  it('should return a BrowserOAuthClient instance', async () => {
+    const { getOAuthClient } = await import('./atp-oauth');
     const client = await getOAuthClient();
-    // @ts-ignore
-    const spy = vi.spyOn(client, 'signIn').mockImplementation(async () => ({}));
-    
-    await signIn('test.bsky.social');
-    expect(spy).toHaveBeenCalledWith('test.bsky.social');
+    expect(client).toBeDefined();
+    expect(client.signIn).toBeTypeOf('function');
+    expect(client.init).toBeTypeOf('function');
   });
 
-  it('should export init', async () => {
-    const { init } = await import('./atp-oauth');
-    expect(init).toBeTypeOf('function');
-  });
-
-  it('should export restore', async () => {
-    const { restore } = await import('./atp-oauth');
-    expect(restore).toBeTypeOf('function');
+  it('should return the same client on subsequent calls', async () => {
+    const { getOAuthClient } = await import('./atp-oauth');
+    const client1 = await getOAuthClient();
+    const client2 = await getOAuthClient();
+    expect(client1).toBe(client2);
   });
 });

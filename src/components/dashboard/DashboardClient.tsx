@@ -60,7 +60,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
 
   const router = useRouter();
   const { toast } = useToast();
-  const { session, atp } = useSession();
+  const { session, agent } = useSession();
 
   const [loadingMessage, setLoadingMessage] = useState("Consulting the Ether...");
 
@@ -87,13 +87,13 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
 
   // 1. Fetch Feed (Ingest) - Only runs on mount or explicit refresh
   const fetchFeed = useCallback(async () => {
-    if (!atp?.session || !atp) return;
+    if (!agent) return;
     setIsFetching(true);
     // Clear state to ensure full loading screen (ritual) triggers on refresh
     setFeedViewPosts([]);
     setReadingPosts([]);
     try {
-        const feedManager = new FeedManager(atp);
+        const feedManager = new FeedManager(agent);
         const aggregatedPosts = await feedManager.aggregateFeeds({ limit: 50 });
 
         // Filter out posts without text
@@ -112,13 +112,13 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
     } finally {
         setIsFetching(false);
     }
-  }, [atp, toast]);
+  }, [agent, toast]);
 
   const fetchMoreAtmosphere = useCallback(async () => {
-    if (!atp?.session || !atp || isFetching) return;
+    if (!agent || isFetching) return;
     setIsFetching(true);
     try {
-        const feedManager = new FeedManager(atp);
+        const feedManager = new FeedManager(agent);
         // We use cursors internally in FeedManager now
         const morePosts = await feedManager.aggregateFeeds({ limit: 20 });
         
@@ -143,18 +143,18 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
     } finally {
         setIsFetching(false);
     }
-  }, [atp, isFetching]);
+  }, [agent, isFetching]);
 
   // 2. Curate Feed - Runs when posts change OR vibe vector changes
   const curateReading = useCallback(async () => {
-      if (feedViewPosts.length === 0 || !atp) return;
+      if (feedViewPosts.length === 0 || !agent) return;
 
       setIsCurating(true);
       setProcessedCardIds([]); // Reset processed cards on new reading
       setRevealedCardsCount(0); // Reset reveal sequence
 
       try {
-          const feedManager = new FeedManager(atp);
+          const feedManager = new FeedManager(agent);
           
           // Intentional delay: Scanning the ether
           await new Promise(resolve => setTimeout(resolve, 1200));
@@ -172,7 +172,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
       } finally {
           setIsCurating(false);
       }
-  }, [atp, feedViewPosts, localVibeVector]);
+  }, [agent, feedViewPosts, localVibeVector]);
 
   // Initial Fetch Effect
   useEffect(() => {

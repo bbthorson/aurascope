@@ -1,5 +1,3 @@
-import type { AtpSessionData } from '@atproto/api';
-
 export type VibeVector = {
   mars: number;
   venus: number;
@@ -34,4 +32,4 @@ export type Post = {
   };
 };
 
-export type Session = AtpSessionData;
+export type { SessionInfo as Session } from '@/lib/session-context';

@@ -9,7 +9,7 @@ import { Sparkles } from 'lucide-react';
 function OAuthCallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { finalizeOAuth } = useSession() as any; // We'll add this soon
+  const { handleOAuthCallback } = useSession();
   const { toast } = useToast();
   const processed = useRef(false);
 
@@ -17,15 +17,9 @@ function OAuthCallbackContent() {
     if (processed.current) return;
     processed.current = true;
 
-    const handleCallback = async () => {
-      try {
-        if (finalizeOAuth) {
-          await finalizeOAuth(searchParams);
-          router.replace('/horoscope');
-        } else {
-          throw new Error('Session context not ready');
-        }
-      } catch (error) {
+    handleOAuthCallback(searchParams)
+      .then(() => router.replace('/horoscope'))
+      .catch((error) => {
         console.error('OAuth callback failed:', error);
         toast({
           variant: 'destructive',
@@ -33,11 +27,8 @@ function OAuthCallbackContent() {
           description: 'Could not complete the handshake with Bluesky.',
         });
         router.replace('/login');
-      }
-    };
-
-    handleCallback();
-  }, [finalizeOAuth, router, searchParams, toast]);
+      });
+  }, [handleOAuthCallback, router, searchParams, toast]);
 
   return (
     <div className="min-h-screen w-full flex flex-col items-center justify-center bg-background text-primary gap-4">

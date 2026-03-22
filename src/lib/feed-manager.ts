@@ -1,4 +1,4 @@
-import { AtpAgent, AppBskyFeedPost, AppBskyFeedDefs } from '@atproto/api';
+import { Agent, AppBskyFeedPost, AppBskyFeedDefs } from '@atproto/api';
 import { Post, VibeVector } from '@/types';
 import { PLANET_PATTERNS, ALL_PLANETS_REGEX, KEYWORD_TO_PLANET } from './constants';
 // Dynamic imports to prevent server-side modules from polluting client bundle
@@ -17,10 +17,10 @@ interface AggregateOptions {
 }
 
 export class FeedManager {
-    private agent: AtpAgent;
+    private agent: Agent;
     private cursors: Map<string, string> = new Map();
 
-    constructor(agent: AtpAgent) {
+    constructor(agent: Agent) {
         this.agent = agent;
     }
 
