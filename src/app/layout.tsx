@@ -19,8 +19,23 @@ const cormorant = Cormorant_Garamond({
 
 export const metadata: Metadata = {
   title: 'Aurascopes',
-  description: 'The Stars to Filter the Chaos.',
+  description: 'The Stars to Filter the Chaos. A cosmic digest for your Bluesky feed.',
   manifest: '/manifest.json',
+  metadataBase: new URL('https://aura.scope.cards'),
+  openGraph: {
+    title: 'Aurascopes',
+    description: 'The Stars to Filter the Chaos. A cosmic digest for your Bluesky feed.',
+    siteName: 'Aurascopes',
+    type: 'website',
+    locale: 'en_US',
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Aurascopes — The Stars to Filter the Chaos' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Aurascopes',
+    description: 'The Stars to Filter the Chaos. A cosmic digest for your Bluesky feed.',
+    images: ['/og-image.png'],
+  },
 };
 
 export default function RootLayout({

@@ -3,9 +3,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Sparkles, ArrowRight } from 'lucide-react';
+import { Sparkles, ArrowRight, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { useToast } from '@/hooks/use-toast';
 import { useSession } from '@/lib/session-context';
 import { FeedManager } from '@/lib/feed-manager';
 import { generateHoroscope, type GenerateHoroscopeOutput } from '@/ai/flows/generate-horoscope';
@@ -53,6 +54,7 @@ const itemVariants = {
 export default function AurascopePageClient() {
   const router = useRouter();
   const { session, agent } = useSession();
+  const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [horoscope, setHoroscope] = useState<GenerateHoroscopeOutput | null>(null);
   const [vibeVector, setVibeVector] = useState<VibeVector | null>(null);
@@ -159,6 +161,10 @@ export default function AurascopePageClient() {
       }
     } catch (error) {
       console.error('Failed to generate aurascope:', error);
+      toast({
+        title: 'Cosmic interference',
+        description: 'Couldn\u2019t reach the stars. Showing a cached reading.',
+      });
       setHoroscope({
         horoscope: 'The cosmic winds are silent right now. Listen to your own heartbeat.',
         theme: 'Inner Silence',
@@ -248,8 +254,8 @@ export default function AurascopePageClient() {
           </motion.div>
         )}
 
-        {/* CTA */}
-        <motion.div variants={itemVariants}>
+        {/* Actions */}
+        <motion.div variants={itemVariants} className="flex flex-col items-center gap-4">
           <Button
             onClick={() => router.push('/feed')}
             className="group text-lg px-8 py-6 rounded-full bg-accent text-accent-foreground hover:bg-accent/80 transition-all shadow-xl shadow-black/20"
@@ -257,6 +263,20 @@ export default function AurascopePageClient() {
             Enter the Feed
             <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
           </Button>
+          <button
+            onClick={() => {
+              const text = `${horoscope.theme} — "${horoscope.mantra}"\n\n${horoscope.horoscope}\n\nMy daily Aurascope`;
+              const url = 'https://aura.scope.cards';
+              window.open(
+                `https://bsky.app/intent/compose?text=${encodeURIComponent(text + '\n\n' + url)}`,
+                '_blank'
+              );
+            }}
+            className="flex items-center gap-2 text-muted-foreground hover:text-foreground text-xs tracking-widest uppercase transition-colors"
+          >
+            <Share2 size={14} />
+            Share to Bluesky
+          </button>
         </motion.div>
       </motion.div>
     </div>

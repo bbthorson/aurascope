@@ -11,6 +11,7 @@ import { FeedManager } from '@/lib/feed-manager';
 import { useSession } from '@/lib/session-context';
 import { useVibeInteraction } from '@/hooks/use-vibe-interaction';
 import { readVibeVector } from '@/lib/lexicon-client';
+import { useToast } from '@/hooks/use-toast';
 import { ALL_PLANETS_REGEX, KEYWORD_TO_PLANET } from '@/lib/constants';
 import type { VibeVector, PlanetKey } from '@/types';
 
@@ -31,6 +32,7 @@ function scorePost(text: string, vibeVector: VibeVector): number {
 export default function FeedPageClient() {
   const router = useRouter();
   const { session, agent } = useSession();
+  const { toast } = useToast();
   const [allPosts, setAllPosts] = useState<AppBskyFeedDefs.FeedViewPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [initialVibeVector, setInitialVibeVector] = useState<VibeVector | null>(null);
@@ -76,6 +78,10 @@ export default function FeedPageClient() {
       setAllPosts(valid);
     } catch (error) {
       console.error('Failed to fetch feed:', error);
+      toast({
+        title: 'Feed unavailable',
+        description: 'Couldn\u2019t load your feed. Pull down to try again.',
+      });
     } finally {
       setLoading(false);
     }

@@ -4,6 +4,7 @@ import Sidebar from '@/components/ui/sidebar';
 import { BottomNav } from '@/components/ui/bottom-nav';
 import { SkipToContent } from '@/components/ui/skip-to-content';
 import { cn } from '@/lib/utils';
+import { ErrorBoundary } from '@/components/ui/error-boundary';
 
 export default function AuthenticatedLayout({
   children,
@@ -25,7 +26,9 @@ export default function AuthenticatedLayout({
           "bg-background text-foreground"
         )}
       >
-        {children}
+        <ErrorBoundary>
+          {children}
+        </ErrorBoundary>
       </div>
     </>
   );

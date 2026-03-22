@@ -8,6 +8,8 @@ import zodiacReference from '@/lib/zodiac_reference.json';
 import { useTranslation } from '@/hooks/use-translation';
 import { generateCalibrationSliders } from '@/ai/flows/generate-calibration-sliders';
 import { generateBinaryQuestions } from '@/ai/flows/generate-binary-questions';
+import { useSession } from '@/lib/session-context';
+import { writeVibeVector } from '@/lib/lexicon-client';
 import type { VibeVector, PlanetKey, CalibrationSlider, BinaryQuestion, BinaryAnswer } from '@/types';
 
 // ==========================================
@@ -133,6 +135,7 @@ export default function CalibrationPage() {
   const FALLBACK_BINARY = t('binaryQuestions') as unknown as FallbackBinaryQuestions;
 
   const router = useRouter();
+  const { agent } = useSession();
   const [step, setStep] = useState(0);
   const [aiAvailable, setAiAvailable] = useState(true);
 
@@ -309,8 +312,15 @@ export default function CalibrationPage() {
     sessionStorage.setItem('vibeVector', JSON.stringify(vector));
     sessionStorage.setItem('archetype', `The ${adj} ${noun}`);
 
+    // Persist to PDS
+    if (agent) {
+      writeVibeVector(agent, vector).catch((err) =>
+        console.warn('Could not persist vibe vector to PDS:', err)
+      );
+    }
+
     setStep(3);
-  }, [elementConfig, sliders, sliderValues, binaryAnswers, binaryQuestions, ARCHETYPE_DICTIONARY]);
+  }, [elementConfig, sliders, sliderValues, binaryAnswers, binaryQuestions, ARCHETYPE_DICTIONARY, agent]);
 
   const handleBinaryAnswer = useCallback(
     (chosen: 'A' | 'B') => {
