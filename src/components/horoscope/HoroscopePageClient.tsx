@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/session-context';
 import { FeedManager } from '@/lib/feed-manager';
 import { generateHoroscope } from '@/ai/flows/generate-horoscope';
+import { readTodayHoroscope, writeHoroscope, readVibeVector } from '@/lib/lexicon-client';
 import type { VibeVector } from '@/types';
 import { AppBskyFeedPost } from '@atproto/api';
 
@@ -18,10 +19,18 @@ export default function HoroscopePageClient() {
   const [horoscope, setHoroscope] = useState<{ horoscope: string; theme: string } | null>(null);
 
   const fetchHoroscope = useCallback(async () => {
-    if (!agent) return;
+    if (!agent || !session) return;
 
     try {
-      // Check local storage for today's horoscope to avoid re-generating on every visit
+      // Check PDS for today's horoscope first
+      const pdsHoroscope = await readTodayHoroscope(agent, session.did);
+      if (pdsHoroscope) {
+        setHoroscope({ horoscope: pdsHoroscope.horoscope, theme: pdsHoroscope.theme });
+        setLoading(false);
+        return;
+      }
+
+      // Fall back to localStorage
       const today = new Date().toISOString().split('T')[0];
       const stored = localStorage.getItem(`aurascopes-horoscope-${today}`);
       if (stored) {
@@ -34,22 +43,23 @@ export default function HoroscopePageClient() {
       const feedManager = new FeedManager(agent);
       const posts = await feedManager.aggregateFeeds({ limit: 20 });
 
-      // Extract text from posts
       const postTexts = posts
         .map(p => (p.post.record as AppBskyFeedPost.Record)?.text)
-        .filter(t => t && t.length > 20) // Filter out very short posts
-        .slice(0, 10); // Take top 10
+        .filter(t => t && t.length > 20)
+        .slice(0, 10);
 
-      // Get user vibe
+      // Get user vibe from PDS, fall back to sessionStorage
       let vibe: VibeVector | undefined;
-      const storedVibe = sessionStorage.getItem('vibeVector');
-      if (storedVibe) {
-        try {
-            vibe = JSON.parse(storedVibe);
-        } catch (e) { console.error(e); }
+      const pdsVibe = await readVibeVector(agent, session.did);
+      if (pdsVibe) {
+        vibe = pdsVibe;
+      } else {
+        const storedVibe = sessionStorage.getItem('vibeVector');
+        if (storedVibe) {
+          try { vibe = JSON.parse(storedVibe); } catch { /* ignore */ }
+        }
       }
 
-      // Call AI
       const result = await generateHoroscope({
         posts: postTexts,
         vibe: vibe
@@ -57,6 +67,8 @@ export default function HoroscopePageClient() {
 
       setHoroscope(result);
       localStorage.setItem(`aurascopes-horoscope-${today}`, JSON.stringify(result));
+      // Persist to PDS in background
+      writeHoroscope(agent, result, vibe).catch(() => {});
 
     } catch (error) {
       console.error("Failed to generate horoscope:", error);
@@ -67,7 +79,7 @@ export default function HoroscopePageClient() {
     } finally {
       setLoading(false);
     }
-  }, [agent]);
+  }, [agent, session]);
 
   useEffect(() => {
     if (session) {

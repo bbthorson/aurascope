@@ -11,6 +11,8 @@ import { Button } from '@/components/ui/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import Link from 'next/link';
 import { Sparkles } from 'lucide-react';
+import { useSession } from '@/lib/session-context';
+import { listGrimoire, deleteFromGrimoire, type GrimoireEntry } from '@/lib/lexicon-client';
 
 const containerVariants = {
     hidden: { opacity: 0 },
@@ -32,20 +34,66 @@ const itemVariants = {
 
 export default function GrimoirePageClient() {
     const [savedPosts, setSavedPosts] = useState<Post[]>([]);
+    const [grimoireRkeys, setGrimoireRkeys] = useState<Map<string, string>>(new Map());
     const { toast } = useToast();
+    const { session, agent } = useSession();
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        const storedPosts = localStorage.getItem('aurascopes-grimoire');
-        if (storedPosts) {
-            try {
-                setSavedPosts(JSON.parse(storedPosts));
-            } catch (e) {
-                console.error("Failed to parse grimoire", e);
+        async function loadGrimoire() {
+            // Try PDS first
+            if (agent && session) {
+                try {
+                    const entries = await listGrimoire(agent, session.did);
+                    if (entries.length > 0) {
+                        const rkeys = new Map<string, string>();
+                        const posts: Post[] = entries.map((e: GrimoireEntry) => {
+                            rkeys.set(e.postUri, e.rkey);
+                            return {
+                                uri: e.postUri,
+                                text: '',
+                                planet_label: e.planetLabel as Post['planet_label'],
+                                vibe_score: e.vibeScore ?? 0,
+                                resonance_explanation: e.resonanceExplanation ?? '',
+                                created_at: e.savedAt,
+                                author: { handle: '' },
+                            };
+                        });
+                        setGrimoireRkeys(rkeys);
+
+                        // Merge with localStorage for full post data
+                        const storedPosts = localStorage.getItem('aurascopes-grimoire');
+                        if (storedPosts) {
+                            try {
+                                const localPosts: Post[] = JSON.parse(storedPosts);
+                                const localMap = new Map(localPosts.map(p => [p.uri, p]));
+                                const merged = posts.map(p => localMap.get(p.uri) ?? p);
+                                setSavedPosts(merged);
+                                setIsLoading(false);
+                                return;
+                            } catch { /* fall through */ }
+                        }
+                        setSavedPosts(posts);
+                        setIsLoading(false);
+                        return;
+                    }
+                } catch { /* fall through to localStorage */ }
             }
+
+            // Fall back to localStorage
+            const storedPosts = localStorage.getItem('aurascopes-grimoire');
+            if (storedPosts) {
+                try {
+                    setSavedPosts(JSON.parse(storedPosts));
+                } catch (e) {
+                    console.error("Failed to parse grimoire", e);
+                }
+            }
+            setIsLoading(false);
         }
-        setIsLoading(false);
-    }, []);
+
+        loadGrimoire();
+    }, [agent, session]);
 
     const handleRemovePost = useCallback((post: Post) => {
         setSavedPosts(prev => {
@@ -53,26 +101,16 @@ export default function GrimoirePageClient() {
             localStorage.setItem('aurascopes-grimoire', JSON.stringify(newSavedPosts));
             return newSavedPosts;
         });
+        // Delete from PDS in background
+        const rkey = grimoireRkeys.get(post.uri);
+        if (agent && rkey) {
+            deleteFromGrimoire(agent, rkey).catch(() => {});
+        }
         toast({
             title: "Removed from Grimoire",
             description: "The card has been removed.",
-            action: (
-                <ToastAction
-                    altText="Undo remove"
-                    onClick={() => {
-                        setSavedPosts(prev => {
-                            if (prev.some(p => p.uri === post.uri)) return prev;
-                            const newSavedPosts = [...prev, post];
-                            localStorage.setItem('aurascopes-grimoire', JSON.stringify(newSavedPosts));
-                            return newSavedPosts;
-                        });
-                    }}
-                >
-                    Undo
-                </ToastAction>
-            ),
         });
-    }, [toast]);
+    }, [toast, agent, grimoireRkeys]);
 
     if (isLoading) {
         return <div className="p-8 text-center text-muted-foreground font-serif">Summoning your collection...</div>;

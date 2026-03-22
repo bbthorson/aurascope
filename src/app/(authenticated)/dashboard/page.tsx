@@ -7,46 +7,57 @@ import type { VibeVector } from '@/types';
 import DashboardClient from '@/components/dashboard/DashboardClient';
 import AuraBackground from '@/components/dashboard/AuraBackground';
 import { useSession } from '@/lib/session-context';
+import { readVibeVector, writeVibeVector } from '@/lib/lexicon-client';
 import { Sparkles } from 'lucide-react';
 
 function Dashboard() {
   const router = useRouter();
-  const { session } = useSession();
+  const { session, agent } = useSession();
   const [vibeVector, setVibeVector] = useState<VibeVector | null>(null);
   const [archetype, setArchetype] = useState<string>('');
 
   useEffect(() => {
-    // Session is still loading, wait.
-    if (session === undefined) {
-      return;
-    }
+    if (session === undefined) return;
+    if (!session) { router.replace('/login'); return; }
 
-    // If session is loaded and is null, user is not logged in.
-    if (!session) {
-      router.replace('/login');
-      return;
-    }
-    
-    // If we have a session, check for the vibe vector.
-    const storedVector = sessionStorage.getItem('vibeVector');
-    const storedArchetype = sessionStorage.getItem('archetype');
+    async function loadVibeVector() {
+      // Try sessionStorage first (freshly calibrated)
+      const storedVector = sessionStorage.getItem('vibeVector');
+      const storedArchetype = sessionStorage.getItem('archetype');
 
-    if (storedVector && storedArchetype) {
-      try {
-        setVibeVector(JSON.parse(storedVector));
-        setArchetype(storedArchetype);
-      } catch (e) {
-        console.error('Failed to parse vibe vector from storage', e);
-        // Data is corrupted, force recalibration.
-        router.replace('/calibration');
-        return;
+      if (storedVector && storedArchetype) {
+        try {
+          const parsed = JSON.parse(storedVector);
+          setVibeVector(parsed);
+          setArchetype(storedArchetype);
+          // Persist to PDS in background
+          if (agent) {
+            writeVibeVector(agent, parsed).catch(() => {});
+          }
+          return;
+        } catch (e) {
+          console.error('Failed to parse vibe vector from storage', e);
+        }
       }
-    } else {
-      // If there's a session but no vector, user needs to calibrate.
+
+      // Fall back to PDS record
+      if (agent && session) {
+        const pdsVibe = await readVibeVector(agent, session.did);
+        if (pdsVibe) {
+          setVibeVector(pdsVibe);
+          setArchetype(sessionStorage.getItem('archetype') || 'Cosmic Wanderer');
+          // Sync back to sessionStorage for other components
+          sessionStorage.setItem('vibeVector', JSON.stringify(pdsVibe));
+          return;
+        }
+      }
+
+      // No vibe vector anywhere — needs calibration
       router.replace('/calibration');
-      return;
     }
-  }, [session, router]);
+
+    loadVibeVector();
+  }, [session, agent, router]);
 
 
   if (!vibeVector) {

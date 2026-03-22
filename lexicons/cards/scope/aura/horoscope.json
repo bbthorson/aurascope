@@ -1,0 +1,31 @@
+{
+  "lexicon": 1,
+  "id": "cards.scope.aura.horoscope",
+  "defs": {
+    "main": {
+      "type": "record",
+      "key": "tid",
+      "description": "A daily horoscope reading generated from a user's feed and vibe signature.",
+      "record": {
+        "type": "object",
+        "required": ["horoscope", "theme", "createdAt"],
+        "properties": {
+          "horoscope": { "type": "string", "maxLength": 1000 },
+          "theme": { "type": "string", "maxLength": 100 },
+          "vibeSnapshot": {
+            "type": "object",
+            "description": "The user's vibe vector at the time of generation.",
+            "properties": {
+              "mars": { "type": "number" },
+              "venus": { "type": "number" },
+              "mercury": { "type": "number" },
+              "moon": { "type": "number" },
+              "saturn": { "type": "number" }
+            }
+          },
+          "createdAt": { "type": "string", "format": "datetime" }
+        }
+      }
+    }
+  }
+}

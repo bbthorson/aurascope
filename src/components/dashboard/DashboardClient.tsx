@@ -18,6 +18,7 @@ import SocialFeed from '@/components/community/SocialFeed';
 import AuraProfile from '@/components/dashboard/AuraProfile';
 import { useToast } from '@/hooks/use-toast';
 import { useSession } from '@/lib/session-context';
+import { saveToGrimoire } from '@/lib/lexicon-client';
 import { AppBskyFeedDefs, AppBskyFeedPost } from '@atproto/api';
 import { FeedManager } from '@/lib/feed-manager';
 import { PLANET_PATTERNS } from '@/lib/constants';
@@ -231,12 +232,15 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
   }, []);
 
   const handleSavePost = useCallback((postToSave: Post) => {
-    // Check duplicates before updating state to avoid side effects in setter
     const isAlreadySaved = savedPosts.some(p => p.uri === postToSave.uri);
     if (!isAlreadySaved) {
         const newSavedPosts = [...savedPosts, postToSave];
         setSavedPosts(newSavedPosts);
         localStorage.setItem('aurascopes-grimoire', JSON.stringify(newSavedPosts));
+        // Persist to PDS in background
+        if (agent) {
+          saveToGrimoire(agent, postToSave).catch(() => {});
+        }
         toast({
             title: "Reading Saved",
             description: "The message has been added to your Grimoire.",
@@ -247,7 +251,7 @@ export default function DashboardClient({ vibeVector, archetype }: { vibeVector:
             description: "You have already saved this reading.",
         });
     }
-  }, [savedPosts, toast]);
+  }, [savedPosts, agent, toast]);
 
   const handleInteraction = useCallback((post: AppBskyFeedDefs.PostView, type: 'like' | 'repost' | 'reply') => {
     // 1. Determine Planet

@@ -1,0 +1,23 @@
+{
+  "lexicon": 1,
+  "id": "cards.scope.aura.vibeVector",
+  "defs": {
+    "main": {
+      "type": "record",
+      "key": "self",
+      "description": "A user's planetary energy calibration — their unique vibe signature across five planetary axes.",
+      "record": {
+        "type": "object",
+        "required": ["mars", "venus", "mercury", "moon", "saturn", "calibratedAt"],
+        "properties": {
+          "mars": { "type": "number", "minimum": 0, "maximum": 1, "description": "Fire/Action energy" },
+          "venus": { "type": "number", "minimum": 0, "maximum": 1, "description": "Love/Art energy" },
+          "mercury": { "type": "number", "minimum": 0, "maximum": 1, "description": "Chaos/Meme energy" },
+          "moon": { "type": "number", "minimum": 0, "maximum": 1, "description": "Emotion/Intuition energy" },
+          "saturn": { "type": "number", "minimum": 0, "maximum": 1, "description": "Work/Structure energy" },
+          "calibratedAt": { "type": "string", "format": "datetime" }
+        }
+      }
+    }
+  }
+}
