@@ -59,35 +59,7 @@
     --saturn: 45 65% 65%;
   }
 
-  .light {
-    --background: 260 20% 98%;
-    --foreground: 224 10% 10%;
 
-    --card: 260 20% 96%;
-    --card-foreground: 224 10% 10%;
-
-    --popover: 260 20% 98%;
-    --popover-foreground: 224 10% 10%;
-
-    --primary: 224 10% 20%;
-    --primary-foreground: 260 20% 98%;
-
-    --secondary: 260 10% 90%;
-    --secondary-foreground: 224 10% 10%;
-
-    --muted: 260 10% 85%;
-    --muted-foreground: 224 10% 40%;
-
-    --accent: 40 60% 80%;
-    --accent-foreground: 224 10% 10%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 260 10% 80%;
-    --input: 260 10% 90%;
-    --ring: 224 10% 20%;
-  }
 }
 
 @layer base {

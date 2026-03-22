@@ -6,8 +6,6 @@ import { BookMarked, RefreshCw, Sparkles, Orbit } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import type { Post, VibeVector } from '@/types';
-// Removed unused TarotCard import
-// import TarotCard from '@/components/dashboard/TarotCard';
 import CardDeck from '@/components/dashboard/CardDeck';
 import { Button } from '@/components/ui/button';
 import {

@@ -1,6 +1,5 @@
 'use client';
 
-// import { usePathname } from 'next/navigation';
 import Sidebar from '@/components/ui/sidebar';
 import { BottomNav } from '@/components/ui/bottom-nav';
 import { SkipToContent } from '@/components/ui/skip-to-content';
