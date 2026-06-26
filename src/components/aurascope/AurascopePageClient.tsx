@@ -10,15 +10,15 @@ import { useToast } from '@/hooks/use-toast';
 import { useSession } from '@/lib/session-context';
 import { FeedManager } from '@/lib/feed-manager';
 import { generateHoroscope, type GenerateHoroscopeOutput } from '@/ai/flows/generate-horoscope';
-import { readTodayHoroscope, writeHoroscope, readVibeVector } from '@/lib/lexicon-client';
+import { readTodayHoroscope, writeHoroscope, readVibeVector, readVocabulary } from '@/lib/lexicon-client';
 import AuraBackground from '@/components/dashboard/AuraBackground';
 import AuraProfile from '@/components/dashboard/AuraProfile';
 import MiniTarotCard from '@/components/grimoire/MiniTarotCard';
-import type { VibeVector, Post, PlanetKey } from '@/types';
+import type { VibeVector, Post, PlanetKey, VocabularyTerm } from '@/types';
 import { AppBskyFeedPost, AppBskyFeedDefs } from '@atproto/api';
 import { PLANET_PATTERNS, ALL_PLANETS_REGEX, KEYWORD_TO_PLANET } from '@/lib/constants';
 
-function heuristicScorePost(text: string, vibeVector: VibeVector): { planet: PlanetKey | null; score: number } {
+function heuristicScorePost(text: string, vibeVector: VibeVector, vocabulary?: VocabularyTerm[] | null): { planet: PlanetKey | null; score: number } {
   const matches = text.match(ALL_PLANETS_REGEX);
   if (!matches || matches.length === 0) return { planet: null, score: 0 };
 
@@ -36,6 +36,18 @@ function heuristicScorePost(text: string, vibeVector: VibeVector): { planet: Pla
       topScore = weighted;
       topPlanet = planet as PlanetKey;
     }
+  }
+
+  // Apply custom vocabulary weights
+  if (vocabulary && vocabulary.length > 0) {
+    let vocabMultiplier = 1.0;
+    const lowerText = text.toLowerCase();
+    for (const item of vocabulary) {
+      if (lowerText.includes(item.term.toLowerCase())) {
+        vocabMultiplier += item.weight;
+      }
+    }
+    topScore = topScore * Math.max(0.0, vocabMultiplier);
   }
 
   return { planet: topPlanet, score: topScore };
@@ -85,6 +97,9 @@ export default function AurascopePageClient() {
       setVibeVector(vibe);
       setArchetype(sessionStorage.getItem('archetype') || 'Cosmic Wanderer');
 
+      // Fetch vocabulary from PDS
+      const vocabulary = await readVocabulary(agent, session.did).catch(() => null);
+
       // Check PDS for today's horoscope
       const pdsHoroscope = await readTodayHoroscope(agent, session.did);
       if (pdsHoroscope) {
@@ -106,7 +121,7 @@ export default function AurascopePageClient() {
           const record = p.post.record as AppBskyFeedPost.Record;
           const text = record?.text || '';
           if (text.length < 20) return null;
-          const { planet, score } = heuristicScorePost(text, vibe!);
+          const { planet, score } = heuristicScorePost(text, vibe!, vocabulary);
           if (!planet || score === 0) return null;
           return {
             post: p,

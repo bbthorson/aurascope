@@ -1,13 +1,56 @@
 import { Agent } from '@atproto/api';
 import { TID } from '@atproto/common-web';
-import type { VibeVector, Post } from '@/types';
+import type { VibeVector, Post, VocabularyTerm } from '@/types';
 
 // Collection names matching our Lexicon schemas
 const COLLECTIONS = {
   vibeVector: 'cards.scope.aura.vibeVector',
   horoscope: 'cards.scope.aura.horoscope',
   grimoire: 'cards.scope.aura.grimoire',
+  vocabulary: 'cards.scope.aura.vocabulary',
+  classification: 'cards.scope.aura.classification',
 } as const;
+
+// --- Vocabulary ---
+
+export async function writeVocabulary(agent: Agent, terms: VocabularyTerm[]): Promise<void> {
+  const did = agent.did;
+  if (!did) throw new Error('Agent not authenticated');
+
+  await agent.com.atproto.repo.putRecord({
+    repo: did,
+    collection: COLLECTIONS.vocabulary,
+    rkey: 'self',
+    record: {
+      $type: COLLECTIONS.vocabulary,
+      terms: terms.map(t => ({
+        term: t.term,
+        weight: t.weight,
+        ...(t.planet && { planet: t.planet }),
+      })),
+      updatedAt: new Date().toISOString(),
+    },
+  });
+}
+
+export async function readVocabulary(agent: Agent, did: string): Promise<VocabularyTerm[] | null> {
+  try {
+    const { data } = await agent.com.atproto.repo.getRecord({
+      repo: did,
+      collection: COLLECTIONS.vocabulary,
+      rkey: 'self',
+    });
+    const val = data.value as Record<string, unknown>;
+    const terms = val.terms as Array<{ term: string; weight: number; planet?: 'Mars' | 'Venus' | 'Mercury' | 'Moon' | 'Saturn' }>;
+    return terms.map(t => ({
+      term: t.term,
+      weight: t.weight,
+      planet: t.planet,
+    }));
+  } catch {
+    return null;
+  }
+}
 
 // --- Vibe Vector ---
 
@@ -210,3 +253,71 @@ export async function deleteFromGrimoire(agent: Agent, rkey: string): Promise<vo
     rkey,
   });
 }
+
+// --- Classification Cache ---
+
+export type PostClassification = {
+  postUri: string;
+  planetLabel: 'Mars' | 'Venus' | 'Mercury' | 'Moon' | 'Saturn';
+  vibeScore: number;
+  resonanceExplanation: string;
+  createdAt: string;
+};
+
+// Convert URI to a hex string that is a valid rkey
+export function uriToRkey(uri: string): string {
+  let hex = '';
+  for (let i = 0; i < uri.length; i++) {
+    hex += uri.charCodeAt(i).toString(16).padStart(2, '0');
+  }
+  return hex;
+}
+
+export async function writeClassification(
+  agent: Agent,
+  classification: Omit<PostClassification, 'createdAt'>
+): Promise<void> {
+  const did = agent.did;
+  if (!did) throw new Error('Agent not authenticated');
+
+  const rkey = uriToRkey(classification.postUri);
+  await agent.com.atproto.repo.putRecord({
+    repo: did,
+    collection: COLLECTIONS.classification,
+    rkey,
+    record: {
+      $type: COLLECTIONS.classification,
+      postUri: classification.postUri,
+      planetLabel: classification.planetLabel,
+      vibeScore: classification.vibeScore,
+      resonanceExplanation: classification.resonanceExplanation,
+      createdAt: new Date().toISOString(),
+    },
+  });
+}
+
+export async function readClassification(
+  agent: Agent,
+  did: string,
+  postUri: string
+): Promise<PostClassification | null> {
+  try {
+    const rkey = uriToRkey(postUri);
+    const { data } = await agent.com.atproto.repo.getRecord({
+      repo: did,
+      collection: COLLECTIONS.classification,
+      rkey,
+    });
+    const val = data.value as Record<string, unknown>;
+    return {
+      postUri: val.postUri as string,
+      planetLabel: val.planetLabel as any,
+      vibeScore: val.vibeScore as number,
+      resonanceExplanation: val.resonanceExplanation as string,
+      createdAt: val.createdAt as string,
+    };
+  } catch {
+    return null;
+  }
+}
+

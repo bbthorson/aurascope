@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { LogOut, RefreshCw, Sparkles } from 'lucide-react';
+import { LogOut, RefreshCw, Sparkles, Plus, X, Tag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useSession } from '@/lib/session-context';
 import { useToast } from '@/hooks/use-toast';
-import { readVibeVector } from '@/lib/lexicon-client';
+import { readVibeVector, readVocabulary, writeVocabulary } from '@/lib/lexicon-client';
 import AuraBackground from '@/components/dashboard/AuraBackground';
 import AuraProfile from '@/components/dashboard/AuraProfile';
 import AuraHistory from '@/components/profile/AuraHistory';
@@ -31,7 +31,7 @@ import {
   Saturn,
   type PlanetIconProps,
 } from '@/components/icons/PlanetIcons';
-import type { VibeVector, PlanetKey } from '@/types';
+import type { VibeVector, PlanetKey, VocabularyTerm } from '@/types';
 import Image from 'next/image';
 
 const PLANET_META: Record<PlanetKey, {
@@ -90,6 +90,11 @@ export default function ProfilePageClient() {
   const [archetype, setArchetype] = useState('Cosmic Wanderer');
   const [avatar, setAvatar] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [vocabulary, setVocabulary] = useState<VocabularyTerm[]>([]);
+  const [newTerm, setNewTerm] = useState('');
+  const [newTermPlanet, setNewTermPlanet] = useState<'Mars' | 'Venus' | 'Mercury' | 'Moon' | 'Saturn'>('Moon');
+  const [newTermWeight, setNewTermWeight] = useState(0.5);
+  const [ecoMode, setEcoMode] = useState(false);
 
   useEffect(() => {
     if (session === undefined) return;
@@ -106,6 +111,12 @@ export default function ProfilePageClient() {
             loadedVibe = pdsVibe;
             setVibeVector(pdsVibe);
           }
+
+          // Load vocabulary from PDS
+          try {
+            const pdsVocab = await readVocabulary(agent, session.did);
+            if (pdsVocab) setVocabulary(pdsVocab);
+          } catch { /* vocabulary is optional */ }
 
           // Load avatar from public API
           try {
@@ -135,6 +146,9 @@ export default function ProfilePageClient() {
       }
 
       setArchetype(sessionStorage.getItem('archetype') || 'Cosmic Wanderer');
+      if (typeof window !== 'undefined') {
+        setEcoMode(localStorage.getItem('aurascope-eco-mode') === 'true');
+      }
       setLoading(false);
     }
     loadProfile();
@@ -149,6 +163,77 @@ export default function ProfilePageClient() {
     sessionStorage.removeItem('vibeVector');
     sessionStorage.removeItem('archetype');
     router.push('/calibration');
+  };
+
+  const handleToggleEcoMode = (enabled: boolean) => {
+    setEcoMode(enabled);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('aurascope-eco-mode', enabled ? 'true' : 'false');
+    }
+    toast({
+      title: enabled ? 'Eco Curation Enabled' : 'Eco Curation Disabled',
+      description: enabled
+        ? 'LLM queries bypassed. Feed curation is now fast and cost-efficient.'
+        : 'Deep AI curation and profiling enabled.',
+    });
+  };
+
+  const handleAddTerm = async () => {
+    if (!newTerm.trim() || !agent) return;
+    const termCleaned = newTerm.trim().toLowerCase();
+    
+    if (vocabulary.some(t => t.term.toLowerCase() === termCleaned)) {
+      toast({
+        title: 'Already exists',
+        description: `"${newTerm}" is already in your lexicon.`,
+      });
+      return;
+    }
+
+    const updated = [
+      ...vocabulary,
+      {
+        term: newTerm.trim(),
+        weight: newTermWeight,
+        planet: newTermPlanet
+      }
+    ];
+
+    try {
+      await writeVocabulary(agent, updated);
+      setVocabulary(updated);
+      setNewTerm('');
+      toast({
+        title: 'Lexicon updated',
+        description: `Added "${newTerm.trim()}" to your personal vocabulary.`,
+      });
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: 'Error updating lexicon',
+        description: 'Could not sync the changes to your PDS.',
+      });
+    }
+  };
+
+  const handleDeleteTerm = async (termToDelete: string) => {
+    if (!agent) return;
+    const updated = vocabulary.filter(t => t.term !== termToDelete);
+
+    try {
+      await writeVocabulary(agent, updated);
+      setVocabulary(updated);
+      toast({
+        title: 'Term removed',
+        description: `Removed "${termToDelete}" from your personal vocabulary.`,
+      });
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: 'Error updating lexicon',
+        description: 'Could not sync the changes to your PDS.',
+      });
+    }
   };
 
   if (!session || loading) {
@@ -231,6 +316,143 @@ export default function ProfilePageClient() {
             <AuraProfile archetype={archetype} vibeVector={vibeVector} />
           </motion.div>
         )}
+
+        {/* Custom Lexicon Vocabulary */}
+        <motion.div variants={itemVariants}>
+          <Card className="bg-card/80 backdrop-blur-sm border-border p-6 space-y-4">
+            <div className="space-y-1">
+              <h3 className="text-foreground font-serif text-lg flex items-center gap-2">
+                <Tag className="w-4.5 h-4.5 text-accent" />
+                My Cosmic Lexicon
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                Custom vocabulary terms that tune your daily readings and feed curation.
+              </p>
+            </div>
+
+            {/* Grid of Chips */}
+            <div className="flex flex-wrap gap-2 py-2 max-h-48 overflow-y-auto pr-1">
+              {vocabulary.length === 0 ? (
+                <p className="text-xs text-muted-foreground/60 italic py-2">Your lexicon is currently silent. Calibrate your aura or interact with posts to populate it.</p>
+              ) : (
+                vocabulary.map((vocabTerm) => {
+                  const isPositive = vocabTerm.weight >= 0;
+                  const planetColorClass = vocabTerm.planet 
+                    ? `text-${vocabTerm.planet.toLowerCase()} border-${vocabTerm.planet.toLowerCase()}/30` 
+                    : 'text-muted-foreground border-white/10';
+                  
+                  return (
+                    <div
+                      key={vocabTerm.term}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border bg-white/5 text-xs font-medium ${planetColorClass}`}
+                    >
+                      <span>{vocabTerm.term}</span>
+                      <span className={`font-mono text-[10px] ${isPositive ? 'text-primary' : 'text-accent'}`}>
+                        {isPositive ? '+' : ''}{vocabTerm.weight.toFixed(1)}
+                      </span>
+                      <button
+                        onClick={() => handleDeleteTerm(vocabTerm.term)}
+                        className="ml-1 hover:text-white transition-colors"
+                        aria-label={`Delete ${vocabTerm.term}`}
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Add New Term form */}
+            <div className="pt-2 border-t border-white/5 space-y-3">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Add Custom Term</p>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="e.g. mindfulness"
+                  value={newTerm}
+                  onChange={(e) => setNewTerm(e.target.value)}
+                  className="flex-1 px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-accent"
+                />
+                <select
+                  value={newTermPlanet}
+                  onChange={(e) => setNewTermPlanet(e.target.value as any)}
+                  className="px-2 py-2 bg-white/5 border border-white/10 rounded-lg text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-accent"
+                >
+                  <option value="Mars" className="bg-background">Mars (Action)</option>
+                  <option value="Venus" className="bg-background">Venus (Art)</option>
+                  <option value="Mercury" className="bg-background">Mercury (Meme)</option>
+                  <option value="Moon" className="bg-background">Moon (Emotion)</option>
+                  <option value="Saturn" className="bg-background">Saturn (Work)</option>
+                </select>
+              </div>
+              <div className="flex gap-2 items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-muted-foreground">Affinity:</span>
+                  <input
+                    type="range"
+                    min="-1.0"
+                    max="1.0"
+                    step="0.1"
+                    value={newTermWeight}
+                    onChange={(e) => setNewTermWeight(parseFloat(e.target.value))}
+                    className="w-24 accent-accent"
+                  />
+                  <span className="text-xs font-mono w-8 text-right">{newTermWeight > 0 ? '+' : ''}{newTermWeight.toFixed(1)}</span>
+                </div>
+                <Button
+                  onClick={handleAddTerm}
+                  size="sm"
+                  className="bg-accent hover:bg-accent/80 text-white font-bold px-4 py-2"
+                >
+                  <Plus className="w-3 h-3 mr-1" />
+                  Add
+                </Button>
+              </div>
+            </div>
+          </Card>
+        </motion.div>
+
+        {/* Curation Settings */}
+        <motion.div variants={itemVariants}>
+          <Card className="bg-card/80 backdrop-blur-sm border-border p-6 space-y-4">
+            <div className="space-y-1">
+              <h3 className="text-foreground font-serif text-lg flex items-center gap-2">
+                <Sparkles className="w-4.5 h-4.5 text-accent animate-pulse" />
+                Curation Settings
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                Configure how the atmosphere filters your feed.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between py-2">
+              <div className="space-y-0.5 pr-4">
+                <label className="text-sm font-medium text-foreground cursor-pointer" htmlFor="eco-mode-toggle">
+                  Eco Curation Mode
+                </label>
+                <p className="text-xs text-muted-foreground">
+                  Bypasses deep AI classification for feeds to conserve energy and reduce Genkit API costs. Uses local custom vocabulary heuristics.
+                </p>
+              </div>
+              <button
+                id="eco-mode-toggle"
+                onClick={() => handleToggleEcoMode(!ecoMode)}
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 ${
+                  ecoMode ? 'bg-accent' : 'bg-white/10'
+                }`}
+                role="switch"
+                aria-checked={ecoMode}
+              >
+                <span
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                    ecoMode ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+          </Card>
+        </motion.div>
 
         {/* Aura history */}
         <motion.div variants={itemVariants}>

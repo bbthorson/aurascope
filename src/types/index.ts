@@ -60,4 +60,15 @@ export type BinaryAnswer = {
   chosen: 'A' | 'B';
 };
 
+export type VocabularyTerm = {
+  term: string;
+  weight: number;
+  planet?: 'Mars' | 'Venus' | 'Mercury' | 'Moon' | 'Saturn';
+};
+
+export type Vocabulary = {
+  terms: VocabularyTerm[];
+  updatedAt: string;
+};
+
 export type { SessionInfo as Session } from '@/lib/session-context';

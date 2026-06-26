@@ -1,0 +1,25 @@
+{
+  "lexicon": 1,
+  "id": "cards.scope.aura.classification",
+  "defs": {
+    "main": {
+      "type": "record",
+      "key": "any",
+      "description": "A cached post classification, mapping a post to its calculated planetary energy and explanation.",
+      "record": {
+        "type": "object",
+        "required": ["postUri", "planetLabel", "vibeScore", "resonanceExplanation", "createdAt"],
+        "properties": {
+          "postUri": { "type": "string", "format": "at-uri" },
+          "planetLabel": {
+            "type": "string",
+            "knownValues": ["Mars", "Venus", "Mercury", "Moon", "Saturn"]
+          },
+          "vibeScore": { "type": "number", "minimum": 0, "maximum": 1 },
+          "resonanceExplanation": { "type": "string", "maxLength": 1000 },
+          "createdAt": { "type": "string", "format": "datetime" }
+        }
+      }
+    }
+  }
+}

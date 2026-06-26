@@ -1,6 +1,7 @@
 import { Agent, AppBskyFeedPost, AppBskyFeedDefs } from '@atproto/api';
-import { Post, VibeVector } from '@/types';
+import { Post, VibeVector, VocabularyTerm } from '@/types';
 import { PLANET_PATTERNS, ALL_PLANETS_REGEX, KEYWORD_TO_PLANET } from './constants';
+import { readVocabulary, readClassification, writeClassification } from './lexicon-client';
 // Dynamic imports to prevent server-side modules from polluting client bundle
 // import { classifyBlueskyPost } from '@/ai/flows/classify-bluesky-posts';
 // import { matchUserProfilesWithPosts } from '@/ai/flows/match-user-profiles-with-posts';
@@ -105,11 +106,32 @@ export class FeedManager {
     async curateFeed(
         posts: AppBskyFeedDefs.FeedViewPost[],
         vibeVector: VibeVector,
-        classificationCache?: Map<string, Post>
+        options?: {
+            classificationCache?: Map<string, Post>;
+            ecoMode?: boolean;
+        }
     ): Promise<Post[]> {
+        const classificationCache = options?.classificationCache;
+        const ecoMode = options?.ecoMode ?? (
+            typeof window !== 'undefined' &&
+            typeof window.localStorage !== 'undefined' &&
+            window.localStorage !== null &&
+            localStorage.getItem('aurascope-eco-mode') === 'true'
+        );
+
         // Dynamic import to avoid bundling server-side Genkit code in client
         const { classifyBlueskyPost } = await import('@/ai/flows/classify-bluesky-posts');
         const { matchUserProfilesWithPosts } = await import('@/ai/flows/match-user-profiles-with-posts');
+
+        // Load vocabulary from PDS in background/asynchronously if authenticated
+        let vocabulary: VocabularyTerm[] | null = null;
+        if (this.agent.did) {
+            try {
+                vocabulary = await readVocabulary(this.agent, this.agent.did);
+            } catch (err) {
+                console.warn("Failed to read vocabulary for feed curation", err);
+            }
+        }
 
         // A. Fast Scoring
         const scoredCandidates = posts.map(post => {
@@ -118,7 +140,19 @@ export class FeedManager {
             const { planet, score } = this.heuristicScore(text);
 
             const userResonance = planet ? vibeVector[planet] : 0.1;
-            const finalScore = score * (1 + userResonance);
+            let finalScore = score * (1 + userResonance);
+
+            // Apply custom vocabulary weights
+            if (vocabulary && vocabulary.length > 0) {
+                let vocabMultiplier = 1.0;
+                const lowerText = text.toLowerCase();
+                for (const item of vocabulary) {
+                    if (lowerText.includes(item.term.toLowerCase())) {
+                        vocabMultiplier += item.weight;
+                    }
+                }
+                finalScore = finalScore * Math.max(0.0, vocabMultiplier);
+            }
 
             return {
                 post,
@@ -133,11 +167,60 @@ export class FeedManager {
         // B. Deep Scoring (LLM) - Select top candidates to classify fully
         const topCandidates = scoredCandidates.slice(0, 5);
 
+        if (ecoMode) {
+            // Bypass LLM entirely, map top scored candidates to Post objects and return them
+            return topCandidates.map(candidate => {
+                const record = candidate.post.post.record as AppBskyFeedPost.Record;
+                return {
+                    uri: candidate.post.post.uri,
+                    text: record.text,
+                    created_at: record.createdAt,
+                    planet_label: (candidate.planet ? candidate.planet.charAt(0).toUpperCase() + candidate.planet.slice(1) : 'Moon') as Post['planet_label'],
+                    vibe_score: Math.min(candidate.finalScore, 1.0),
+                    resonance_explanation: "Matched via local cosmic heuristics (Eco Mode).",
+                    author: {
+                        handle: candidate.post.post.author.handle,
+                        displayName: candidate.post.post.author.displayName,
+                        avatar: candidate.post.post.author.avatar,
+                    }
+                };
+            }).slice(0, 3);
+        }
+
         const classifiedPosts = await Promise.all(topCandidates.map(async (candidate) => {
              const uri = candidate.post.post.uri;
 
+             // 1. Check memory cache first
              if (classificationCache && classificationCache.has(uri)) {
                  return classificationCache.get(uri)!;
+             }
+
+             // 2. Check PDS cache if authenticated
+             if (this.agent.did) {
+                 try {
+                     const cached = await readClassification(this.agent, this.agent.did, uri);
+                     if (cached) {
+                         const post: Post = {
+                             uri: cached.postUri,
+                             text: (candidate.post.post.record as any).text || '',
+                             created_at: cached.createdAt,
+                             planet_label: cached.planetLabel,
+                             vibe_score: cached.vibeScore,
+                             resonance_explanation: cached.resonanceExplanation,
+                             author: {
+                                 handle: candidate.post.post.author.handle,
+                                 displayName: candidate.post.post.author.displayName,
+                                 avatar: candidate.post.post.author.avatar,
+                             }
+                         };
+                         if (classificationCache) {
+                             classificationCache.set(uri, post);
+                         }
+                         return post;
+                     }
+                 } catch (err) {
+                     console.warn(`Failed to read classification from PDS for ${uri}`, err);
+                 }
              }
 
              const record = candidate.post.post.record as AppBskyFeedPost.Record;
@@ -160,6 +243,18 @@ export class FeedManager {
 
                 if (classificationCache) {
                     classificationCache.set(uri, post);
+                }
+
+                // 3. Write back to PDS cache asynchronously
+                if (this.agent.did) {
+                    writeClassification(this.agent, {
+                        postUri: post.uri,
+                        planetLabel: post.planet_label,
+                        vibeScore: post.vibe_score,
+                        resonanceExplanation: post.resonance_explanation,
+                    }).catch(err => {
+                        console.warn(`Failed to write classification to PDS for ${uri}`, err);
+                    });
                 }
 
                 return post;

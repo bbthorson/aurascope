@@ -8,8 +8,10 @@ import zodiacReference from '@/lib/zodiac_reference.json';
 import { useTranslation } from '@/hooks/use-translation';
 import { generateCalibrationSliders } from '@/ai/flows/generate-calibration-sliders';
 import { generateBinaryQuestions } from '@/ai/flows/generate-binary-questions';
+import { generateInitialVocabulary } from '@/ai/flows/generate-initial-vocabulary';
+import { getCoordinates, calculateNatalChart, type NatalChart } from '@/lib/astrology-utils';
 import { useSession } from '@/lib/session-context';
-import { writeVibeVector } from '@/lib/lexicon-client';
+import { writeVibeVector, writeVocabulary } from '@/lib/lexicon-client';
 import type { VibeVector, PlanetKey, CalibrationSlider, BinaryQuestion, BinaryAnswer } from '@/types';
 
 // ==========================================
@@ -78,15 +80,67 @@ function computeVibeVector(
   sliders: CalibrationSlider[],
   sliderValues: Record<string, number>,
   answers: BinaryAnswer[],
-  questions: BinaryQuestion[]
+  questions: BinaryQuestion[],
+  chart?: NatalChart | null
 ): VibeVector {
   const vector: VibeVector = { mars: 0.1, venus: 0.1, mercury: 0.1, moon: 0.1, saturn: 0.1 };
 
-  // Layer 1: Element
-  if (element === 'Fire') vector.mars += 0.3;
-  else if (element === 'Earth') vector.saturn += 0.3;
-  else if (element === 'Air') vector.mercury += 0.3;
-  else vector.moon += 0.3;
+  // Layer 1: Astrological Chart Elements & Dignities
+  if (chart) {
+    // Sun (Core Self)
+    const sunEl = chart.sun.element;
+    if (sunEl === 'Fire') vector.mars += 0.15;
+    else if (sunEl === 'Earth') vector.saturn += 0.15;
+    else if (sunEl === 'Air') vector.mercury += 0.15;
+    else vector.moon += 0.15;
+
+    // Moon (Emotional Body)
+    const moonEl = chart.moon.element;
+    if (moonEl === 'Water') vector.moon += 0.1;
+    else if (moonEl === 'Fire') vector.mars += 0.05;
+    else if (moonEl === 'Air') vector.mercury += 0.05;
+    else vector.saturn += 0.05;
+
+    // Mercury (Mental Body)
+    const mercEl = chart.mercury.element;
+    if (mercEl === 'Air') vector.mercury += 0.1;
+    else if (mercEl === 'Fire') vector.mars += 0.05;
+    else if (mercEl === 'Water') vector.moon += 0.05;
+    else vector.saturn += 0.05;
+
+    // Venus (Aesthetic Body)
+    const venEl = chart.venus.element;
+    if (venEl === 'Water' || venEl === 'Air') vector.venus += 0.1;
+    else if (venEl === 'Fire') vector.mars += 0.05;
+    else vector.saturn += 0.05;
+
+    // Mars (Action Body)
+    const marsEl = chart.mars.element;
+    if (marsEl === 'Fire') vector.mars += 0.1;
+    else if (marsEl === 'Air') vector.mercury += 0.05;
+    else if (marsEl === 'Earth') vector.saturn += 0.05;
+    else vector.moon += 0.05;
+
+    // Saturn (Structural Body)
+    const satEl = chart.saturn.element;
+    if (satEl === 'Earth') vector.saturn += 0.1;
+    else if (satEl === 'Air') vector.mercury += 0.05;
+    else if (satEl === 'Fire') vector.mars += 0.05;
+    else vector.moon += 0.05;
+
+    // Essential Dignities (Home Sign Bonus)
+    if (['Aries', 'Scorpio'].includes(chart.mars.sign)) vector.mars += 0.05;
+    if (['Taurus', 'Libra'].includes(chart.venus.sign)) vector.venus += 0.05;
+    if (['Gemini', 'Virgo'].includes(chart.mercury.sign)) vector.mercury += 0.05;
+    if (chart.moon.sign === 'Cancer') vector.moon += 0.05;
+    if (['Capricorn', 'Aquarius'].includes(chart.saturn.sign)) vector.saturn += 0.05;
+  } else {
+    // Fallback: simplified element-only layer
+    if (element === 'Fire') vector.mars += 0.3;
+    else if (element === 'Earth') vector.saturn += 0.3;
+    else if (element === 'Air') vector.mercury += 0.3;
+    else vector.moon += 0.3;
+  }
 
   // Layer 2: Sliders
   for (const slider of sliders) {
@@ -142,6 +196,9 @@ export default function CalibrationPage() {
   // Phase 1: Birth chart
   const [birthDate, setBirthDate] = useState('');
   const [birthTime, setBirthTime] = useState('');
+  const [birthLocation, setBirthLocation] = useState('');
+  const [natalChart, setNatalChart] = useState<any>(null);
+  const [isCalculatingChart, setIsCalculatingChart] = useState(false);
   const [sign, setSign] = useState('');
   const [signArchetype, setSignArchetype] = useState('');
   const [elementKey, setElementKey] = useState('air');
@@ -185,15 +242,37 @@ export default function CalibrationPage() {
   // ==========================================
 
   const transitionToPhase2 = useCallback(async () => {
+    setIsCalculatingChart(true);
     setSlidersLoading(true);
-    setStep(1);
 
     try {
+      // 1. Geocode location
+      const coords = await getCoordinates(birthLocation);
+
+      // 2. Calculate true natal chart
+      const chart = calculateNatalChart(birthDate, birthTime, coords.lat, coords.lon);
+      setNatalChart(chart);
+
+      // 3. Update the sign, element and archetype config based on the true Sun position
+      const sunSign = chart.sun.sign;
+      const sunElement = chart.sun.element;
+
+      // Find sign archetype from zodiacReference
+      const zodiacRefEntry = zodiacReference.find((z) => z.sign === sunSign) || zodiacReference[0];
+      const sunArchetype = zodiacRefEntry.archetype;
+
+      setSign(sunSign);
+      setSignArchetype(sunArchetype);
+      setElementKey(sunElement.toLowerCase()); // e.g. 'fire', 'earth', etc.
+
+      setStep(1);
+
+      // 4. Generate sliders
       if (aiAvailable) {
         const result = await generateCalibrationSliders({
-          sign,
-          element: elementConfig.element,
-          archetype: signArchetype,
+          sign: sunSign,
+          element: sunElement,
+          archetype: sunArchetype,
         });
         const aiSliders: CalibrationSlider[] = result.sliders.map((s, i) => ({
           id: `s${i}`,
@@ -202,15 +281,18 @@ export default function CalibrationPage() {
         setSliders(aiSliders);
         setSliderValues(Object.fromEntries(aiSliders.map((s) => [s.id, 50])));
         setSlidersLoading(false);
+        setIsCalculatingChart(false);
         return;
       }
     } catch (err) {
-      console.warn('AI slider generation failed, using fallbacks:', err);
+      console.warn('Astrological calculations or AI slider generation failed:', err);
       setAiAvailable(false);
     }
 
-    // Fallback to hardcoded sliders
-    const fallback = elementConfig.sliders;
+    // Fallback using approx calculations
+    const currentElementKey = elementKey || 'air';
+    const fallbackConfig = ZODIAC_DATA[currentElementKey] || ZODIAC_DATA.air;
+    const fallback = fallbackConfig.sliders;
     const fallbackSliders: CalibrationSlider[] = fallback.map((s) => ({
       id: s.id,
       label: s.label,
@@ -222,13 +304,14 @@ export default function CalibrationPage() {
     setSliders(fallbackSliders);
     setSliderValues(Object.fromEntries(fallbackSliders.map((s) => [s.id, 50])));
     setSlidersLoading(false);
-  }, [aiAvailable, sign, elementConfig, signArchetype]);
+    setIsCalculatingChart(false);
+  }, [aiAvailable, birthDate, birthTime, birthLocation, elementKey, ZODIAC_DATA, zodiacReference]);
 
   const transitionToPhase3 = useCallback(async () => {
     setQuestionsLoading(true);
     setStep(2);
 
-    const currentVector = computeVibeVector(elementConfig.element, sliders, sliderValues, [], []);
+    const currentVector = computeVibeVector(elementConfig.element, sliders, sliderValues, [], [], natalChart);
 
     try {
       if (aiAvailable) {
@@ -258,7 +341,7 @@ export default function CalibrationPage() {
   }, [aiAvailable, sign, elementConfig, signArchetype, sliders, sliderValues, elementKey, FALLBACK_BINARY]);
 
   const fetchMoreQuestions = useCallback(async () => {
-    const currentVector = computeVibeVector(elementConfig.element, sliders, sliderValues, binaryAnswers, binaryQuestions);
+    const currentVector = computeVibeVector(elementConfig.element, sliders, sliderValues, binaryAnswers, binaryQuestions, natalChart);
     const previousTexts = binaryQuestions.map((q) => q.question);
 
     setQuestionsLoading(true);
@@ -291,7 +374,7 @@ export default function CalibrationPage() {
   // ==========================================
 
   const finalize = useCallback(() => {
-    const vector = computeVibeVector(elementConfig.element, sliders, sliderValues, binaryAnswers, binaryQuestions);
+    const vector = computeVibeVector(elementConfig.element, sliders, sliderValues, binaryAnswers, binaryQuestions, natalChart);
     const dominant = getDominantPlanet(vector);
 
     // Determine polarity from dominant planet type
@@ -317,10 +400,25 @@ export default function CalibrationPage() {
       writeVibeVector(agent, vector).catch((err) =>
         console.warn('Could not persist vibe vector to PDS:', err)
       );
+
+      const archetypeTitle = `The ${adj} ${noun}`;
+      generateInitialVocabulary({
+        archetype: archetypeTitle,
+        element: elementConfig.element,
+        vibeVector: vector,
+      })
+        .then((vocab) => {
+          writeVocabulary(agent, vocab.terms).catch((err) =>
+            console.warn('Could not write vocabulary to PDS:', err)
+          );
+        })
+        .catch((err) =>
+          console.warn('Could not generate initial vocabulary:', err)
+        );
     }
 
     setStep(3);
-  }, [elementConfig, sliders, sliderValues, binaryAnswers, binaryQuestions, ARCHETYPE_DICTIONARY, agent]);
+  }, [elementConfig, sliders, sliderValues, binaryAnswers, binaryQuestions, ARCHETYPE_DICTIONARY, agent, natalChart]);
 
   const handleBinaryAnswer = useCallback(
     (chosen: 'A' | 'B') => {
@@ -329,7 +427,7 @@ export default function CalibrationPage() {
       setBinaryAnswers(updatedAnswers);
 
       const totalAnswered = updatedAnswers.length;
-      const vector = computeVibeVector(elementConfig.element, sliders, sliderValues, updatedAnswers, binaryQuestions);
+      const vector = computeVibeVector(elementConfig.element, sliders, sliderValues, updatedAnswers, binaryQuestions, natalChart);
       const stddev = vibeVectorStdDev(vector);
 
       // Check convergence
@@ -357,7 +455,7 @@ export default function CalibrationPage() {
         fetchMoreQuestions();
       }, 600);
     },
-    [currentQuestionIndex, binaryAnswers, binaryQuestions, elementConfig, sliders, sliderValues, finalize, fetchMoreQuestions]
+    [currentQuestionIndex, binaryAnswers, binaryQuestions, elementConfig, sliders, sliderValues, finalize, fetchMoreQuestions, natalChart]
   );
 
   // ==========================================
@@ -442,15 +540,27 @@ export default function CalibrationPage() {
           <div className="group relative">
             <label className="text-[10px] font-bold tracking-[0.2em] text-muted-foreground absolute -top-4 left-0 uppercase">{t('calibration.phase1.origin') as string}</label>
             <div className="flex items-center justify-center">
-              <input type="text" placeholder={t('calibration.phase1.cityOrZip') as string} maxLength={5} className="w-full bg-transparent border-b border-border py-2 text-foreground font-serif text-lg focus:outline-none focus:border-muted-foreground transition-colors placeholder:text-muted-foreground/50 text-center" />
+              <input
+                type="text"
+                placeholder={t('calibration.phase1.cityOrZip') as string}
+                value={birthLocation}
+                onChange={(e) => setBirthLocation(e.target.value)}
+                className="w-full bg-transparent border-b border-border py-2 text-foreground font-serif text-lg focus:outline-none focus:border-muted-foreground transition-colors placeholder:text-muted-foreground/50 text-center"
+              />
             </div>
           </div>
         </div>
       </div>
 
       <div className="pt-8 flex justify-center">
-        <button disabled={!birthDate} onClick={transitionToPhase2} className="group flex flex-col items-center gap-3 text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
-          <span className="text-[10px] tracking-[0.3em] uppercase font-medium">{t('calibration.phase1.beginAlignment') as string}</span>
+        <button
+          disabled={!birthDate || !birthLocation || isCalculatingChart}
+          onClick={transitionToPhase2}
+          className="group flex flex-col items-center gap-3 text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+        >
+          <span className="text-[10px] tracking-[0.3em] uppercase font-medium">
+            {isCalculatingChart ? 'Calculating Charts...' : (t('calibration.phase1.beginAlignment') as string)}
+          </span>
           <Feather size={20} className="group-hover:-translate-y-1 transition-transform duration-700 ease-out" />
         </button>
       </div>
@@ -598,7 +708,7 @@ export default function CalibrationPage() {
   };
 
   const renderResult = () => {
-    const vector = computeVibeVector(elementConfig.element, sliders, sliderValues, binaryAnswers, binaryQuestions);
+    const vector = computeVibeVector(elementConfig.element, sliders, sliderValues, binaryAnswers, binaryQuestions, natalChart);
     const planets = (Object.entries(vector) as [PlanetKey, number][]).sort((a, b) => b[1] - a[1]);
     const dominant = planets[0];
 
