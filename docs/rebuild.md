@@ -112,8 +112,8 @@ Genuinely good work, keep it:
 
 1. **The five-card cadence.** Five a day is asserted, not tested. Does the deck
    refill? What happens at 21:00 when someone wants a sixth?
-2. **Return needs a surface.** It only works if there is a reason to reopen a
-   kept card. That is a feature we have not designed.
+2. ~~**Return needs a surface.**~~ Addressed in `docs/social.md`: aura
+   resolution decays, so returning re-inks the plate.
 3. ~~**Inscriptions and ATProto.**~~ Settled in `docs/atproto.md`: write both,
    in one `applyWrites` — our lexicon for semantics, a real post for reach.
 4. ~~**Cold start.**~~ Settled in `docs/atproto.md`: auras are computable from
