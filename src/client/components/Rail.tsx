@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Sheet } from './Sheet';
-import type { Thread } from '../types';
+import { Plate } from './Plate';
+import type { Card, Thread } from '../../shared/bluesky/types';
 
 /**
  * Breadth reads across, depth reads down.
@@ -13,12 +14,16 @@ import type { Thread } from '../types';
  * should look like what it is.
  */
 export function Rail({
+  cards,
   threads,
-  onOpen,
+  loadingThread,
+  onLift,
   onSetDown,
 }: {
-  threads: Thread[];
-  onOpen: (uri: string) => void;
+  cards: Card[];
+  threads: Record<string, Thread | undefined>;
+  loadingThread?: string;
+  onLift: (uri: string) => void;
   onSetDown: (uri: string) => void;
 }) {
   const railRef = useRef<HTMLDivElement>(null);
@@ -26,11 +31,15 @@ export function Rail({
   const [at, setAt] = useState(0);
 
   const lift = useCallback(
-    (uri: string) => {
+    (uri: string, index: number) => {
       setOpen((prev) => new Set(prev).add(uri));
-      onOpen(uri);
+      onLift(uri);
+      // Bring the column with you. Papers fanning out below a card that is
+      // half off-screen is the one way this layout can feel broken.
+      const col = railRef.current?.children[index] as HTMLElement | undefined;
+      col?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
     },
-    [onOpen],
+    [onLift],
   );
 
   const setDown = useCallback(
@@ -49,12 +58,12 @@ export function Rail({
     (i: number) => {
       const rail = railRef.current;
       if (!rail) return;
-      const clamped = Math.max(0, Math.min(threads.length - 1, i));
+      const clamped = Math.max(0, Math.min(cards.length - 1, i));
       const col = rail.children[clamped] as HTMLElement | undefined;
       col?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
       setAt(clamped);
     },
-    [threads.length],
+    [cards.length],
   );
 
   // Horizontal scroll is weak on desktop — no horizontal wheel on most mice and
@@ -104,7 +113,7 @@ export function Rail({
         <h2 id="rail-h">On the table</h2>
         <div className="railnav">
           <span className="spec">
-            {at + 1} / {threads.length}
+            {cards.length === 0 ? '—' : `${at + 1} / ${cards.length}`}
           </span>
           <button className="btn" onClick={() => go(at - 1)} disabled={at === 0} aria-label="Previous conversation">
             &larr;
@@ -112,7 +121,7 @@ export function Rail({
           <button
             className="btn"
             onClick={() => go(at + 1)}
-            disabled={at === threads.length - 1}
+            disabled={at >= cards.length - 1}
             aria-label="Next conversation"
           >
             &rarr;
@@ -128,67 +137,81 @@ export function Rail({
         aria-label="Conversations. Use left and right arrow keys to move between them."
         onKeyDown={onKeyDown}
       >
-        {threads.map((t, i) => {
-          const isOpen = open.has(t.uri);
+        {cards.map((card, i) => {
+          const isOpen = open.has(card.uri);
+          const thread = threads[card.uri];
+          const isLoading = loadingThread === card.uri;
+
           return (
-            <div className={`column${isOpen ? ' is-open' : ''}`} key={t.uri}>
+            <div className={`column${isOpen ? ' is-open' : ''}`} key={card.uri}>
               <Sheet index={i} className="card printed">
                 <div className="card__body">
                   <div className="card__top">
-                    <div className="monogram">{t.name.charAt(0)}</div>
+                    <div className="monogram">{card.author.initial}</div>
                     <div className="card__who">
-                      <div className="card__name letterpress">{t.name}</div>
-                      <div className="card__handle">{t.handle}</div>
+                      <div className="card__name letterpress">
+                        {card.author.displayName || card.author.handle}
+                      </div>
+                      <div className="card__handle">{card.author.handle}</div>
                     </div>
-                    <div className="stamp">{t.stamp}</div>
                   </div>
 
-                  <p className="card__text letterpress">{t.text}</p>
+                  {card.text && <p className="card__text letterpress">{card.text}</p>}
+                  {card.image && <Plate image={card.image} />}
 
                   <div className="card__foot">
-                    <span className="tally">
-                      <b>{t.kept}</b>
-                      <span>kept</span>
+                    <span className="settled">
+                      {new Date(card.createdAt).toLocaleDateString(undefined, {
+                        month: 'short',
+                        day: 'numeric',
+                      })}
                     </span>
-                    <span className="tally">
-                      <b>{t.returned}</b>
-                      <span>returned</span>
-                    </span>
-                    <span className="settled">Settled 06:00</span>
                   </div>
                 </div>
               </Sheet>
 
-              {t.replies.length === 0 ? (
+              {card.replyCount === 0 ? (
                 <div className="edges edges--none">No replies</div>
               ) : !isOpen ? (
                 <button
                   className="edges"
-                  onClick={() => lift(t.uri)}
+                  onClick={() => lift(card.uri, i)}
                   aria-expanded={false}
-                  aria-label={`Lift this card to read ${t.replies.length} ${
-                    t.replies.length === 1 ? 'reply' : 'replies'
+                  aria-label={`Lift this card to read ${card.replyCount} ${
+                    card.replyCount === 1 ? 'reply' : 'replies'
                   }`}
                 >
-                  {t.replies.map((r, e) => (
-                    <i key={r.uri} style={{ width: `${96 - e * 3.5}%` }} />
+                  {/* One visible edge per reply, capped — past a dozen sheets the
+                      stack stops reading as a count and starts reading as a wall. */}
+                  {Array.from({ length: Math.min(card.replyCount, 12) }, (_, e) => (
+                    <i key={e} style={{ width: `${96 - e * 3.5}%` }} />
                   ))}
-                  <span className="edges__hint">{t.replies.length} underneath &middot; lift</span>
+                  <span className="edges__hint">{card.replyCount} underneath &middot; lift</span>
                 </button>
               ) : (
                 <div className="replies">
-                  {t.replies.map((r) => (
-                    <div className={`reply${r.deep ? ' reply--deep' : ''}`} key={r.uri}>
+                  {isLoading && !thread && <div className="replies__note">Fanning out&hellip;</div>}
+                  {!isLoading && thread?.replies.length === 0 && (
+                    <div className="replies__note">Nothing underneath after all.</div>
+                  )}
+                  {thread?.replies.map((r) => (
+                    <div
+                      className={`reply${r.depth > 1 ? ' reply--deep' : ''}`}
+                      key={r.uri}
+                      style={{ marginLeft: r.depth > 1 ? (r.depth - 1) * 18 : undefined }}
+                    >
                       <div className="mottle" />
                       <div className="grain" />
                       <div className="reply__who">
-                        <span className="reply__name letterpress">{r.name}</span>
-                        <span className="reply__handle">{r.handle}</span>
+                        <span className="reply__name letterpress">
+                          {r.author.displayName || r.author.handle}
+                        </span>
+                        <span className="reply__handle">{r.author.handle}</span>
                       </div>
-                      <p className="reply__text letterpress">{r.text}</p>
+                      {r.text && <p className="reply__text letterpress">{r.text}</p>}
                     </div>
                   ))}
-                  <button className="closer" onClick={() => setDown(t.uri)}>
+                  <button className="closer" onClick={() => setDown(card.uri)}>
                     Set the card back down
                   </button>
                 </div>

@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { xrpc } from './routes/xrpc';
 import { wellKnown } from './routes/well-known';
+import { img } from './routes/img';
 
 export type Env = {
   ASSETS: Fetcher;
@@ -17,6 +18,7 @@ app.use('/.well-known/*', cors());
 
 app.route('/xrpc', xrpc);
 app.route('/', wellKnown);
+app.route('/', img);
 
 app.get('/healthz', (c) => c.json({ ok: true }));
 

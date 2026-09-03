@@ -417,3 +417,87 @@
   gap: 16px;
   flex-wrap: wrap;
 }
+
+/* ---------- lanes, states, plates ---------- */
+.table-head {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+
+.lanes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn.is-on {
+  background: var(--riso-blue);
+  border-color: var(--riso-blue);
+  color: var(--stock);
+  text-shadow: none;
+}
+
+/* Loading and empty states speak the same language as everything else. No
+   spinners: a press does not spin, it waits. */
+.state {
+  padding: 48px 24px 64px;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.state__line {
+  font-family: var(--type-display);
+  font-size: 28px;
+  font-variation-settings: 'SOFT' 50, 'WONK' 1, 'opsz' 60;
+  margin: 0;
+  text-shadow: var(--relief);
+}
+.state__note {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-mid);
+  font-style: italic;
+  max-width: 52ch;
+}
+
+.plate {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.plate canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 220px;
+  object-fit: cover;
+  border: 1px solid var(--rule);
+  background: var(--stock-lit);
+}
+.plate figcaption {
+  font-family: var(--type-spec);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.plate--absent {
+  border: 1px dashed var(--rule);
+  padding: 12px;
+}
+.plate--absent figcaption {
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.replies__note {
+  font-family: var(--type-spec);
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding: 10px 0;
+  text-align: center;
+}

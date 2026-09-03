@@ -29,4 +29,9 @@ export {
 
 export { mountDeckleFilters, deckleFilter, fibreOffsets, DECKLE_COUNT } from './deckle';
 
-export { halftone, type HalftoneOptions } from './halftone';
+export {
+  halftone,
+  halftoneImage,
+  type HalftoneOptions,
+  type HalftoneImageOptions,
+} from './halftone';

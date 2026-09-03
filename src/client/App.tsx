@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Rail } from './components/Rail';
 import { Ledger } from './components/Ledger';
-import { MOCK_THREADS } from './mock';
+import { useFeed } from './hooks/useFeed';
+import { DEFAULT_FEED, SELECTABLE_FEEDS } from '../shared/bluesky/feeds';
 import { plateInk, saturation, plateNote, plateState, type SessionRead } from '../shared/aura/saturation';
 
 /**
@@ -14,6 +15,9 @@ import { plateInk, saturation, plateNote, plateState, type SessionRead } from '.
  * discouraged; shallowness is.
  */
 export function App() {
+  const [source, setSource] = useState(DEFAULT_FEED);
+  const { cards, status, error, threads, loadingThread, loadThread } = useFeed(source);
+
   const [reads, setReads] = useState<SessionRead[]>([]);
   const openedAt = useRef<Map<string, number>>(new Map());
 
@@ -25,9 +29,13 @@ export function App() {
   const resolution = 42;
   const density = plateInk(sat);
 
-  const onOpen = useCallback((uri: string) => {
-    if (!openedAt.current.has(uri)) openedAt.current.set(uri, Date.now());
-  }, []);
+  const onLift = useCallback(
+    (uri: string) => {
+      if (!openedAt.current.has(uri)) openedAt.current.set(uri, Date.now());
+      loadThread(uri);
+    },
+    [loadThread],
+  );
 
   const onSetDown = useCallback((uri: string) => {
     const started = openedAt.current.get(uri);
@@ -52,16 +60,59 @@ export function App() {
         </p>
       </header>
 
-      <main className="wrap" style={{ display: 'grid', gap: 28 }}>
+      <main className="wrap table-head">
         <Ledger
           saturation={sat}
           resolution={resolution}
           cardsRead={reads.length}
           note={plateNote(sat, reads)}
         />
+
+        {SELECTABLE_FEEDS.length > 1 && (
+          <nav className="lanes" aria-label="Feeds">
+            {SELECTABLE_FEEDS.map((f) => (
+              <button
+                key={f.id}
+                className={`btn${f.id === source.id ? ' is-on' : ''}`}
+                onClick={() => setSource(f)}
+                aria-pressed={f.id === source.id}
+              >
+                {f.label}
+              </button>
+            ))}
+          </nav>
+        )}
       </main>
 
-      <Rail threads={MOCK_THREADS} onOpen={onOpen} onSetDown={onSetDown} />
+      {status === 'loading' && (
+        <div className="wrap state">
+          <p className="state__line">Setting out the cards&hellip;</p>
+        </div>
+      )}
+
+      {status === 'error' && (
+        <div className="wrap state">
+          <p className="state__line">The table is empty.</p>
+          <p className="state__note">{error}</p>
+        </div>
+      )}
+
+      {status === 'ready' && cards.length === 0 && (
+        <div className="wrap state">
+          <p className="state__line">Nothing on the table.</p>
+          <p className="state__note">This feed returned no cards worth printing.</p>
+        </div>
+      )}
+
+      {status === 'ready' && cards.length > 0 && (
+        <Rail
+          cards={cards}
+          threads={threads}
+          loadingThread={loadingThread}
+          onLift={onLift}
+          onSetDown={onSetDown}
+        />
+      )}
 
       <footer className="wrap foot">
         <span className="spec">Aurascope</span>

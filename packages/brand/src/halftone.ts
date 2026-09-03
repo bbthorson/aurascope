@@ -78,3 +78,60 @@ export function halftone(
     }
   }
 }
+
+export type HalftoneImageOptions = HalftoneOptions & {
+  /**
+   * Same-origin fallback for when the source will not load cross-origin.
+   *
+   * Screening needs pixel access, and pixel access needs CORS. If the host does
+   * not send permissive headers the anonymous load fails outright, and we retry
+   * through this. Returning undefined means "give up quietly".
+   */
+  proxy?: (src: string) => string | undefined;
+};
+
+function load(src: string, anonymous: boolean): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    if (anonymous) img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`Could not load ${src}`));
+    img.src = src;
+  });
+}
+
+/**
+ * Screen a remote image onto a canvas.
+ *
+ * Resolves true if something was printed, false if the image could not be read
+ * at all — the caller decides what to show instead, rather than being handed a
+ * blank canvas with no explanation.
+ */
+export async function halftoneImage(
+  canvas: HTMLCanvasElement,
+  src: string,
+  options: HalftoneImageOptions = {},
+): Promise<boolean> {
+  const { proxy, ...rest } = options;
+
+  let img: HTMLImageElement | null = null;
+  try {
+    img = await load(src, true);
+  } catch {
+    const viaProxy = proxy?.(src);
+    if (!viaProxy) return false;
+    try {
+      img = await load(viaProxy, true);
+    } catch {
+      return false;
+    }
+  }
+
+  // Match the canvas to the image's shape so the screen is not stretched — a
+  // distorted dot grid stops reading as print and starts reading as a bug.
+  const ratio = img.naturalWidth / Math.max(img.naturalHeight, 1);
+  canvas.height = Math.round(canvas.width / (ratio || 1.5));
+
+  halftone(canvas, img, rest);
+  return true;
+}

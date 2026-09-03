@@ -21,6 +21,7 @@ The design work is the load-bearing part of this repo. Read in this order:
 | [`docs/atproto.md`](docs/atproto.md) | Where the protocol is real leverage |
 | [`docs/texture.md`](docs/texture.md) | Texture rules; what was declined |
 | [`docs/brand.md`](docs/brand.md) | How the identity is packaged |
+| [`docs/feeds.md`](docs/feeds.md) | Columns as feeds, and the tension in that |
 
 Two interactive reference renders: [study 01 — the card stock](docs/interface-study-01.html)
 and [study 02 — the table](docs/interface-study-02.html). Open them in a browser.

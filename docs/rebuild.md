@@ -144,7 +144,10 @@ which is the posture already settled on for unfollow suggestions in `social.md`.
 
 ## Still to build
 
-- Bluesky session + real timeline (the client currently renders mock threads)
+- ~~Bluesky data fetch~~ — done, unauthenticated against the public appview
+- OAuth session (upgrade only: your timeline, keeping, inscribing — never a gate
+  on looking)
+- Publishing the `app.bsky.feed.generator` records so the sign feeds go live
 - KV, D1, Queues, and the 06:00 settling cron — commented in `wrangler.jsonc`,
   added as each lands rather than speculatively
 - Jetstream consumer on `cards.scope.aura.*`
