@@ -46,8 +46,15 @@ img.get('/img', async (c) => {
   const type = upstream.headers.get('content-type') ?? '';
   if (!type.startsWith('image/')) return c.text('Not an image', 415);
 
-  const length = Number(upstream.headers.get('content-length') ?? 0);
-  if (length > MAX_BYTES) return c.text('Too large', 413);
+  // An absent content-length must NOT read as zero — that would pass the check
+  // and then stream an unbounded body. Unknown length is refused outright; we
+  // are relaying from a CDN that declares its sizes, and anything that does not
+  // is not something to pipe through unmeasured.
+  const declared = upstream.headers.get('content-length');
+  const length = declared === null ? Number.NaN : Number(declared);
+  if (!Number.isFinite(length) || length <= 0 || length > MAX_BYTES) {
+    return c.text('Refusing an image of unknown or excessive size', 413);
+  }
 
   return new Response(upstream.body, {
     headers: {

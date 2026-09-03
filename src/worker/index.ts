@@ -3,6 +3,7 @@ import { cors } from 'hono/cors';
 import { xrpc } from './routes/xrpc';
 import { wellKnown } from './routes/well-known';
 import { img } from './routes/img';
+import { securityHeaders } from './security';
 
 export type Env = {
   ASSETS: Fetcher;
@@ -11,6 +12,8 @@ export type Env = {
 };
 
 const app = new Hono<{ Bindings: Env }>();
+
+app.use('*', securityHeaders);
 
 // The feed generator is called by other people's PDSes, so it has to be open.
 app.use('/xrpc/*', cors());

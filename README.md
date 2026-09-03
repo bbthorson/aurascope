@@ -48,11 +48,52 @@ lexicons/     cards.scope.aura.* — our AT Protocol record schemas
 ```bash
 npm install
 npm run dev        # SPA + worker on one origin
-npm test
+npm test           # 46 tests
 npm run typecheck
 npm run preview    # build, then serve through wrangler
-npm run deploy
 ```
+
+## Deploy
+
+The Worker serves the SPA from Workers Assets and handles `/xrpc/*`,
+`/.well-known/did.json`, `/client-metadata.json` and the image relay itself.
+
+```bash
+npm run deploy     # vite build, then wrangler deploy
+```
+
+**The custom domain is not optional.** `SERVICE_DID` is
+`did:web:aura.scope.cards`, which resolves by fetching
+`https://aura.scope.cards/.well-known/did.json`. On a `workers.dev` subdomain
+the feed generator is unresolvable and the OAuth client metadata points at an
+origin that isn't serving it. Add the zone to the account, then uncomment
+`routes` in `wrangler.jsonc`.
+
+Nothing else is required to go up — there are no secrets, no database, and no
+build-time environment. The two `vars` in `wrangler.jsonc` are the whole
+configuration surface.
+
+### What is live, and what is not
+
+| | |
+|---|---|
+| SPA on Workers Assets | ✅ |
+| `app.bsky.feed.describeFeedGenerator` | ✅ |
+| `app.bsky.feed.getFeedSkeleton` | ✅ serves the 12 sign feeds |
+| `did:web` document, OAuth client metadata | ✅ |
+| Image relay for halftoning | ✅ allowlisted to the Bluesky CDNs |
+| Reading real Bluesky data | ✅ unauthenticated, public appview |
+| Sign feeds visible **inside Bluesky** | ❌ needs the `app.bsky.feed.generator` records published |
+| Signing in | ❌ OAuth is scaffolded, not wired |
+| Keep / Inscribe / Return | ❌ the metrics model is specified, not built |
+| Settling, Jetstream, the labeler | ❌ no KV, D1 or Queues bound yet |
+
+So: deployable and genuinely useful as a read-only client. Not yet a network.
+
+> **Not verified against the live API.** The environment this was built in
+> blocks every ATProto host, so the read path was verified end-to-end against
+> lexicon-shaped fixtures at the fetch boundary rather than against
+> `public.api.bsky.app` itself. The first real request is unproven.
 
 ## Two ideas worth knowing before reading the code
 

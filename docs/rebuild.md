@@ -148,6 +148,13 @@ which is the posture already settled on for unfollow suggestions in `social.md`.
 - OAuth session (upgrade only: your timeline, keeping, inscribing — never a gate
   on looking)
 - Publishing the `app.bsky.feed.generator` records so the sign feeds go live
+- KV / D1 / Queues and the 06:00 settling cron, added as each is actually needed
+
+Deployment readiness was audited rather than assumed. Two real problems came out
+of it and are fixed: the image relay treated an absent `content-length` as zero,
+which passed the size ceiling and then streamed an unbounded body; and the CSP
+the old Next config carried had been lost in the teardown and is now back, in
+`src/worker/security.ts`, written against what the app genuinely loads.
 - KV, D1, Queues, and the 06:00 settling cron — commented in `wrangler.jsonc`,
   added as each lands rather than speculatively
 - Jetstream consumer on `cards.scope.aura.*`
