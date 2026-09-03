@@ -184,6 +184,9 @@ Non-negotiable, because this is the part that could go badly wrong.
    is fine for showing someone their own; it is not licence to publish a `need`
    record on behalf of anyone who has not opted in.
 
+Rails 6–9 (no device sensors, absence never triggers outreach, probes visible and
+capped, explicability as a hard constraint) are in `phenotyping.md`.
+
 ## One disagreement
 
 You said research-based "even if we don't tell people." I'd split that.
