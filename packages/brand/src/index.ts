@@ -1,0 +1,32 @@
+/**
+ * @aurascope/brand — the visual identity.
+ *
+ * Stock, inks, type and the paper primitives, importable by any surface. The
+ * app consumes it; a marketing site or docs page can consume the same thing and
+ * be unmistakably the same object.
+ *
+ * Styles are not imported here — a consumer picks what it needs:
+ *
+ *   import '@aurascope/brand/css';              // everything
+ *   import '@aurascope/brand/css/tokens.css';   // just the custom properties
+ *
+ * The house rule, from docs/texture.md: texture is generated, never downloaded.
+ * Grain, mottle, deckle and halftone are all produced at runtime from SVG
+ * turbulence or canvas. There are no texture assets in this package, which is
+ * why it stays sharp at any density and cannot rot when a host goes away.
+ */
+
+export {
+  token,
+  currentStock,
+  onStockChange,
+  STOCK_TOKENS,
+  INK_TOKENS,
+  TYPE_TOKENS,
+  type BrandToken,
+  type Stock,
+} from './tokens';
+
+export { mountDeckleFilters, deckleFilter, fibreOffsets, DECKLE_COUNT } from './deckle';
+
+export { halftone, type HalftoneOptions } from './halftone';

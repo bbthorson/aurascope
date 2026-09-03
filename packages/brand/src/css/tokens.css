@@ -1,0 +1,126 @@
+/* ============================================================
+   AURASCOPE — DESIGN TOKENS
+   Extracted from docs/interface-study-01.html and -02.html.
+   Those studies are the reference renders; this is the system.
+
+   Two stocks, not two themes. Day is cool bone cotton rag,
+   deliberately not the warm cream that reads as a tea-stained
+   prop. Night is black cotton with blind deboss and white ink.
+   Both are paper. Neither glows.
+   ============================================================ */
+
+:root {
+  /* --- stock --- */
+  --stock: #dedcd2;
+  --stock-lit: #e9e7de;
+  --stock-deep: #c9c6b9;
+  --stock-edge: #b4b1a2;
+  --ground: #b9b5a6;
+  --ground-deep: #a6a294;
+
+  /* --- inks --- */
+  --ink: #1c2830;
+  --ink-mid: #4e5a63;
+  --ink-soft: #7c8790;
+  --ink-faint: #a3abb0;
+
+  /* Riso inks. Blue classifies, pink is reserved for marks and
+     nothing else — the moment it decorates, it stops meaning. */
+  --riso-blue: #2b4a9b;
+  --riso-pink: #ff3d74;
+  --riso-blue-wash: rgba(43, 74, 155, 0.1);
+  --riso-pink-wash: rgba(255, 61, 116, 0.12);
+
+  --rule: rgba(28, 40, 48, 0.16);
+  --rule-strong: rgba(28, 40, 48, 0.3);
+
+  /* --- letterpress relief --- */
+  --deboss: inset 0 1px 0 rgba(0, 0, 0, 0.1), inset 0 -1px 0 rgba(255, 255, 255, 0.55);
+  --relief: 0 1px 0 rgba(255, 255, 255, 0.62);
+
+  --grain-blend: multiply;
+  --grain-alpha: 0.3;
+  --mottle-alpha: 0.14;
+
+  /* Contact shadow, not a glow. Paper touches the table. */
+  --contact-shadow: 0 1px 1px rgba(28, 40, 48, 0.1), 0 3px 6px rgba(28, 40, 48, 0.1),
+    0 12px 22px rgba(28, 40, 48, 0.13);
+
+  /* Laminated ply seen edge-on — this is what makes stock feel thick. */
+  --ply: 0 1px 0 var(--stock-deep), 0 2px 0 var(--stock-deep), 0 3px 0 var(--stock-edge),
+    0 4px 0 var(--stock-deep), 0 5px 0 var(--stock-edge);
+
+  --type-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --type-body: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --type-spec: 'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Set by the app from saturation(): how wet the plate is, 0.15–1.
+     Everything printed multiplies its opacity by this. */
+  --ink-density: 1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --stock: #1e1e1b;
+    --stock-lit: #272723;
+    --stock-deep: #151513;
+    --stock-edge: #0c0c0b;
+    --ground: #100f0e;
+    --ground-deep: #080807;
+
+    --ink: #e4e1d5;
+    --ink-mid: #a9a498;
+    --ink-soft: #7d796f;
+    --ink-faint: #5a5750;
+
+    --riso-blue: #6e92e8;
+    --riso-pink: #ff5c88;
+    --riso-blue-wash: rgba(110, 146, 232, 0.14);
+    --riso-pink-wash: rgba(255, 92, 136, 0.16);
+
+    --rule: rgba(228, 225, 213, 0.16);
+    --rule-strong: rgba(228, 225, 213, 0.32);
+
+    --deboss: inset 0 1px 0 rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.09);
+    --relief: 0 1px 0 rgba(255, 255, 255, 0.07);
+
+    --grain-blend: overlay;
+    --grain-alpha: 0.42;
+    --mottle-alpha: 0.2;
+
+    --contact-shadow: 0 1px 1px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.45),
+      0 16px 30px rgba(0, 0, 0, 0.4);
+  }
+}
+
+:root[data-theme='dark'] {
+  --stock: #1e1e1b;
+  --stock-lit: #272723;
+  --stock-deep: #151513;
+  --stock-edge: #0c0c0b;
+  --ground: #100f0e;
+  --ground-deep: #080807;
+
+  --ink: #e4e1d5;
+  --ink-mid: #a9a498;
+  --ink-soft: #7d796f;
+  --ink-faint: #5a5750;
+
+  --riso-blue: #6e92e8;
+  --riso-pink: #ff5c88;
+  --riso-blue-wash: rgba(110, 146, 232, 0.14);
+  --riso-pink-wash: rgba(255, 92, 136, 0.16);
+
+  --rule: rgba(228, 225, 213, 0.16);
+  --rule-strong: rgba(228, 225, 213, 0.32);
+
+  --deboss: inset 0 1px 0 rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.09);
+  --relief: 0 1px 0 rgba(255, 255, 255, 0.07);
+
+  --grain-blend: overlay;
+  --grain-alpha: 0.42;
+  --mottle-alpha: 0.2;
+
+  --contact-shadow: 0 1px 1px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.45),
+    0 16px 30px rgba(0, 0, 0, 0.4);
+}

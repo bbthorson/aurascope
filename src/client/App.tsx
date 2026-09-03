@@ -1,0 +1,72 @@
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { Rail } from './components/Rail';
+import { Ledger } from './components/Ledger';
+import { MOCK_THREADS } from './mock';
+import { plateInk, saturation, plateNote, plateState, type SessionRead } from '../shared/aura/saturation';
+
+/**
+ * The table.
+ *
+ * There is no card cap. You may read as many as you like — the plate just
+ * stops printing well. See src/shared/aura/saturation.ts for why that is a
+ * better mechanism than a wall, and note that reading *slowly* keeps the ink
+ * wet however many cards you get through. Volume is not the thing being
+ * discouraged; shallowness is.
+ */
+export function App() {
+  const [reads, setReads] = useState<SessionRead[]>([]);
+  const openedAt = useRef<Map<string, number>>(new Map());
+
+  const sat = useMemo(() => saturation(reads), [reads]);
+
+  // Resolution is a placeholder until the aura model is wired to real history —
+  // a new reader genuinely does not have a well-founded aura yet. It drives the
+  // aura's own display only, never the cards.
+  const resolution = 42;
+  const density = plateInk(sat);
+
+  const onOpen = useCallback((uri: string) => {
+    if (!openedAt.current.has(uri)) openedAt.current.set(uri, Date.now());
+  }, []);
+
+  const onSetDown = useCallback((uri: string) => {
+    const started = openedAt.current.get(uri);
+    if (!started) return;
+    openedAt.current.delete(uri);
+    setReads((prev) => [...prev, { at: Date.now(), dwellMs: Date.now() - started }]);
+  }, []);
+
+  return (
+    <div style={{ '--ink-density': density } as React.CSSProperties}>
+      <header className="masthead wrap">
+        <div className="masthead__rule">
+          <span className="spec">aura.scope.cards</span>
+          <span className="spec">{plateState(sat)}</span>
+        </div>
+        <h1 className="letterpress">
+          Breadth reads across. <em>Depth reads down.</em>
+        </h1>
+        <p className="masthead__lede">
+          Conversations run along the table. A thread runs into it — lift a card and the papers
+          underneath fan out.
+        </p>
+      </header>
+
+      <main className="wrap" style={{ display: 'grid', gap: 28 }}>
+        <Ledger
+          saturation={sat}
+          resolution={resolution}
+          cardsRead={reads.length}
+          note={plateNote(sat, reads)}
+        />
+      </main>
+
+      <Rail threads={MOCK_THREADS} onOpen={onOpen} onSetDown={onSetDown} />
+
+      <footer className="wrap foot">
+        <span className="spec">Aurascope</span>
+        <span className="spec">Grain, deckle, ply &amp; halftone rendered live</span>
+      </footer>
+    </div>
+  );
+}

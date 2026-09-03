@@ -1,0 +1,80 @@
+/**
+ * Halftone.
+ *
+ * Photographs have to be *printed*, not filtered. A full-colour image on cotton
+ * rag reads as a sticker on a letter and is the fastest way to break the whole
+ * material fiction — so images get screened, which is how photographs actually
+ * reach paper.
+ *
+ * Real halftone: dot area tracks luminance. Not a fixed-size dot mask, which
+ * looks like a texture overlay rather than a print.
+ */
+
+import { token } from './tokens';
+
+export type HalftoneOptions = {
+  /** Screen cell size in px. Larger reads chunkier and costs less. */
+  cell?: number;
+  /** Screen angle in degrees. 15° is the classic single-screen angle. */
+  angle?: number;
+  /** Ink colour. Defaults to the page's own --ink, so it follows the stock. */
+  ink?: string;
+};
+
+/** Paint `source` onto `canvas` as a halftone screen. */
+export function halftone(
+  canvas: HTMLCanvasElement,
+  source: CanvasImageSource | ((ctx: CanvasRenderingContext2D, w: number, h: number) => void),
+  options: HalftoneOptions = {},
+): void {
+  const { cell = 7, angle = 15, ink } = options;
+  const w = canvas.width;
+  const h = canvas.height;
+  if (w === 0 || h === 0) return;
+
+  const off = document.createElement('canvas');
+  off.width = w;
+  off.height = h;
+  const octx = off.getContext('2d', { willReadFrequently: true });
+  if (!octx) return;
+
+  if (typeof source === 'function') source(octx, w, h);
+  else octx.drawImage(source, 0, 0, w, h);
+
+  let px: Uint8ClampedArray;
+  try {
+    px = octx.getImageData(0, 0, w, h).data;
+  } catch {
+    // Tainted canvas — a cross-origin image without CORS. Leave the canvas
+    // blank rather than throwing; the caller decides what to show instead.
+    return;
+  }
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = ink ?? token('--ink');
+
+  const rad = (angle * Math.PI) / 180;
+  const ca = Math.cos(rad);
+  const sa = Math.sin(rad);
+  const reach = Math.ceil(Math.hypot(w, h) / 2) + cell;
+
+  for (let v = -reach; v <= reach; v += cell) {
+    for (let u = -reach; u <= reach; u += cell) {
+      const x = Math.round(u * ca - v * sa + w / 2);
+      const y = Math.round(u * sa + v * ca + h / 2);
+      if (x < 0 || y < 0 || x >= w || y >= h) continue;
+
+      const o = (y * w + x) * 4;
+      // Rec. 601 luma, then dot area tracks darkness.
+      const lum = (0.299 * px[o] + 0.587 * px[o + 1] + 0.114 * px[o + 2]) / 255;
+      const r = (1 - lum) * cell * 0.78;
+      if (r < 0.28) continue;
+
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}

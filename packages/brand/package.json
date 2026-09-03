@@ -1,0 +1,17 @@
+{
+  "name": "@aurascope/brand",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Aurascope's visual identity: stock, inks, type and the paper primitives. Importable by any surface — the app, a marketing site, a docs page.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./css": "./src/css/index.css",
+    "./css/tokens.css": "./src/css/tokens.css",
+    "./css/paper.css": "./src/css/paper.css",
+    "./css/fonts.css": "./src/css/fonts.css",
+    "./deckle": "./src/deckle.ts",
+    "./halftone": "./src/halftone.ts"
+  },
+  "files": ["src"]
+}

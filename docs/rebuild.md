@@ -1,6 +1,8 @@
 # Aurascope — rebuild direction
 
-Supersedes `docs/blueprint.md`. Status: proposal, nothing deleted yet.
+Supersedes `docs/blueprint.md`. **Status: done.** The teardown and the
+Cloudflare skeleton have landed; this file is now the record of what happened
+rather than a proposal.
 
 ## The thesis that changes
 
@@ -107,6 +109,46 @@ Genuinely good work, keep it:
   deck**, **the ledger**.
 - `use-vibe-interaction.ts` — the like/repost/reply boost model is exactly the
   engagement logic we are replacing.
+
+## What actually landed
+
+Teardown removed ~10k lines: the whole Next.js `src/` tree, 40 ShadCN
+components and their Radix dependencies, the dark/glow token set,
+`next-pwa`, the dead `firebase` dependency, `framer-motion`, `recharts`,
+`embla-carousel`, `react-day-picker`, `react-hook-form`, Genkit, the
+`verification/` PNGs and ad-hoc Playwright scripts, `conductor/`, `.jules/`,
+stale logs, the duplicate `next.config.cjs`, and the Next-era ESLint config.
+
+Preserved and repointed: the lexicon client, astrology utils (with tests),
+ATProto OAuth, feed builder, vibe vectors, constants, the heuristic scorer.
+
+Standing now:
+
+- Vite + React SPA on Workers Assets; Hono worker for XRPC, `did:web` and OAuth
+  client metadata. One origin in dev and in production.
+- `@aurascope/brand` as a workspace package — see `brand.md`.
+- The aura model in `src/shared/aura/`: `need.ts` (demand schema) and
+  `saturation.ts` (the plate running dry).
+- 20 tests passing, typecheck clean, builds on the current majors.
+
+Two things worth recording from the build:
+
+**The worker was 2,020 kB.** `feed-builder.ts` imported `@atproto/api` for a
+single unauthenticated GET. Replaced with `fetch` against the public appview:
+**72 kB**. The SDK stays on the client, where the OAuth session needs it.
+
+**The five-card cap is gone.** Replaced by saturation — read as many as you
+like, the ink thins as you go, faster if you are reading shallowly. A cap is a
+wall that tells you nothing; saturation is the same information as consequence,
+which is the posture already settled on for unfollow suggestions in `social.md`.
+
+## Still to build
+
+- Bluesky session + real timeline (the client currently renders mock threads)
+- KV, D1, Queues, and the 06:00 settling cron — commented in `wrangler.jsonc`,
+  added as each lands rather than speculatively
+- Jetstream consumer on `cards.scope.aura.*`
+- The labeler
 
 ## Open, in order
 
