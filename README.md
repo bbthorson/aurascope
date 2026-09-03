@@ -1,72 +1,109 @@
-# Aurascopes
+# Aurascope
 
-**The Stars to Filter the Chaos.**
+**aura.scope.cards** — a quieter way to read the atmosphere. Printed on paper.
 
-Aurascopes is an experimental web application that reframes your digital content experience as a mindful, curated ritual. Instead of an infinite, algorithm-driven feed, it offers a focused "reading" of content from the decentralized social network, BlueSky, tailored to your unique energetic profile.
+A Bluesky client where every post is a physical card on cotton rag. Conversations
+run *across* the table; threads run *down* into it. Nothing counts up while you
+watch it, and the engagement metrics are priced by what they cost the person
+giving them.
 
-## How It Works
+## Where the thinking lives
 
-The experience is built around a two-part journey: The Alignment and The Reading.
+The design work is the load-bearing part of this repo. Read in this order:
 
-### 1. The Alignment
+| | |
+|---|---|
+| [`docs/rebuild.md`](docs/rebuild.md) | What was torn out and why; the Cloudflare target |
+| [`docs/client-first.md`](docs/client-first.md) | Why a client ships before a network; the two-axis layout |
+| [`docs/aura-schema.md`](docs/aura-schema.md) | The aura as a **demand** signal, not a profile |
+| [`docs/phenotyping.md`](docs/phenotyping.md) | How deep to go, and where to stop |
+| [`docs/social.md`](docs/social.md) | Follow graph, resolution, the rising-sign labeler |
+| [`docs/atproto.md`](docs/atproto.md) | Where the protocol is real leverage |
+| [`docs/texture.md`](docs/texture.md) | Texture rules; what was declined |
+| [`docs/brand.md`](docs/brand.md) | How the identity is packaged |
+| [`docs/feeds.md`](docs/feeds.md) | Columns as feeds, and the tension in that |
 
-The journey begins with a multi-step onboarding process called **"The Alignment."** This is a deterministic persona generator that uses a "Three Layers of Self" model to create a unique psychographic profile for the user, called a "vibe vector."
+Two interactive reference renders: [study 01 — the card stock](docs/interface-study-01.html)
+and [study 02 — the table](docs/interface-study-02.html). Open them in a browser.
 
-*   **Layer 1: The Essence (Zodiac Element):** Based on your birth date, we determine your core element (Fire, Earth, Air, or Water).
-*   **Layer 2: The Polarity (Psychographic Sliders):** Through a series of questions, we measure your energetic polarity (Inward, Balanced, or Outward).
-*   **Layer 3: The Role (Abstract Questions):** Through a set of multiple-choice questions, we determine your dominant role (e.g., Sage, Weaver, Alchemist).
+## Stack
 
-The result is a unique archetype title like "The Smoldering Alchemist" and a corresponding "vibe vector" that represents your digital aura, which is then used to find resonant content.
+- **Vite + React** SPA on **Cloudflare Workers Assets**
+- **Hono** worker for the feed generator XRPC and `.well-known`
+- **AT Protocol** — the user's own PDS is the database; no app-owned user store
+- **`@aurascope/brand`** — the visual identity as an importable package
 
-### 2. The Reading
-
-Once your vibe vector is calculated, you "enter the ether." The application uses this vector to perform a targeted search on the BlueSky network and classifies the results using AI.
-
-Instead of a feed, you are presented with a focused **Reading** of just three posts that resonate most strongly with your profile. This transforms content consumption from a passive scroll into an act of focused reflection.
-
-The dashboard also includes an **Atmosphere** feed, which provides a broader stream of content based on your energetic profile.
-
-## Features
-
-*   **Persistent Navigation:** A sidebar provides easy access to the dashboard, settings, and grimoire.
-*   **Populated "Atmosphere" Feed:** The social feed on the dashboard now shows the posts that are fetched from Bluesky.
-*   **Settings Page:** The settings page allows users to recalibrate their `vibeVector`.
-*   **Enhanced "Empty State" for Readings:** When no reading is found, the user is presented with more options, including "Try Again", "Broaden Search", and "Recalibrate".
-
-## Tech Stack
-
-This project is built with a modern, component-based architecture.
-
-*   **Framework:** [Next.js](https://nextjs.org/) (with App Router)
-*   **Language:** [TypeScript](https://www.typescriptlang.org/)
-*   **Styling:** [Tailwind CSS](https://tailwindcss.com/)
-*   **UI Components:** [ShadCN UI](https://ui.shadcn.com/)
-*   **Animations:** [Framer Motion](https://www.framer.com/motion/)
-*   **BlueSky Integration:** [@atproto/api](https://www.npmjs.com/package/@atproto/api)
-*   **AI/Matching Logic:** [Genkit](https://firebase.google.com/docs/genkit)
-
-## Getting Started
-
-To run the project locally, follow these steps:
-
-1.  **Install Dependencies:**
-    ```bash
-    npm install
-    ```
-
-2.  **Run the Development Server:**
-    ```bash
-    npm run dev
-    ```
-
-This will start the Next.js development server. Open [http://localhost:3000](http://localhost:3000) in your browser to see the application.
-
-### Genkit Flows
-
-The AI-powered matching logic is handled by Genkit flows located in `src/ai/flows`. To run the Genkit development server and inspect the flows, you can use:
-
-```bash
-npm run genkit:watch
+```
+src/
+  client/     the SPA
+  worker/     Hono: XRPC, did:web, OAuth client metadata
+  shared/     code both sides use — feed builder, astrology, the aura model
+packages/
+  brand/      stock, inks, type, paper primitives, halftone
+lexicons/     cards.scope.aura.* — our AT Protocol record schemas
 ```
 
-This will start the Genkit development UI, typically available at [http://localhost:4000](http://localhost:4000).
+## Run it
+
+```bash
+npm install
+npm run dev        # SPA + worker on one origin
+npm test           # 46 tests
+npm run typecheck
+npm run preview    # build, then serve through wrangler
+```
+
+## Deploy
+
+The Worker serves the SPA from Workers Assets and handles `/xrpc/*`,
+`/.well-known/did.json`, `/client-metadata.json` and the image relay itself.
+
+```bash
+npm run deploy     # vite build, then wrangler deploy
+```
+
+**The custom domain is not optional.** `SERVICE_DID` is
+`did:web:aura.scope.cards`, which resolves by fetching
+`https://aura.scope.cards/.well-known/did.json`. On a `workers.dev` subdomain
+the feed generator is unresolvable and the OAuth client metadata points at an
+origin that isn't serving it. Add the zone to the account, then uncomment
+`routes` in `wrangler.jsonc`.
+
+Nothing else is required to go up — there are no secrets, no database, and no
+build-time environment. The two `vars` in `wrangler.jsonc` are the whole
+configuration surface.
+
+### What is live, and what is not
+
+| | |
+|---|---|
+| SPA on Workers Assets | ✅ |
+| `app.bsky.feed.describeFeedGenerator` | ✅ |
+| `app.bsky.feed.getFeedSkeleton` | ✅ serves the 12 sign feeds |
+| `did:web` document, OAuth client metadata | ✅ |
+| Image relay for halftoning | ✅ allowlisted to the Bluesky CDNs |
+| Reading real Bluesky data | ✅ unauthenticated, public appview |
+| Sign feeds visible **inside Bluesky** | ❌ needs the `app.bsky.feed.generator` records published |
+| Signing in | ❌ OAuth is scaffolded, not wired |
+| Keep / Inscribe / Return | ❌ the metrics model is specified, not built |
+| Settling, Jetstream, the labeler | ❌ no KV, D1 or Queues bound yet |
+
+So: deployable and genuinely useful as a read-only client. Not yet a network.
+
+> **Not verified against the live API.** The environment this was built in
+> blocks every ATProto host, so the read path was verified end-to-end against
+> lexicon-shaped fixtures at the fetch boundary rather than against
+> `public.api.bsky.app` itself. The first real request is unproven.
+
+## Two ideas worth knowing before reading the code
+
+**The aura is a request, not a profile.** `cards.scope.aura.need` says what
+someone is asking the network to send them — never what they are feeling.
+Estimated affect stays on the device and has no lexicon on purpose. See
+[`docs/aura-schema.md`](docs/aura-schema.md).
+
+**The plate runs dry.** There is no card limit. Read as many as you like and the
+ink thins as you go, faster if you are reading shallowly — because shallow reads
+genuinely are worse data. Read slowly and the plate stays wet however many cards
+you get through. Volume is not what's discouraged; shallowness is.
+See [`src/shared/aura/saturation.ts`](src/shared/aura/saturation.ts).

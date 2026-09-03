@@ -1,0 +1,174 @@
+/* ============================================================
+   AURASCOPE — PAPER PRIMITIVES
+
+   Rule from docs/texture.md: texture is generated, never
+   downloaded. If it cannot be produced by turbulence, gradient
+   or canvas at runtime, it does not ship. Zero texture assets,
+   sharp at any density, and nothing to rot when a host goes away.
+   ============================================================ */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--type-body);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The table the cards sit on — coarse board, not paper. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23b)' opacity='0.55'/%3E%3C/svg%3E");
+  opacity: 0.16;
+  mix-blend-mode: var(--grain-blend);
+}
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(120% 80% at 50% -10%, transparent 40%, var(--ground-deep) 100%);
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- fibre ---------- */
+/* Every sheet gets its own offset into the noise, so no two cards
+   are the same piece of paper. Set --fibre-x/y per card. */
+.grain,
+.mottle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  mix-blend-mode: var(--grain-blend);
+}
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='5' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23f)'/%3E%3C/svg%3E");
+  opacity: var(--grain-alpha);
+  background-position: var(--fibre-x, 0) var(--fibre-y, 0);
+}
+.mottle {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.014' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23m)'/%3E%3C/svg%3E");
+  opacity: var(--mottle-alpha);
+  background-position: var(--mottle-x, 0) var(--mottle-y, 0);
+}
+
+/* ---------- stock ---------- */
+.sheet {
+  position: relative;
+  background: var(--stock);
+  border-radius: 3px;
+  box-shadow: var(--ply), var(--contact-shadow);
+}
+/* The torn edge. Displaced by turbulence, so it is never die-cut.
+   Lives behind the content so the text is not displaced with it. */
+.sheet__deckle {
+  position: absolute;
+  inset: -3px;
+  border-radius: 3px;
+  background: var(--stock);
+  z-index: 0;
+}
+.sheet__body {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- ink ---------- */
+/* The one place saturation is felt. As the plate dries, impressions
+   come out fainter — the press is running out of ink. Floored in
+   saturation.ts so text never stops being readable. */
+.printed {
+  opacity: var(--ink-density, 1);
+  transition: opacity 900ms ease-out;
+}
+
+.letterpress {
+  text-shadow: var(--relief);
+}
+
+/* ---------- type ---------- */
+.spec {
+  font-family: var(--type-spec);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--type-display);
+  font-weight: 500;
+  text-wrap: balance;
+  margin: 0;
+}
+
+/* ---------- controls ---------- */
+.btn {
+  font-family: var(--type-spec);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 9px 13px 8px;
+  border-radius: 2px;
+  border: 1px solid var(--rule-strong);
+  background: var(--stock);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 1px 0 var(--stock-deep), 0 2px 0 var(--stock-edge), 0 3px 5px rgba(0, 0, 0, 0.14);
+  transition: transform 90ms, box-shadow 90ms, background 160ms;
+  text-shadow: var(--relief);
+}
+.btn:hover {
+  background: var(--stock-lit);
+}
+.btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--stock-edge), 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+.btn:focus-visible {
+  outline: 2px solid var(--riso-blue);
+  outline-offset: 3px;
+}
+.btn[disabled] {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.btn--mark {
+  border-color: var(--riso-pink);
+  color: var(--riso-pink);
+}
+.btn--mark:hover {
+  background: var(--riso-pink-wash);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

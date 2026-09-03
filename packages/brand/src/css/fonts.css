@@ -1,0 +1,8 @@
+/* ============================================================
+   AURASCOPE — TYPE
+   Fraunces (display, wonk 1) / Newsreader (reading) / DM Mono (spec).
+   Imported separately so a surface with its own font loading strategy
+   — a marketing page self-hosting the faces, say — can take the tokens
+   and primitives without this.
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..800,0..100,0..1;1,9..144,300..800,0..100,0..1&family=Newsreader:ital,opsz,wght@0,6..72,200..600;1,6..72,200..600&family=DM+Mono:wght@300;400;500&display=swap');

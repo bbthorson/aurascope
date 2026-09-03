@@ -1,0 +1,767 @@
+<title>Aurascope Table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..800,0..100,0..1;1,9..144,300..800,0..100,0..1&family=Newsreader:ital,opsz,wght@0,6..72,200..600;1,6..72,200..600&family=DM+Mono:wght@300;400;500&display=swap">
+
+<style>
+/* ============================================================
+   AURASCOPE — STUDY 02: THE TABLE
+   Same stock and inks as Study 01. New question: breadth reads
+   across, depth reads down. Replies are the papers underneath.
+   ============================================================ */
+
+:root {
+  --stock:        #DEDCD2;
+  --stock-lit:    #E9E7DE;
+  --stock-deep:   #C9C6B9;
+  --stock-edge:   #B4B1A2;
+  --ground:       #B9B5A6;
+  --ground-deep:  #A6A294;
+
+  --ink:          #1C2830;
+  --ink-mid:      #4E5A63;
+  --ink-soft:     #7C8790;
+  --ink-faint:    #A3ABB0;
+
+  --riso-blue:    #2B4A9B;
+  --riso-pink:    #FF3D74;
+  --riso-blue-wash: rgba(43, 74, 155, 0.10);
+
+  --rule:         rgba(28, 40, 48, 0.16);
+  --rule-strong:  rgba(28, 40, 48, 0.30);
+
+  --deboss:  inset 0 1px 0 rgba(0,0,0,0.10), inset 0 -1px 0 rgba(255,255,255,0.55);
+  --relief:  0 1px 0 rgba(255,255,255,0.62);
+  --grain-blend: multiply;
+  --grain-alpha: 0.30;
+  --mottle-alpha: 0.14;
+
+  --contact-shadow:
+     0 1px 1px rgba(28,40,48,0.10),
+     0 3px 6px rgba(28,40,48,0.10),
+     0 12px 22px rgba(28,40,48,0.13);
+
+  --type-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --type-body: "Newsreader", Georgia, "Times New Roman", serif;
+  --type-spec: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --stock: #1E1E1B; --stock-lit: #272723; --stock-deep: #151513; --stock-edge: #0C0C0B;
+    --ground: #100F0E; --ground-deep: #080807;
+    --ink: #E4E1D5; --ink-mid: #A9A498; --ink-soft: #7D796F; --ink-faint: #5A5750;
+    --riso-blue: #6E92E8; --riso-pink: #FF5C88;
+    --riso-blue-wash: rgba(110, 146, 232, 0.14);
+    --rule: rgba(228, 225, 213, 0.16); --rule-strong: rgba(228, 225, 213, 0.32);
+    --deboss: inset 0 1px 0 rgba(0,0,0,0.55), inset 0 -1px 0 rgba(255,255,255,0.09);
+    --relief: 0 1px 0 rgba(255,255,255,0.07);
+    --grain-blend: overlay; --grain-alpha: 0.42; --mottle-alpha: 0.20;
+    --contact-shadow: 0 1px 1px rgba(0,0,0,0.45), 0 4px 10px rgba(0,0,0,0.45), 0 16px 30px rgba(0,0,0,0.40);
+  }
+}
+:root[data-theme="dark"] {
+  --stock: #1E1E1B; --stock-lit: #272723; --stock-deep: #151513; --stock-edge: #0C0C0B;
+  --ground: #100F0E; --ground-deep: #080807;
+  --ink: #E4E1D5; --ink-mid: #A9A498; --ink-soft: #7D796F; --ink-faint: #5A5750;
+  --riso-blue: #6E92E8; --riso-pink: #FF5C88;
+  --riso-blue-wash: rgba(110, 146, 232, 0.14);
+  --rule: rgba(228, 225, 213, 0.16); --rule-strong: rgba(228, 225, 213, 0.32);
+  --deboss: inset 0 1px 0 rgba(0,0,0,0.55), inset 0 -1px 0 rgba(255,255,255,0.09);
+  --relief: 0 1px 0 rgba(255,255,255,0.07);
+  --grain-blend: overlay; --grain-alpha: 0.42; --mottle-alpha: 0.20;
+  --contact-shadow: 0 1px 1px rgba(0,0,0,0.45), 0 4px 10px rgba(0,0,0,0.45), 0 16px 30px rgba(0,0,0,0.40);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--type-body);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* the table surface */
+body::before {
+  content: "";
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23b)' opacity='0.55'/%3E%3C/svg%3E");
+  opacity: 0.16;
+  mix-blend-mode: var(--grain-blend);
+}
+body::after {
+  content: "";
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(120% 80% at 50% -10%, transparent 40%, var(--ground-deep) 100%);
+}
+
+.page { position: relative; z-index: 1; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+.paper-grain, .paper-mottle {
+  position: absolute; inset: 0; pointer-events: none;
+  border-radius: inherit;
+  mix-blend-mode: var(--grain-blend);
+}
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='5' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23f)'/%3E%3C/svg%3E");
+  opacity: var(--grain-alpha);
+  background-position: var(--fiber-x, 0) var(--fiber-y, 0);
+}
+.paper-mottle {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.014' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23m)'/%3E%3C/svg%3E");
+  opacity: var(--mottle-alpha);
+  background-position: var(--mottle-x, 0) var(--mottle-y, 0);
+}
+
+.spec {
+  font-family: var(--type-spec);
+  font-size: 10.5px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--ink-soft); font-weight: 400;
+}
+h1, h2, h3 { font-family: var(--type-display); font-weight: 500; text-wrap: balance; margin: 0; }
+
+/* ---------- masthead ---------- */
+.masthead { padding: 52px 0 26px; display: grid; gap: 20px; }
+.masthead__rule {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 16px; border-bottom: 1px solid var(--rule-strong); padding-bottom: 10px; flex-wrap: wrap;
+}
+.masthead h1 {
+  font-size: clamp(40px, 7vw, 72px);
+  line-height: 0.95;
+  font-variation-settings: "SOFT" 65, "WONK" 1, "opsz" 144;
+  letter-spacing: -0.022em;
+  text-shadow: var(--relief);
+  max-width: 15ch;
+}
+.masthead h1 em {
+  font-style: italic; color: var(--riso-blue);
+  font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144;
+}
+.masthead__lede { font-size: 18.5px; color: var(--ink-mid); max-width: 62ch; line-height: 1.55; }
+.masthead__lede strong { color: var(--ink); font-weight: 500; }
+
+/* ---------- rail controls ---------- */
+.railhead {
+  display: flex; align-items: baseline; gap: 14px;
+  border-bottom: 1px solid var(--rule); padding-bottom: 8px; margin-bottom: 22px;
+}
+.railhead h2 {
+  font-family: var(--type-spec); font-size: 14px; font-weight: 500;
+  letter-spacing: 0.16em; text-transform: uppercase;
+}
+.railnav { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.railnav .spec { color: var(--ink-soft); }
+
+.btn {
+  font-family: var(--type-spec); font-size: 11px;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 8px 12px 7px; border-radius: 2px;
+  border: 1px solid var(--rule-strong);
+  background: var(--stock); color: var(--ink); cursor: pointer;
+  box-shadow: 0 1px 0 var(--stock-deep), 0 2px 0 var(--stock-edge), 0 3px 5px rgba(0,0,0,0.14);
+  transition: transform 90ms, box-shadow 90ms, background 160ms;
+  text-shadow: var(--relief);
+}
+.btn:hover { background: var(--stock-lit); }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--stock-edge), 0 1px 3px rgba(0,0,0,0.18); }
+.btn:focus-visible { outline: 2px solid var(--riso-blue); outline-offset: 3px; }
+.btn[disabled] { opacity: 0.35; cursor: not-allowed; }
+
+/* ============================================================
+   THE RAIL — breadth reads across
+   ============================================================ */
+.rail {
+  display: flex;
+  gap: 28px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 24px;
+  padding: 4px 24px 24px;
+  /* full-bleed so cards run off both edges of the table */
+  margin-inline: calc(50% - 50vw);
+  padding-inline: max(24px, calc(50vw - 540px + 24px));
+  scrollbar-width: thin;
+  scrollbar-color: var(--stock-edge) transparent;
+  align-items: start;
+}
+.rail::-webkit-scrollbar { height: 8px; }
+.rail::-webkit-scrollbar-thumb { background: var(--stock-edge); border-radius: 4px; }
+.rail::-webkit-scrollbar-track { background: transparent; }
+
+.column {
+  flex: 0 0 auto;
+  width: min(84vw, 360px);
+  scroll-snap-align: start;
+  display: grid;
+  gap: 0;
+}
+
+/* ---------- a card ---------- */
+.card {
+  position: relative;
+  background: var(--stock);
+  border-radius: 3px;
+  box-shadow:
+    0 1px 0 var(--stock-deep),
+    0 2px 0 var(--stock-deep),
+    0 3px 0 var(--stock-edge),
+    0 4px 0 var(--stock-deep),
+    0 5px 0 var(--stock-edge),
+    var(--contact-shadow);
+  z-index: 3;
+  transition: transform 300ms cubic-bezier(.25,.8,.3,1);
+}
+.column.is-open .card { transform: translateY(-4px); }
+.card__deckle {
+  position: absolute; inset: -3px; border-radius: 3px;
+  background: var(--stock); z-index: 0;
+}
+.card__body { position: relative; z-index: 2; padding: 20px 22px 18px; display: grid; gap: 13px; }
+
+.card__top { display: flex; align-items: flex-start; gap: 11px; border-bottom: 1px solid var(--rule); padding-bottom: 11px; }
+.monogram {
+  width: 34px; height: 34px; flex: 0 0 34px;
+  border: 1px solid var(--rule-strong); border-radius: 50%;
+  display: grid; place-items: center;
+  font-family: var(--type-display); font-size: 15px;
+  font-variation-settings: "WONK" 1, "SOFT" 30;
+  color: var(--ink-mid); text-shadow: var(--relief); box-shadow: var(--deboss);
+}
+.card__who { display: grid; gap: 1px; min-width: 0; }
+.card__name {
+  font-family: var(--type-display); font-size: 15px;
+  font-variation-settings: "SOFT" 30, "opsz" 20;
+  letter-spacing: -0.01em; text-shadow: var(--relief);
+}
+.card__handle {
+  font-family: var(--type-spec); font-size: 10px; letter-spacing: 0.05em;
+  color: var(--ink-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.stamp {
+  margin-left: auto; flex: 0 0 auto;
+  font-family: var(--type-spec); font-size: 9px; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--riso-blue);
+  border: 1.5px solid var(--riso-blue); border-radius: 2px;
+  padding: 3px 6px 2px; transform: rotate(-3deg);
+  opacity: 0.8; background: var(--riso-blue-wash);
+}
+
+.card__text { font-size: 18px; line-height: 1.44; margin: 0; text-shadow: var(--relief); }
+
+/* halftoned image — photographs made native to the stock */
+.plate { display: grid; gap: 6px; }
+.plate canvas {
+  display: block; width: 100%; height: auto;
+  max-height: 190px; object-fit: cover;
+  border: 1px solid var(--rule);
+  background: var(--stock-lit);
+}
+.plate figcaption { font-family: var(--type-spec); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); }
+figure.plate { margin: 0; }
+
+.card__foot { display: flex; align-items: center; gap: 14px; border-top: 1px solid var(--rule); padding-top: 10px; flex-wrap: wrap; }
+.tally { display: flex; align-items: baseline; gap: 5px; }
+.tally b { font-family: var(--type-spec); font-weight: 500; font-size: 13px; font-variant-numeric: tabular-nums; }
+.tally span { font-family: var(--type-spec); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); }
+.settled { margin-left: auto; font-family: var(--type-spec); font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+
+/* ---------- the papers underneath ---------- */
+/* Collapsed: you see only the edges. Reply count is thickness, not a number. */
+.edges {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  cursor: pointer;
+  padding: 0 0 2px;
+}
+.edges i {
+  display: block;
+  height: 5px;
+  margin: 0 auto;
+  border-radius: 0 0 2px 2px;
+  background: var(--stock-deep);
+  box-shadow: 0 1px 0 var(--stock-edge), 0 2px 4px rgba(0,0,0,0.20);
+  transition: width 260ms cubic-bezier(.25,.8,.3,1), opacity 200ms;
+}
+.edges:hover i { background: var(--stock-lit); }
+.column.is-open .edges { display: none; }
+
+.edges__hint {
+  font-family: var(--type-spec); font-size: 10px; letter-spacing: 0.13em;
+  text-transform: uppercase; color: var(--ink-mid);
+  text-align: center; padding-top: 11px;
+  text-shadow: var(--relief);
+}
+.edges:hover .edges__hint, .edges:focus-visible .edges__hint { color: var(--ink); }
+.edges:focus-visible { outline: 2px solid var(--riso-blue); outline-offset: 4px; border-radius: 2px; }
+.edges__none { font-family: var(--type-spec); font-size: 10px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-soft); text-align: center; padding-top: 16px; }
+
+/* Expanded: the stack fans down the column */
+.replies {
+  display: none;
+  grid-auto-flow: row;
+  gap: 10px;
+  padding-top: 10px;
+}
+.column.is-open .replies { display: grid; }
+
+.reply {
+  position: relative;
+  background: var(--stock-lit);
+  border-radius: 2px;
+  padding: 14px 16px 13px;
+  display: grid;
+  gap: 8px;
+  box-shadow: 0 1px 0 var(--stock-deep), 0 2px 0 var(--stock-edge), 0 3px 8px rgba(0,0,0,0.10);
+  animation: settle 340ms cubic-bezier(.22,.9,.3,1) backwards;
+}
+.reply > * { position: relative; z-index: 2; }
+@keyframes settle {
+  from { opacity: 0; transform: translateY(-8px) rotate(-0.4deg); }
+  to   { opacity: 1; transform: none; }
+}
+.reply--deep { margin-left: 18px; }
+.reply__who { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.reply__name { font-family: var(--type-display); font-size: 13.5px; font-variation-settings: "SOFT" 30; text-shadow: var(--relief); }
+.reply__handle { font-family: var(--type-spec); font-size: 9px; letter-spacing: 0.05em; color: var(--ink-faint); }
+.reply__text { font-size: 15.5px; line-height: 1.45; margin: 0; text-shadow: var(--relief); }
+
+.closer {
+  font-family: var(--type-spec); font-size: 10px; letter-spacing: 0.13em;
+  text-transform: uppercase; color: var(--ink-soft);
+  background: none; border: 0; border-top: 1px solid var(--rule);
+  padding: 11px 0 0; cursor: pointer; text-align: center; width: 100%;
+}
+.closer:hover { color: var(--ink); }
+.closer:focus-visible { outline: 2px solid var(--riso-blue); outline-offset: 2px; }
+
+/* ---------- notes ---------- */
+.notes { padding: 40px 0 90px; }
+.notes__head {
+  display: flex; align-items: baseline; gap: 14px;
+  border-bottom: 1px solid var(--rule); padding-bottom: 8px; margin-bottom: 24px;
+}
+.notes__head h2 { font-family: var(--type-spec); font-size: 14px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
+.grid-2 {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2px; background: var(--rule); border: 1px solid var(--rule);
+}
+.panel { position: relative; background: var(--stock); padding: 22px 20px 24px; display: grid; gap: 10px; align-content: start; }
+.panel > * { position: relative; z-index: 2; }
+.panel__num { font-family: var(--type-spec); font-size: 10px; letter-spacing: 0.18em; color: var(--riso-pink); }
+.panel h3 { font-size: 22px; font-variation-settings: "SOFT" 40, "WONK" 1, "opsz" 50; line-height: 1.1; text-shadow: var(--relief); }
+.panel p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-mid); }
+.panel p strong { color: var(--ink); font-weight: 500; }
+
+.foot {
+  border-top: 1px solid var(--rule); padding-top: 16px; margin-top: 36px;
+  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .rail { scroll-behavior: auto; }
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="deckle0" x="-7%" y="-7%" width="114%" height="114%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.026 0.088" numOctaves="4" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="deckle1" x="-7%" y="-7%" width="114%" height="114%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.031 0.075" numOctaves="4" seed="23" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="deckle2" x="-7%" y="-7%" width="114%" height="114%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.024 0.101" numOctaves="4" seed="41" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="deckle3" x="-7%" y="-7%" width="114%" height="114%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.034 0.082" numOctaves="4" seed="58" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="deckle4" x="-7%" y="-7%" width="114%" height="114%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.028 0.094" numOctaves="4" seed="92" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<div class="page">
+
+  <header class="masthead wrap">
+    <div class="masthead__rule">
+      <div class="spec">aura.scope.cards</div>
+      <div class="spec">Interface study &middot; No. 02</div>
+    </div>
+    <h1>Breadth reads across. <em>Depth reads down.</em></h1>
+    <p class="masthead__lede">
+      A Bluesky client on the same stock as Study 01. Conversations run along the table —
+      slide left and right through them. A thread runs <strong>into</strong> the table: lift a
+      card and the papers underneath fan out. Two axes, two gestures, so going deeper is never
+      the same motion as getting more.
+    </p>
+  </header>
+
+  <section class="wrap" aria-labelledby="rail-h">
+    <div class="railhead">
+      <h2 id="rail-h">On the table</h2>
+      <div class="railnav">
+        <span class="spec" id="pos">1 / 5</span>
+        <button class="btn" id="prev" aria-label="Previous conversation">&larr;</button>
+        <button class="btn" id="next" aria-label="Next conversation">&rarr;</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="rail" id="rail" tabindex="0" role="region" aria-label="Conversations. Use left and right arrow keys to move between them.">
+    <!-- columns injected -->
+  </div>
+
+  <section class="notes wrap" aria-labelledby="notes-h">
+    <div class="notes__head">
+      <h2 id="notes-h">What this study is testing</h2>
+      <div class="spec" style="margin-left:auto">Three claims</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="paper-mottle"></div><div class="paper-grain"></div>
+        <div class="panel__num">CLAIM ONE</div>
+        <h3>Two axes, two gestures</h3>
+        <p>On every other client, reading more and reading deeper are the <strong>same
+          flick</strong>. Splitting them onto separate axes means depth costs a different
+          motion than breadth — the thesis rendered as a motor action rather than a
+          slogan.</p>
+      </div>
+
+      <div class="panel">
+        <div class="paper-mottle"></div><div class="paper-grain"></div>
+        <div class="panel__num">CLAIM TWO</div>
+        <h3>Thickness, not a badge</h3>
+        <p>Reply count is the <strong>stack of paper edges</strong> under each card. Four
+          sheets means four replies. You read it at a glance without a number, and a
+          hundred-reply pileup looks like exactly what it is: a mess on the table.</p>
+      </div>
+
+      <div class="panel">
+        <div class="paper-mottle"></div><div class="paper-grain"></div>
+        <div class="panel__num">CLAIM THREE</div>
+        <h3>Photographs get printed</h3>
+        <p>A full-colour photo would sit on this stock like a sticker. Images are
+          <strong>halftoned at 15&deg;</strong> on a canvas at load — variable dot size from
+          real luminance, drawn in the page's own ink. Nothing is downloaded, and it works
+          in both stocks.</p>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div class="spec">Aurascope &middot; study 02</div>
+      <div class="spec">Grain, deckle, ply &amp; halftone rendered live</div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var THREADS = [
+    {
+      name: "Orla Byrne", handle: "@orla.codes", stamp: "Venus",
+      text: "reading old letters from people who had no idea how anything turned out. they were so specific about the weather.",
+      kept: 17, ret: 44,
+      replies: [
+        { name: "Margaux Feld", handle: "@margaux.bsky.social", text: "my grandmother's letters are 60% barometric pressure and 40% who had died. i find it unbearably moving now and did not at nineteen." },
+        { name: "Wren Hex", handle: "@hexwren.bsky.social", text: "weather was the only thing they could be certain the reader would also be experiencing. it's a handshake." , deep: true },
+        { name: "Orla Byrne", handle: "@orla.codes", text: "oh that's it exactly. it's not small talk, it's the one shared fact.", deep: true },
+        { name: "Dmitri Sallow", handle: "@dmitri.bsky.social", text: "there's a whole genre of ship's logs that are just this. nothing but wind and the date." }
+      ]
+    },
+    {
+      name: "Margaux Feld", handle: "@margaux.bsky.social", stamp: "Moon",
+      text: "the fog did this to the bridge for about ninety seconds this morning and then it was gone.",
+      plate: true, kept: 31, ret: 58,
+      replies: [
+        { name: "Tucker Fell", handle: "@tuckerfell.bsky.social", text: "the ninety seconds is the whole thing. you can't plan for it, you can only already be outside." },
+        { name: "Orla Byrne", handle: "@orla.codes", text: "there is a specific grief in seeing something like this and having your phone in your hand and still not getting it." },
+        { name: "Margaux Feld", handle: "@margaux.bsky.social", text: "i almost didn't take it. stood there arguing with myself about whether looking or keeping was the point.", deep: true }
+      ]
+    },
+    {
+      name: "Tucker Fell", handle: "@tuckerfell.bsky.social", stamp: "Saturn",
+      text: "the thing nobody tells you about shipping is that the week after is quieter than you expected, and you have to sit in it.",
+      kept: 9, ret: 22,
+      replies: [
+        { name: "Wren Hex", handle: "@hexwren.bsky.social", text: "post-launch flatness is real and nobody schedules for it. we plan the sprint and not the comedown." },
+        { name: "Dmitri Sallow", handle: "@dmitri.bsky.social", text: "i've started booking the monday after a release as a nothing day. it helped more than any retro ever did." }
+      ]
+    },
+    {
+      name: "Wren Hex", handle: "@hexwren.bsky.social", stamp: "Moon",
+      text: "genuinely believe half of what we call burnout is just grief with a productivity vocabulary",
+      kept: 23, ret: 18,
+      replies: [
+        { name: "Orla Byrne", handle: "@orla.codes", text: "\"i'm so tired\" is a much easier sentence than any of the true ones underneath it." },
+        { name: "Tucker Fell", handle: "@tuckerfell.bsky.social", text: "the productivity framing also implies a fix. grief doesn't have a fix, it has a duration." },
+        { name: "Wren Hex", handle: "@hexwren.bsky.social", text: "yes — and that's why the framing is so appealing. it promises the thing is solvable.", deep: true },
+        { name: "Margaux Feld", handle: "@margaux.bsky.social", text: "i think about this every time someone recommends me a rest technique." },
+        { name: "Dmitri Sallow", handle: "@dmitri.bsky.social", text: "there's a version of this that's about losing the version of yourself who thought the work would mean something else." }
+      ]
+    },
+    {
+      name: "Dmitri Sallow", handle: "@dmitri.bsky.social", stamp: "Mercury",
+      text: "started leaving my phone in the other room during dinner. three weeks in. my brain feels like it has a basement again.",
+      kept: 7, ret: 12,
+      replies: []
+    }
+  ];
+
+  var rail = document.getElementById("rail");
+  var esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  function replyHTML(r) {
+    return '<div class="reply' + (r.deep ? " reply--deep" : "") + '">' +
+      '<div class="paper-mottle"></div><div class="paper-grain"></div>' +
+      '<div class="reply__who"><span class="reply__name">' + esc(r.name) + "</span>" +
+      '<span class="reply__handle">' + esc(r.handle) + "</span></div>" +
+      '<p class="reply__text">' + esc(r.text) + "</p></div>";
+  }
+
+  function columnHTML(t, i) {
+    var n = t.replies.length;
+    // one visible paper edge per reply, each slightly narrower than the one above
+    var edges = "";
+    for (var e = 0; e < n; e++) {
+      edges += '<i style="width:' + (96 - e * 3.5) + '%"></i>';
+    }
+    var under = n === 0
+      ? '<div class="edges"><div class="edges__none">No replies</div></div>'
+      : '<div class="edges" role="button" tabindex="0" aria-expanded="false" ' +
+        'aria-label="Lift this card to read ' + n + ' repl' + (n === 1 ? "y" : "ies") + '">' +
+        edges + '<div class="edges__hint">' + n + ' underneath &middot; lift</div></div>';
+
+    var plate = t.plate
+      ? '<figure class="plate"><canvas width="640" height="400" data-plate="1" ' +
+        'role="img" aria-label="A halftoned photograph of fog crossing a bridge"></canvas>' +
+        '<figcaption>Halftone &middot; 15&deg; screen &middot; drawn at load</figcaption></figure>'
+      : "";
+
+    return '<div class="column" data-i="' + i + '">' +
+      '<article class="card">' +
+        '<div class="card__deckle" style="filter:url(#deckle' + (i % 5) + ')"></div>' +
+        '<div class="paper-mottle"></div><div class="paper-grain"></div>' +
+        '<div class="card__body">' +
+          '<div class="card__top">' +
+            '<div class="monogram">' + esc(t.name.charAt(0)) + "</div>" +
+            '<div class="card__who"><div class="card__name">' + esc(t.name) + "</div>" +
+            '<div class="card__handle">' + esc(t.handle) + "</div></div>" +
+            '<div class="stamp">' + esc(t.stamp) + "</div>" +
+          "</div>" +
+          '<p class="card__text">' + esc(t.text) + "</p>" +
+          plate +
+          '<div class="card__foot">' +
+            '<div class="tally"><b>' + t.kept + "</b><span>kept</span></div>" +
+            '<div class="tally"><b>' + t.ret + "</b><span>returned</span></div>" +
+            '<div class="settled">Settled 06:00</div>' +
+          "</div>" +
+        "</div>" +
+      "</article>" +
+      under +
+      '<div class="replies">' + t.replies.map(replyHTML).join("") +
+        '<button class="closer">Set the card back down</button></div>' +
+      "</div>";
+  }
+
+  rail.innerHTML = THREADS.map(columnHTML).join("");
+
+  // each sheet gets its own fiber
+  Array.prototype.forEach.call(rail.querySelectorAll(".column"), function (col, i) {
+    col.style.setProperty("--fiber-x", (i * 47) + "px");
+    col.style.setProperty("--fiber-y", (i * 83) + "px");
+    col.style.setProperty("--mottle-x", (i * -113) + "px");
+    col.style.setProperty("--mottle-y", (i * 71) + "px");
+  });
+
+  // ---------- lift / set down ----------
+  function toggle(col, open) {
+    col.classList.toggle("is-open", open);
+    var edges = col.querySelector(".edges[role='button']");
+    if (edges) edges.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) col.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
+  }
+
+  rail.addEventListener("click", function (ev) {
+    var edges = ev.target.closest(".edges[role='button']");
+    if (edges) { toggle(edges.closest(".column"), true); return; }
+    var closer = ev.target.closest(".closer");
+    if (closer) {
+      var col = closer.closest(".column");
+      toggle(col, false);
+      var e = col.querySelector(".edges[role='button']");
+      if (e) e.focus();
+    }
+  });
+
+  rail.addEventListener("keydown", function (ev) {
+    var edges = ev.target.closest(".edges[role='button']");
+    if (edges && (ev.key === "Enter" || ev.key === " ")) {
+      ev.preventDefault();
+      toggle(edges.closest(".column"), true);
+    }
+  });
+
+  // ---------- horizontal navigation ----------
+  var cols = Array.prototype.slice.call(rail.querySelectorAll(".column"));
+  var pos = document.getElementById("pos");
+  var prev = document.getElementById("prev");
+  var next = document.getElementById("next");
+  var at = 0;
+
+  function go(i) {
+    at = Math.max(0, Math.min(cols.length - 1, i));
+    cols[at].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
+    sync();
+  }
+  function sync() {
+    pos.textContent = (at + 1) + " / " + cols.length;
+    prev.disabled = at === 0;
+    next.disabled = at === cols.length - 1;
+  }
+
+  prev.addEventListener("click", function () { go(at - 1); });
+  next.addEventListener("click", function () { go(at + 1); });
+
+  rail.addEventListener("keydown", function (ev) {
+    if (ev.key === "ArrowRight") { ev.preventDefault(); go(at + 1); }
+    if (ev.key === "ArrowLeft")  { ev.preventDefault(); go(at - 1); }
+  });
+
+  // keep the counter honest when scrolled or swiped directly
+  var tick;
+  rail.addEventListener("scroll", function () {
+    clearTimeout(tick);
+    tick = setTimeout(function () {
+      var best = 0, bestD = Infinity, railLeft = rail.getBoundingClientRect().left;
+      cols.forEach(function (c, i) {
+        var d = Math.abs(c.getBoundingClientRect().left - railLeft - 24);
+        if (d < bestD) { bestD = d; best = i; }
+      });
+      at = best;
+      sync();
+    }, 90);
+  }, { passive: true });
+
+  sync();
+
+  // ============================================================
+  // HALFTONE — photographs made native to the stock.
+  // Source is drawn procedurally, sampled for luminance, then
+  // redrawn as variable-radius dots on a 15-degree screen using
+  // the page's own ink colour. Redraws when the stock changes.
+  // ============================================================
+  function drawSource(g, w, h) {
+    // a bridge tower losing itself in fog — soft tonal masses, no detail
+    var sky = g.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, "#cfd4d8");
+    sky.addColorStop(0.55, "#e8ebed");
+    sky.addColorStop(1, "#d2d6d8");
+    g.fillStyle = sky; g.fillRect(0, 0, w, h);
+
+    // water
+    var water = g.createLinearGradient(0, h * 0.72, 0, h);
+    water.addColorStop(0, "#b9bfc2");
+    water.addColorStop(1, "#8d9498");
+    g.fillStyle = water; g.fillRect(0, h * 0.72, w, h * 0.28);
+
+    // far tower, heavily veiled
+    g.fillStyle = "rgba(90,98,104,0.35)";
+    g.fillRect(w * 0.70, h * 0.20, w * 0.045, h * 0.55);
+    g.fillRect(w * 0.676, h * 0.30, w * 0.093, h * 0.030);
+
+    // near tower
+    g.fillStyle = "rgba(46,54,60,0.88)";
+    g.fillRect(w * 0.26, h * 0.10, w * 0.055, h * 0.64);
+    g.fillRect(w * 0.232, h * 0.22, w * 0.111, h * 0.034);
+    g.fillRect(w * 0.232, h * 0.40, w * 0.111, h * 0.034);
+
+    // deck line + suspension sweep
+    g.strokeStyle = "rgba(46,54,60,0.75)";
+    g.lineWidth = Math.max(2, h * 0.012);
+    g.beginPath(); g.moveTo(0, h * 0.615); g.lineTo(w, h * 0.635); g.stroke();
+    g.lineWidth = Math.max(1.5, h * 0.008);
+    g.beginPath();
+    g.moveTo(0, h * 0.30);
+    g.quadraticCurveTo(w * 0.145, h * 0.52, w * 0.288, h * 0.225);
+    g.quadraticCurveTo(w * 0.50, h * 0.60, w * 0.723, h * 0.315);
+    g.quadraticCurveTo(w * 0.86, h * 0.50, w, h * 0.38);
+    g.stroke();
+
+    // fog banks rolling over everything
+    for (var i = 0; i < 7; i++) {
+      var y = h * (0.30 + i * 0.075);
+      var band = g.createLinearGradient(0, y - h * 0.10, 0, y + h * 0.10);
+      band.addColorStop(0, "rgba(240,243,244,0)");
+      band.addColorStop(0.5, "rgba(240,243,244," + (0.30 + (i % 3) * 0.14) + ")");
+      band.addColorStop(1, "rgba(240,243,244,0)");
+      g.fillStyle = band;
+      g.fillRect(0, y - h * 0.10, w, h * 0.20);
+    }
+  }
+
+  function halftone(canvas) {
+    var w = canvas.width, h = canvas.height;
+    var off = document.createElement("canvas");
+    off.width = w; off.height = h;
+    drawSource(off.getContext("2d"), w, h);
+    var px = off.getContext("2d").getImageData(0, 0, w, h).data;
+
+    var ctx = canvas.getContext("2d");
+    var ink = getComputedStyle(document.body).color;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = ink;
+
+    var cell = 7;
+    var ang = Math.PI / 12;              // 15 degrees, the classic screen angle
+    var ca = Math.cos(ang), sa = Math.sin(ang);
+    var reach = Math.ceil(Math.sqrt(w * w + h * h) / 2) + cell;
+
+    for (var v = -reach; v <= reach; v += cell) {
+      for (var u = -reach; u <= reach; u += cell) {
+        var x = Math.round(u * ca - v * sa + w / 2);
+        var y = Math.round(u * sa + v * ca + h / 2);
+        if (x < 0 || y < 0 || x >= w || y >= h) continue;
+        var o = (y * w + x) * 4;
+        // Rec. 601 luma, then dot area tracks darkness
+        var lum = (0.299 * px[o] + 0.587 * px[o + 1] + 0.114 * px[o + 2]) / 255;
+        var r = (1 - lum) * cell * 0.78;
+        if (r < 0.28) continue;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  var plates = document.querySelectorAll("canvas[data-plate]");
+  function paintAll() { Array.prototype.forEach.call(plates, halftone); }
+  paintAll();
+
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    if (mq.addEventListener) mq.addEventListener("change", paintAll);
+    else if (mq.addListener) mq.addListener(paintAll);
+  }
+})();
+</script>

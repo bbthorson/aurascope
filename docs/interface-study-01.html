@@ -1,0 +1,1245 @@
+<title>Aurascope Card Stock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..800,0..100,0..1;1,9..144,300..800,0..100,0..1&family=Newsreader:ital,opsz,wght@0,6..72,200..600;1,6..72,200..600&family=DM+Mono:wght@300;400;500&display=swap">
+
+<style>
+/* ============================================================
+   AURASCOPE — CARD STOCK
+   Palette: cool bone cotton rag + riso inks (federal blue,
+   fluorescent pink). Night stock: black cotton, blind deboss.
+   Type: Fraunces (display, wonk) / Newsreader (body) / DM Mono (spec)
+   ============================================================ */
+
+:root {
+  /* --- stock --- */
+  --stock:        #DEDCD2;
+  --stock-lit:    #E9E7DE;
+  --stock-deep:   #C9C6B9;
+  --stock-edge:   #B4B1A2;
+  --ground:       #B9B5A6;
+  --ground-deep:  #A6A294;
+
+  /* --- inks --- */
+  --ink:          #1C2830;
+  --ink-mid:      #4E5A63;
+  --ink-soft:     #7C8790;
+  --ink-faint:    #A3ABB0;
+
+  --riso-blue:    #2B4A9B;
+  --riso-pink:    #FF3D74;
+  --riso-blue-wash: rgba(43, 74, 155, 0.10);
+  --riso-pink-wash: rgba(255, 61, 116, 0.12);
+
+  --rule:         rgba(28, 40, 48, 0.16);
+  --rule-strong:  rgba(28, 40, 48, 0.30);
+
+  /* letterpress relief */
+  --deboss:  inset 0 1px 0 rgba(0,0,0,0.10), inset 0 -1px 0 rgba(255,255,255,0.55);
+  --relief:  0 1px 0 rgba(255,255,255,0.62);
+  --grain-blend: multiply;
+  --grain-alpha: 0.30;
+  --mottle-alpha: 0.14;
+
+  --contact-shadow:
+     0 1px 1px rgba(28,40,48,0.10),
+     0 3px 6px rgba(28,40,48,0.10),
+     0 12px 22px rgba(28,40,48,0.13);
+
+  --type-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --type-body: "Newsreader", Georgia, "Times New Roman", serif;
+  --type-spec: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --stock:        #1E1E1B;
+    --stock-lit:    #272723;
+    --stock-deep:   #151513;
+    --stock-edge:   #0C0C0B;
+    --ground:       #100F0E;
+    --ground-deep:  #080807;
+
+    --ink:          #E4E1D5;
+    --ink-mid:      #A9A498;
+    --ink-soft:     #7D796F;
+    --ink-faint:    #5A5750;
+
+    --riso-blue:    #6E92E8;
+    --riso-pink:    #FF5C88;
+    --riso-blue-wash: rgba(110, 146, 232, 0.14);
+    --riso-pink-wash: rgba(255, 92, 136, 0.16);
+
+    --rule:         rgba(228, 225, 213, 0.16);
+    --rule-strong:  rgba(228, 225, 213, 0.32);
+
+    --deboss:  inset 0 1px 0 rgba(0,0,0,0.55), inset 0 -1px 0 rgba(255,255,255,0.09);
+    --relief:  0 1px 0 rgba(255,255,255,0.07);
+    --grain-blend: overlay;
+    --grain-alpha: 0.42;
+    --mottle-alpha: 0.20;
+
+    --contact-shadow:
+       0 1px 1px rgba(0,0,0,0.45),
+       0 4px 10px rgba(0,0,0,0.45),
+       0 16px 30px rgba(0,0,0,0.40);
+  }
+}
+
+:root[data-theme="dark"] {
+  --stock:        #1E1E1B;
+  --stock-lit:    #272723;
+  --stock-deep:   #151513;
+  --stock-edge:   #0C0C0B;
+  --ground:       #100F0E;
+  --ground-deep:  #080807;
+
+  --ink:          #E4E1D5;
+  --ink-mid:      #A9A498;
+  --ink-soft:     #7D796F;
+  --ink-faint:    #5A5750;
+
+  --riso-blue:    #6E92E8;
+  --riso-pink:    #FF5C88;
+  --riso-blue-wash: rgba(110, 146, 232, 0.14);
+  --riso-pink-wash: rgba(255, 92, 136, 0.16);
+
+  --rule:         rgba(228, 225, 213, 0.16);
+  --rule-strong:  rgba(228, 225, 213, 0.32);
+
+  --deboss:  inset 0 1px 0 rgba(0,0,0,0.55), inset 0 -1px 0 rgba(255,255,255,0.09);
+  --relief:  0 1px 0 rgba(255,255,255,0.07);
+  --grain-blend: overlay;
+  --grain-alpha: 0.42;
+  --mottle-alpha: 0.20;
+
+  --contact-shadow:
+     0 1px 1px rgba(0,0,0,0.45),
+     0 4px 10px rgba(0,0,0,0.45),
+     0 16px 30px rgba(0,0,0,0.40);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--type-body);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The desk surface the cards sit on — coarse board, not paper */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23b)' opacity='0.55'/%3E%3C/svg%3E");
+  opacity: 0.16;
+  mix-blend-mode: var(--grain-blend);
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(120% 80% at 50% -10%, transparent 40%, var(--ground-deep) 100%);
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 24px 96px;
+}
+
+/* ---------- shared paper texture layer ---------- */
+.paper-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='5' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23f)'/%3E%3C/svg%3E");
+  opacity: var(--grain-alpha);
+  mix-blend-mode: var(--grain-blend);
+  background-position: var(--fiber-x, 0) var(--fiber-y, 0);
+}
+.paper-mottle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.014' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23m)'/%3E%3C/svg%3E");
+  opacity: var(--mottle-alpha);
+  mix-blend-mode: var(--grain-blend);
+  background-position: var(--mottle-x, 0) var(--mottle-y, 0);
+}
+
+/* ---------- type ---------- */
+.spec {
+  font-family: var(--type-spec);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+h1, h2, h3 { font-family: var(--type-display); font-weight: 500; text-wrap: balance; margin: 0; }
+
+/* ---------- masthead ---------- */
+.masthead {
+  padding: 56px 0 28px;
+  display: grid;
+  gap: 22px;
+}
+.masthead__rule {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--rule-strong);
+  padding-bottom: 10px;
+  flex-wrap: wrap;
+}
+.masthead h1 {
+  font-size: clamp(44px, 8vw, 82px);
+  line-height: 0.94;
+  font-variation-settings: "SOFT" 65, "WONK" 1, "opsz" 144;
+  letter-spacing: -0.022em;
+  text-shadow: var(--relief);
+  max-width: 12ch;
+}
+.masthead h1 em {
+  font-style: italic;
+  font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144;
+  color: var(--riso-blue);
+}
+.masthead__lede {
+  font-size: 19px;
+  color: var(--ink-mid);
+  max-width: 58ch;
+  line-height: 1.55;
+}
+.masthead__lede strong { color: var(--ink); font-weight: 500; }
+
+/* ---------- section frame ---------- */
+.section { padding: 44px 0 0; }
+.section__head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 8px;
+  margin-bottom: 28px;
+}
+.section__head h2 {
+  font-size: 15px;
+  font-family: var(--type-spec);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.section__head .note {
+  margin-left: auto;
+  font-family: var(--type-spec);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   THE DECK
+   ============================================================ */
+.deck-area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 40px;
+  align-items: start;
+}
+@media (max-width: 820px) {
+  .deck-area { grid-template-columns: minmax(0, 1fr); }
+}
+
+.stage {
+  position: relative;
+  perspective: 1600px;
+  min-height: 470px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 8px;
+}
+
+/* cards waiting underneath — the physical remainder of the reading */
+.understack {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: min(100%, 430px);
+  height: 430px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.understack i {
+  position: absolute;
+  inset: 0;
+  background: var(--stock-deep);
+  border-radius: 3px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.14);
+  transition: transform 420ms cubic-bezier(.2,.7,.3,1), opacity 300ms;
+}
+
+.card {
+  position: relative;
+  width: min(100%, 430px);
+  min-height: 430px;
+  transform-style: preserve-3d;
+  transition: transform 620ms cubic-bezier(.32,.72,.25,1);
+  will-change: transform;
+}
+.card.is-flipped { transform: rotateY(180deg); }
+.card.is-dealing { animation: deal 520ms cubic-bezier(.22,.9,.3,1); }
+@keyframes deal {
+  from { transform: translateY(22px) rotate(-2.2deg) scale(0.965); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 3px;
+  display: flex;
+  flex-direction: column;
+  /* laminated ply, seen edge-on, then the contact shadow */
+  box-shadow:
+    0 1px 0 var(--stock-deep),
+    0 2px 0 var(--stock-deep),
+    0 3px 0 var(--stock-edge),
+    0 4px 0 var(--stock-deep),
+    0 5px 0 var(--stock-edge),
+    var(--contact-shadow);
+  background: var(--stock);
+}
+.face--back { transform: rotateY(180deg); background: var(--stock-lit); }
+
+/* deckle — displaced edge so the card is torn, not die-cut */
+.face__deckle {
+  position: absolute;
+  inset: -3px;
+  border-radius: 3px;
+  background: var(--stock);
+  z-index: 0;
+}
+.face--back .face__deckle { background: var(--stock-lit); }
+
+.face__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 26px 28px 22px;
+  gap: 16px;
+}
+
+/* --- card header: stamp + attribution --- */
+.card__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 14px;
+}
+.monogram {
+  width: 40px; height: 40px;
+  flex: 0 0 40px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--type-display);
+  font-size: 17px;
+  font-variation-settings: "WONK" 1, "SOFT" 30;
+  color: var(--ink-mid);
+  text-shadow: var(--relief);
+  box-shadow: var(--deboss);
+}
+.card__who { display: grid; gap: 1px; min-width: 0; }
+.card__name {
+  font-family: var(--type-display);
+  font-size: 16px;
+  font-variation-settings: "SOFT" 30, "opsz" 20;
+  letter-spacing: -0.01em;
+  text-shadow: var(--relief);
+}
+.card__handle {
+  font-family: var(--type-spec);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stamp {
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-family: var(--type-spec);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--riso-blue);
+  border: 1.5px solid var(--riso-blue);
+  border-radius: 2px;
+  padding: 4px 7px 3px;
+  transform: rotate(-3.5deg);
+  opacity: 0.82;
+  background: var(--riso-blue-wash);
+}
+
+/* --- the post itself --- */
+.card__text {
+  font-size: 20.5px;
+  line-height: 1.42;
+  letter-spacing: -0.006em;
+  text-shadow: var(--relief);
+  margin: 0;
+  flex: 1;
+}
+.card__resonance {
+  font-family: var(--type-body);
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--ink-mid);
+  border-left: 2px solid var(--riso-blue);
+  padding-left: 12px;
+}
+
+/* --- settled counts along the bottom --- */
+.card__foot {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+  flex-wrap: wrap;
+}
+.tally { display: flex; align-items: baseline; gap: 6px; }
+.tally b {
+  font-family: var(--type-spec);
+  font-weight: 500;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.tally span {
+  font-family: var(--type-spec);
+  font-size: 9.5px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.settled {
+  margin-left: auto;
+  font-family: var(--type-spec);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* --- kept mark: a punched, embossed hole --- */
+.kept-mark {
+  position: absolute;
+  top: 18px; right: 18px;
+  width: 54px; height: 54px;
+  z-index: 3;
+  opacity: 0;
+  transform: scale(0.5) rotate(-18deg);
+  transition: opacity 260ms, transform 380ms cubic-bezier(.2,1.5,.4,1);
+  pointer-events: none;
+}
+.card.is-kept .kept-mark { opacity: 1; transform: scale(1) rotate(-9deg); }
+.kept-mark circle, .kept-mark path { vector-effect: non-scaling-stroke; }
+
+/* --- back of card: the inscription --- */
+.inscribe { display: flex; flex-direction: column; gap: 14px; flex: 1; }
+.inscribe__prompt {
+  font-family: var(--type-display);
+  font-size: 21px;
+  font-variation-settings: "SOFT" 50, "WONK" 1, "opsz" 40;
+  line-height: 1.2;
+  text-shadow: var(--relief);
+  max-width: 20ch;
+}
+.inscribe__rule {
+  font-size: 14px;
+  color: var(--ink-mid);
+  line-height: 1.5;
+}
+textarea {
+  flex: 1;
+  min-height: 130px;
+  resize: none;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-top: 1px solid var(--rule);
+  padding: 12px 2px;
+  font-family: var(--type-body);
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink);
+  /* ruled paper */
+  background-image: repeating-linear-gradient(
+    to bottom, transparent 0, transparent 25px, var(--rule) 25px, var(--rule) 26px);
+  background-attachment: local;
+}
+textarea:focus { outline: 2px solid var(--riso-blue); outline-offset: 3px; }
+textarea::placeholder { color: var(--ink-faint); font-style: italic; }
+
+/* ---------- controls ---------- */
+.controls {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.btn {
+  font-family: var(--type-spec);
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  padding: 11px 16px 10px;
+  border-radius: 2px;
+  border: 1px solid var(--rule-strong);
+  background: var(--stock);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 1px 0 var(--stock-deep), 0 2px 0 var(--stock-edge), 0 3px 5px rgba(0,0,0,0.16);
+  transition: transform 90ms, box-shadow 90ms, background 160ms, color 160ms;
+  text-shadow: var(--relief);
+}
+.btn:hover { background: var(--stock-lit); }
+.btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--stock-edge), 0 1px 3px rgba(0,0,0,0.18);
+}
+.btn:focus-visible { outline: 2px solid var(--riso-blue); outline-offset: 3px; }
+.btn[disabled] { opacity: 0.38; cursor: not-allowed; }
+.btn--keep { border-color: var(--riso-pink); color: var(--riso-pink); }
+.btn--keep:hover { background: var(--riso-pink-wash); }
+.btn.is-on { background: var(--riso-pink); color: var(--stock); border-color: var(--riso-pink); text-shadow: none; }
+
+/* ---------- the ledger (right rail) ---------- */
+.ledger {
+  position: relative;
+  background: var(--stock);
+  border-radius: 3px;
+  padding: 22px 20px;
+  box-shadow: 0 1px 0 var(--stock-deep), 0 2px 0 var(--stock-edge), var(--contact-shadow);
+  display: grid;
+  gap: 20px;
+}
+.ledger > * { position: relative; z-index: 2; }
+.ledger__title {
+  font-family: var(--type-spec);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 9px;
+}
+.metric { display: grid; gap: 5px; }
+.metric__label {
+  font-family: var(--type-spec);
+  font-size: 9.5px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.metric__value {
+  font-family: var(--type-display);
+  font-size: 30px;
+  line-height: 1;
+  font-variation-settings: "SOFT" 20, "opsz" 60;
+  font-variant-numeric: tabular-nums;
+  text-shadow: var(--relief);
+}
+.metric__value small { font-size: 15px; color: var(--ink-soft); }
+.metric__note { font-size: 13px; color: var(--ink-mid); line-height: 1.4; font-style: italic; }
+
+/* marks remaining — five punch positions, spent ones debossed empty */
+.marks { display: flex; gap: 7px; }
+.marks i {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--riso-pink);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.35);
+  transition: background 300ms, box-shadow 300ms, transform 300ms;
+}
+.marks i.spent {
+  background: var(--stock-deep);
+  box-shadow: var(--deboss);
+  transform: scale(0.86);
+}
+
+/* depth bar */
+.depth-track {
+  height: 9px;
+  border-radius: 1px;
+  background: var(--stock-deep);
+  box-shadow: var(--deboss);
+  overflow: hidden;
+}
+.depth-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--riso-blue);
+  transition: width 400ms cubic-bezier(.3,.7,.3,1);
+}
+
+/* ---------- end of reading ---------- */
+.finis {
+  width: min(100%, 430px);
+  min-height: 430px;
+  border-radius: 3px;
+  background: var(--stock);
+  position: relative;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: 40px 34px;
+  text-align: center;
+  box-shadow: 0 1px 0 var(--stock-deep), 0 3px 0 var(--stock-edge), var(--contact-shadow);
+}
+.finis.is-shown { display: flex; }
+.finis > * { position: relative; z-index: 2; }
+.finis h3 {
+  font-size: 38px;
+  line-height: 1.05;
+  font-variation-settings: "SOFT" 60, "WONK" 1, "opsz" 90;
+  text-shadow: var(--relief);
+}
+.finis p { color: var(--ink-mid); font-size: 16px; margin: 0; }
+.finis__receipt {
+  display: grid;
+  gap: 7px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 14px 0;
+  margin-top: 4px;
+}
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--type-spec);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink-mid);
+  font-variant-numeric: tabular-nums;
+}
+.receipt-row b { color: var(--ink); font-weight: 500; }
+
+/* ============================================================
+   SPEC SHEETS
+   ============================================================ */
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 2px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+}
+.panel {
+  position: relative;
+  background: var(--stock);
+  padding: 24px 22px 26px;
+  display: grid;
+  gap: 11px;
+  align-content: start;
+}
+.panel > * { position: relative; z-index: 2; }
+.panel__num {
+  font-family: var(--type-spec);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--riso-pink);
+}
+.panel h3 {
+  font-size: 25px;
+  font-variation-settings: "SOFT" 40, "WONK" 1, "opsz" 50;
+  line-height: 1.08;
+  text-shadow: var(--relief);
+}
+.panel p { margin: 0; font-size: 15.5px; line-height: 1.52; color: var(--ink-mid); }
+.panel p strong { color: var(--ink); font-weight: 500; }
+.panel__cost {
+  font-family: var(--type-spec);
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border-top: 1px solid var(--rule);
+  padding-top: 10px;
+  margin-top: 3px;
+}
+
+/* ink chips */
+.inks { display: flex; gap: 0; flex-wrap: wrap; border: 1px solid var(--rule); }
+.chip {
+  flex: 1 1 150px;
+  padding: 18px 16px 16px;
+  display: grid;
+  gap: 3px;
+  border-right: 1px solid var(--rule);
+}
+.chip:last-child { border-right: 0; }
+.chip__swatch { height: 56px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12); }
+.chip__name { font-family: var(--type-spec); font-size: 10px; letter-spacing: 0.13em; text-transform: uppercase; margin-top: 8px; }
+.chip__hex { font-family: var(--type-spec); font-size: 10px; color: var(--ink-faint); letter-spacing: 0.08em; }
+
+/* type specimen */
+.specimen {
+  position: relative;
+  background: var(--stock);
+  padding: 26px 24px;
+  display: grid;
+  gap: 22px;
+  box-shadow: 0 1px 0 var(--stock-deep), 0 2px 0 var(--stock-edge), var(--contact-shadow);
+  border-radius: 3px;
+}
+.specimen > * { position: relative; z-index: 2; }
+.spec-row { display: grid; gap: 6px; }
+.spec-row__meta { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.spec-row__sample { text-shadow: var(--relief); }
+
+.foot {
+  margin-top: 72px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+</style>
+
+<!-- deckle-edge filter: turbulence displacing the card's paper layer -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="deckle0" x="-7%" y="-7%" width="114%" height="114%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.026 0.088" numOctaves="4" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="deckle1" x="-7%" y="-7%" width="114%" height="114%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.031 0.075" numOctaves="4" seed="23" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="deckle2" x="-7%" y="-7%" width="114%" height="114%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.024 0.101" numOctaves="4" seed="41" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="deckle3" x="-7%" y="-7%" width="114%" height="114%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.034 0.082" numOctaves="4" seed="58" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="deckle4" x="-7%" y="-7%" width="114%" height="114%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.028 0.094" numOctaves="4" seed="92" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<div class="page">
+
+  <header class="masthead">
+    <div class="masthead__rule">
+      <div class="spec">aura.scope.cards</div>
+      <div class="spec">Interface study &middot; No. 01</div>
+    </div>
+    <h1>Cards cut from <em>heavy stock</em></h1>
+    <p class="masthead__lede">
+      A working study for the Aurascope rebuild. Every post is a physical card on real paper.
+      You get <strong>five a day</strong>, and five marks to spend on them. Nothing counts up
+      while you watch it. The reading ends.
+    </p>
+  </header>
+
+  <!-- ====================== THE DECK ====================== -->
+  <section class="section" aria-labelledby="deck-h">
+    <div class="section__head">
+      <h2 id="deck-h">Today's reading</h2>
+      <div class="note" id="progress">Card 1 of 5</div>
+    </div>
+
+    <div class="deck-area">
+      <div>
+        <div class="stage">
+          <div class="understack" id="understack" aria-hidden="true"></div>
+
+          <article class="card" id="card">
+            <!-- FRONT -->
+            <div class="face face--front">
+              <div class="face__deckle"></div>
+              <div class="paper-mottle"></div>
+              <div class="paper-grain"></div>
+
+              <svg class="kept-mark" viewBox="0 0 54 54" aria-hidden="true">
+                <circle cx="27" cy="27" r="24" fill="none" stroke="var(--riso-pink)" stroke-width="2"/>
+                <circle cx="27" cy="27" r="19" fill="none" stroke="var(--riso-pink)" stroke-width="0.75" opacity="0.6"/>
+                <path d="M18 27.5 L24.5 34 L37 20" fill="none" stroke="var(--riso-pink)"
+                      stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+
+              <div class="face__content">
+                <div class="card__top">
+                  <div class="monogram" id="mono">M</div>
+                  <div class="card__who">
+                    <div class="card__name" id="name">Margaux Feld</div>
+                    <div class="card__handle" id="handle">@margaux.bsky.social</div>
+                  </div>
+                  <div class="stamp" id="stamp">Moon</div>
+                </div>
+
+                <p class="card__text" id="text">
+                  spent forty minutes watching a spider rebuild the same web the wind kept
+                  taking down. i don't have a lesson. i just think about her a lot.
+                </p>
+
+                <p class="card__resonance" id="resonance">
+                  Patience without a payoff — the register you keep returning to at night.
+                </p>
+
+                <div class="card__foot">
+                  <div class="tally"><b id="t-kept">12</b><span>kept</span></div>
+                  <div class="tally"><b id="t-return">31</b><span>returned</span></div>
+                  <div class="tally"><b id="t-insc">4</b><span>inscribed</span></div>
+                  <div class="settled">Settled 06:00</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- BACK -->
+            <div class="face face--back">
+              <div class="face__deckle"></div>
+              <div class="paper-mottle"></div>
+              <div class="paper-grain"></div>
+              <div class="face__content">
+                <div class="inscribe">
+                  <div>
+                    <div class="spec" style="margin-bottom:8px">Verso</div>
+                    <h3 class="inscribe__prompt">Write on the back before you pass it on.</h3>
+                  </div>
+                  <p class="inscribe__rule">
+                    There is no bare repost. A card only moves when you've added something to it.
+                  </p>
+                  <label class="spec" for="inscription">Your hand</label>
+                  <textarea id="inscription" placeholder="What does this one actually ask of you?"></textarea>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <div class="finis" id="finis">
+            <div class="paper-mottle"></div>
+            <div class="paper-grain"></div>
+            <h3>The reading is finished.</h3>
+            <p>There is no more today. Come back tomorrow at six.</p>
+            <div class="finis__receipt" id="receipt"></div>
+            <p style="font-size:14px">Your counts settle overnight and appear on the cards in the morning.</p>
+          </div>
+        </div>
+
+        <div class="controls" id="controls">
+          <button class="btn btn--keep" id="btn-keep">Keep this card</button>
+          <button class="btn" id="btn-flip">Inscribe</button>
+          <button class="btn" id="btn-next">Set it down</button>
+        </div>
+      </div>
+
+      <!-- ledger -->
+      <aside class="ledger">
+        <div class="paper-mottle"></div>
+        <div class="paper-grain"></div>
+        <div class="ledger__title">Your ledger &middot; today</div>
+
+        <div class="metric">
+          <div class="metric__label">Marks remaining</div>
+          <div class="marks" id="marks" role="img" aria-label="Marks remaining">
+            <i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="metric__note">Five a day. They do not roll over.</div>
+        </div>
+
+        <div class="metric">
+          <div class="metric__label">Depth &middot; this card</div>
+          <div class="metric__value"><span id="dwell">0</span><small>s</small></div>
+          <div class="depth-track" role="progressbar" aria-labelledby="depth-lab"
+               aria-valuemin="0" aria-valuemax="90" aria-valuenow="0" id="depth-bar">
+            <div class="depth-fill" id="depth-fill"></div>
+          </div>
+          <div class="metric__note" id="depth-lab">Skimming</div>
+        </div>
+
+        <div class="metric">
+          <div class="metric__label">Average, all cards</div>
+          <div class="metric__value"><span id="avg">0</span><small>s</small></div>
+          <div class="metric__note">Reading more cards can lower this. That is the point.</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ====================== THE METRICS ====================== -->
+  <section class="section" aria-labelledby="metrics-h">
+    <div class="section__head">
+      <h2 id="metrics-h">What we count instead</h2>
+      <div class="note">Three acts, priced by what they cost</div>
+    </div>
+
+    <div class="grid-3">
+      <div class="panel">
+        <div class="paper-mottle"></div><div class="paper-grain"></div>
+        <div class="panel__num">ACT ONE</div>
+        <h3>Keep</h3>
+        <p>Replaces the like. You are given <strong>five marks a day</strong> and no more.
+          Putting a card in your deck spends one. A card kept by twelve people means twelve
+          people spent a fifth of their day's attention budget on it.</p>
+        <div class="panel__cost">Cost: scarce &middot; Public: yes</div>
+      </div>
+
+      <div class="panel">
+        <div class="paper-mottle"></div><div class="paper-grain"></div>
+        <div class="panel__num">ACT TWO</div>
+        <h3>Inscribe</h3>
+        <p>Replaces the repost. There is <strong>no bare amplification</strong> — a card only
+          travels when you have written on the back of it. Every propagation carries a person's
+          hand, so dunk-and-run has nowhere to land.</p>
+        <div class="panel__cost">Cost: effortful &middot; Public: yes</div>
+      </div>
+
+      <div class="panel">
+        <div class="paper-mottle"></div><div class="paper-grain"></div>
+        <div class="panel__num">ACT THREE</div>
+        <h3>Return</h3>
+        <p>Has no equivalent. Coming back to a card you kept, <strong>days later</strong>, is the
+          only signal that cannot be manufactured in the moment. It is the strongest number on
+          the card and the slowest to earn.</p>
+        <div class="panel__cost">Cost: time &middot; Public: yes</div>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top:2px">
+      <div class="panel">
+        <div class="paper-mottle"></div><div class="paper-grain"></div>
+        <div class="panel__num">THE RULE</div>
+        <h3>Paper doesn't update live</h3>
+        <p>No count ever ticks up while you are looking at it. Every number on every card is
+          recomputed once, overnight, and set in the morning. This removes the variable-reward
+          loop at the root rather than styling around it.</p>
+        <div class="panel__cost">Settles 06:00 local</div>
+      </div>
+
+      <div class="panel">
+        <div class="paper-mottle"></div><div class="paper-grain"></div>
+        <div class="panel__num">THE RULE</div>
+        <h3>Dwell is yours alone</h3>
+        <p>How long a card stays face up is measured, but never published — and never written
+          to your repo, because repo records are world-readable. It stays on your device,
+          tuning your own reading. A metric nobody can see is a metric nobody can farm.</p>
+        <div class="panel__cost">Private &middot; never leaves your device</div>
+      </div>
+
+      <div class="panel">
+        <div class="paper-mottle"></div><div class="paper-grain"></div>
+        <div class="panel__num">THE RULE</div>
+        <h3>Depth can go down</h3>
+        <p>Your one self-facing number is seconds-per-card, not cards-per-day. Consuming more,
+          faster, makes it <strong>worse</strong>. There is no streak, no time-spent trophy,
+          nothing that rewards volume.</p>
+        <div class="panel__cost">Inverted by design</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== THE STOCK ====================== -->
+  <section class="section" aria-labelledby="stock-h">
+    <div class="section__head">
+      <h2 id="stock-h">The stock</h2>
+      <div class="note">Cotton rag &middot; riso inks</div>
+    </div>
+
+    <div class="inks">
+      <div class="chip">
+        <div class="chip__swatch" style="background:#DEDCD2"></div>
+        <div class="chip__name">Bone rag</div><div class="chip__hex">#DEDCD2 &middot; day stock</div>
+      </div>
+      <div class="chip">
+        <div class="chip__swatch" style="background:#1E1E1B"></div>
+        <div class="chip__name">Black cotton</div><div class="chip__hex">#1E1E1B &middot; night stock</div>
+      </div>
+      <div class="chip">
+        <div class="chip__swatch" style="background:#1C2830"></div>
+        <div class="chip__name">Prussian</div><div class="chip__hex">#1C2830 &middot; body ink</div>
+      </div>
+      <div class="chip">
+        <div class="chip__swatch" style="background:#2B4A9B"></div>
+        <div class="chip__name">Federal blue</div><div class="chip__hex">#2B4A9B &middot; classification</div>
+      </div>
+      <div class="chip">
+        <div class="chip__swatch" style="background:#FF3D74"></div>
+        <div class="chip__name">Fluoro pink</div><div class="chip__hex">#FF3D74 &middot; marks only</div>
+      </div>
+    </div>
+
+    <div class="specimen" style="margin-top:26px">
+      <div class="paper-mottle"></div><div class="paper-grain"></div>
+
+      <div class="spec-row">
+        <div class="spec-row__meta">
+          <span class="spec">Fraunces</span>
+          <span class="spec" style="color:var(--ink-faint)">display &middot; wonk 1 &middot; soft 40</span>
+        </div>
+        <div class="spec-row__sample" style="font-family:var(--type-display);font-size:clamp(30px,5.5vw,50px);line-height:1.05;font-variation-settings:'SOFT' 45,'WONK' 1,'opsz' 90">
+          The reading is finished.
+        </div>
+      </div>
+
+      <div class="spec-row">
+        <div class="spec-row__meta">
+          <span class="spec">Newsreader</span>
+          <span class="spec" style="color:var(--ink-faint)">card text &middot; 20.5&thinsp;px</span>
+        </div>
+        <div class="spec-row__sample" style="font-family:var(--type-body);font-size:20px;line-height:1.42;max-width:60ch">
+          genuinely believe half of what we call burnout is just grief with a productivity vocabulary
+        </div>
+      </div>
+
+      <div class="spec-row">
+        <div class="spec-row__meta">
+          <span class="spec">DM Mono</span>
+          <span class="spec" style="color:var(--ink-faint)">spec &middot; tallies &middot; stamps</span>
+        </div>
+        <div class="spec-row__sample spec" style="font-size:12px;letter-spacing:0.16em">
+          KEPT 12 &nbsp;&middot;&nbsp; RETURNED 31 &nbsp;&middot;&nbsp; INSCRIBED 04 &nbsp;&middot;&nbsp; SETTLED 06:00
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="spec">Aurascope &middot; interface study</div>
+    <div class="spec">Grain, deckle &amp; ply rendered live — no images</div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DECK = [
+    { name: "Margaux Feld", handle: "@margaux.bsky.social", stamp: "Moon",
+      text: "spent forty minutes watching a spider rebuild the same web the wind kept taking down. i don't have a lesson. i just think about her a lot.",
+      res: "Patience without a payoff — the register you keep returning to at night.",
+      kept: 12, ret: 31, insc: 4 },
+    { name: "Tucker Fell", handle: "@tuckerfell.bsky.social", stamp: "Saturn",
+      text: "the thing nobody tells you about shipping is that the week after is quieter than you expected, and you have to sit in it.",
+      res: "Saturn reading. You kept three cards about aftermath this month.",
+      kept: 9, ret: 22, insc: 6 },
+    { name: "Orla Byrne", handle: "@orla.codes", stamp: "Venus",
+      text: "reading old letters from people who had no idea how anything turned out. they were so specific about the weather.",
+      res: "Venus, in the archival mode you return to rather than keep.",
+      kept: 17, ret: 44, insc: 11 },
+    { name: "Wren Hex", handle: "@hexwren.bsky.social", stamp: "Moon",
+      text: "genuinely believe half of what we call burnout is just grief with a productivity vocabulary",
+      res: "Sits between your Moon and Saturn weights — the seam you read slowest.",
+      kept: 23, ret: 18, insc: 14 },
+    { name: "Dmitri Sallow", handle: "@dmitri.bsky.social", stamp: "Mercury",
+      text: "started leaving my phone in the other room during dinner. three weeks in. my brain feels like it has a basement again.",
+      res: "Mercury, quieted. Surfaced because you inscribed two adjacent cards.",
+      kept: 7, ret: 12, insc: 3 }
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var card = $("card"), finis = $("finis"), controls = $("controls");
+  var btnKeep = $("btn-keep"), btnFlip = $("btn-flip"), btnNext = $("btn-next");
+
+  var i = 0, marks = 5, kept = [], inscribed = 0;
+  var dwell = 0, dwellTotal = 0, cardsRead = 0, timer = null;
+  var inscriptions = {};
+
+  function buildUnderstack() {
+    var us = $("understack");
+    us.innerHTML = "";
+    var left = DECK.length - i - 1;
+    for (var k = Math.min(left, 4); k > 0; k--) {
+      var el = document.createElement("i");
+      el.style.transform = "translate(" + (k * 2.5) + "px," + (k * 4) + "px) rotate(" + (k * 0.7) + "deg)";
+      el.style.opacity = String(1 - k * 0.14);
+      us.appendChild(el);
+    }
+  }
+
+  function render() {
+    var d = DECK[i];
+    $("mono").textContent = d.name.charAt(0);
+    $("name").textContent = d.name;
+    $("handle").textContent = d.handle;
+    $("stamp").textContent = d.stamp;
+    $("text").textContent = d.text;
+    $("resonance").textContent = d.res;
+    $("t-kept").textContent = d.kept;
+    $("t-return").textContent = d.ret;
+    $("t-insc").textContent = d.insc;
+    $("inscription").value = inscriptions[i] || "";
+    $("progress").textContent = "Card " + (i + 1) + " of " + DECK.length;
+
+    card.classList.toggle("is-kept", kept.indexOf(i) !== -1);
+    btnKeep.classList.toggle("is-on", kept.indexOf(i) !== -1);
+    btnKeep.textContent = kept.indexOf(i) !== -1 ? "Kept" : "Keep this card";
+    btnKeep.disabled = marks === 0 && kept.indexOf(i) === -1;
+    btnNext.textContent = i === DECK.length - 1 ? "Finish the reading" : "Set it down";
+
+    // Every card is a different sheet cut from the ream: its own fiber
+    // pattern and its own torn edge. Paper does not repeat.
+    var sheets = card.querySelectorAll(".face__deckle");
+    for (var s = 0; s < sheets.length; s++) {
+      sheets[s].style.filter = "url(#deckle" + ((i + s) % 5) + ")";
+    }
+    card.style.setProperty("--fiber-x", (i * 47) + "px");
+    card.style.setProperty("--fiber-y", (i * 83) + "px");
+    card.style.setProperty("--mottle-x", (i * -113) + "px");
+    card.style.setProperty("--mottle-y", (i * 71) + "px");
+
+    buildUnderstack();
+    card.classList.remove("is-dealing");
+    void card.offsetWidth;
+    card.classList.add("is-dealing");
+  }
+
+  function renderMarks() {
+    var nodes = $("marks").children;
+    for (var k = 0; k < nodes.length; k++) {
+      nodes[k].classList.toggle("spent", k >= marks);
+    }
+    $("marks").setAttribute("aria-label", marks + " of 5 marks remaining");
+  }
+
+  function label(sec) {
+    if (sec < 8) return "Skimming";
+    if (sec < 22) return "Reading";
+    if (sec < 50) return "Dwelling";
+    return "Sitting with it";
+  }
+
+  function tick() {
+    dwell += 1;
+    $("dwell").textContent = dwell;
+    var pct = Math.min(100, (dwell / 90) * 100);
+    $("depth-fill").style.width = pct + "%";
+    $("depth-bar").setAttribute("aria-valuenow", String(dwell));
+    $("depth-lab").textContent = label(dwell);
+    var avg = cardsRead > 0 ? Math.round((dwellTotal + dwell) / (cardsRead + 1)) : dwell;
+    $("avg").textContent = avg;
+  }
+
+  function startTimer() {
+    stopTimer();
+    timer = setInterval(tick, 1000);
+  }
+  function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+
+  function resetDwell() {
+    dwell = 0;
+    $("dwell").textContent = "0";
+    $("depth-fill").style.width = "0%";
+    $("depth-bar").setAttribute("aria-valuenow", "0");
+    $("depth-lab").textContent = "Skimming";
+  }
+
+  btnKeep.addEventListener("click", function () {
+    if (kept.indexOf(i) !== -1 || marks === 0) return;
+    marks -= 1;
+    kept.push(i);
+    renderMarks();
+    card.classList.add("is-kept");
+    btnKeep.classList.add("is-on");
+    btnKeep.textContent = "Kept";
+  });
+
+  btnFlip.addEventListener("click", function () {
+    var flipped = card.classList.toggle("is-flipped");
+    btnFlip.textContent = flipped ? "Turn back" : "Inscribe";
+    if (flipped) setTimeout(function () { $("inscription").focus(); }, 480);
+  });
+
+  $("inscription").addEventListener("input", function () {
+    inscriptions[i] = this.value;
+  });
+
+  btnNext.addEventListener("click", function () {
+    if (card.classList.contains("is-flipped")) {
+      card.classList.remove("is-flipped");
+      btnFlip.textContent = "Inscribe";
+    }
+    if ((inscriptions[i] || "").trim().length > 0) inscribed += 1;
+
+    dwellTotal += dwell;
+    cardsRead += 1;
+
+    if (i === DECK.length - 1) { end(); return; }
+    i += 1;
+    resetDwell();
+    render();
+  });
+
+  function end() {
+    stopTimer();
+    card.style.display = "none";
+    $("understack").style.display = "none";
+    controls.style.display = "none";
+    finis.classList.add("is-shown");
+    $("progress").textContent = "Complete";
+
+    var avg = cardsRead ? Math.round(dwellTotal / cardsRead) : 0;
+    var rows = [
+      ["Cards read", cardsRead + " of " + DECK.length],
+      ["Marks spent", (5 - marks) + " of 5"],
+      ["Cards inscribed", String(inscribed)],
+      ["Average depth", avg + "s &middot; " + label(avg)]
+    ];
+    $("receipt").innerHTML = rows.map(function (r) {
+      return '<div class="receipt-row"><span>' + r[0] + '</span><b>' + r[1] + "</b></div>";
+    }).join("");
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) stopTimer();
+    else if (!finis.classList.contains("is-shown")) startTimer();
+  });
+
+  renderMarks();
+  render();
+  startTimer();
+})();
+</script>

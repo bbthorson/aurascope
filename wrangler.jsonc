@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "aurascope",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+
+  "observability": { "enabled": true },
+
+  // The domain is not decoration here: SERVICE_DID is did:web:aura.scope.cards,
+  // which resolves via https://aura.scope.cards/.well-known/did.json. Deploying
+  // to a workers.dev subdomain leaves the feed generator unresolvable and the
+  // OAuth client metadata pointing at the wrong origin. Uncomment once the zone
+  // is on the account.
+  // "routes": [
+  //   { "pattern": "aura.scope.cards", "custom_domain": true }
+  // ],
+
+  "vars": {
+    // did:web derived from the domain, so the feed generator needs no PLC record
+    "SERVICE_DID": "did:web:aura.scope.cards",
+    "PUBLIC_URL": "https://aura.scope.cards"
+  }
+
+  // Added as each lands, not before:
+  //   kv_namespaces  — classification cache, rate limiting (survives isolate recycling,
+  //                    which the old in-memory rate-limit.ts did not)
+  //   d1_databases   — feed generator post index, settled counts
+  //   queues         — Jetstream ingest, batched into D1
+  //   triggers.crons — the 06:00 settling run
+}
