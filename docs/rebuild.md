@@ -37,7 +37,9 @@ Three public acts, one private measure, one hard rule.
 | **Return** | *nothing* | Coming back to a kept card days later. | yes |
 
 **Dwell** — how long a card stays face up — is measured and never published.
-It tunes your own reading and leaves nothing to farm.
+It tunes your own reading and leaves nothing to farm. It is **client-local**, not
+a repo record: repo records are world-readable, so publishing dwell would create
+the exact attention leaderboard we are trying to avoid. See `docs/atproto.md`.
 
 **Paper doesn't update live.** No count ticks up while you watch it. Every
 number on every card is recomputed once overnight and set at 06:00 local. This
@@ -112,8 +114,9 @@ Genuinely good work, keep it:
    refill? What happens at 21:00 when someone wants a sixth?
 2. **Return needs a surface.** It only works if there is a reason to reopen a
    kept card. That is a feature we have not designed.
-3. **Inscriptions and ATProto.** An inscription is a public record. Own lexicon
-   (`cards.scope.aura.inscription`) or a real `app.bsky.feed.post` quote so it
-   is visible to people not on Aurascope? Reach argues for the latter.
-4. **Cold start.** Every count is zero until there are people. The settling rule
-   makes an empty network *more* obvious, not less.
+3. ~~**Inscriptions and ATProto.**~~ Settled in `docs/atproto.md`: write both,
+   in one `applyWrites` — our lexicon for semantics, a real post for reach.
+4. ~~**Cold start.**~~ Settled in `docs/atproto.md`: auras are computable from
+   any public repo, so every Bluesky account is already a latent profile.
+5. **Keep scarcity is unenforceable client-side.** Anyone can write a sixth mark
+   straight to their PDS; only the aggregator can enforce the limit.
