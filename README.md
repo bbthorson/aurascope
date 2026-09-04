@@ -70,9 +70,17 @@ the feed generator is unresolvable and the OAuth client metadata points at an
 origin that isn't serving it. Add the zone to the account, then uncomment
 `routes` in `wrangler.jsonc`.
 
-Nothing else is required to go up — there are no secrets, no database, and no
-build-time environment. The two `vars` in `wrangler.jsonc` are the whole
-configuration surface.
+One binding is required beyond that: `RATE_LIMIT`, the KV namespace the reading
+endpoint counts anonymous callers in. Create it and paste the id into
+`wrangler.jsonc`, which ships with a placeholder so a deploy fails loudly rather
+than quietly running unlimited:
+
+```bash
+wrangler kv namespace create RATE_LIMIT
+```
+
+There are still no secrets and no build-time environment. The two `vars` and
+that one binding are the whole configuration surface.
 
 ### What is live, and what is not
 

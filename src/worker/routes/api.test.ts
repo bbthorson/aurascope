@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import app from '../index';
 import { LIMIT } from '../lib/rate-limit';
+import { isPlausiblePdsOrigin } from '../lib/repo';
 
 /**
  * The reading endpoint, tested at the fetch boundary.
@@ -299,5 +300,71 @@ describe('rate limiting', () => {
     // Same caller, different subject — still spent.
     const res = await app.fetch(req('/api/reading?actor=orla.codes', ip), limited);
     expect(res.status).toBe(429);
+  });
+});
+
+describe('the endpoint will not fetch wherever it is pointed', () => {
+  // /api/reading takes a DID from an anonymous caller and resolves it, which
+  // means two fetch destinations are chosen by whoever made the request: the
+  // host of a did:web, and the serviceEndpoint inside the document it returns.
+  // That is the hole routes/img.ts keeps an allowlist for, on a path with no
+  // allowlist available — a PDS can be on any domain. See isPlausiblePdsOrigin.
+
+  it('refuses the destinations that are never a real PDS', () => {
+    for (const bad of [
+      'https://169.254.169.254',        // link-local metadata
+      'https://127.0.0.1',
+      'https://[::1]',
+      'https://localhost',
+      'https://pds.local',
+      'https://box.internal',
+      'http://pds.example',             // downgrade
+      'https://user:pw@pds.example',    // credentials
+      'https://pds.example:8443',       // a PDS is on 443
+      'not-a-url',
+    ]) {
+      expect(isPlausiblePdsOrigin(bad)).toBe(false);
+    }
+  });
+
+  it('still accepts a PDS anywhere it can legitimately be', () => {
+    for (const ok of [
+      'https://morel.us-east.host.bsky.network',
+      'https://bsky.social',
+      'https://pds.someone-elses-domain.example',
+    ]) {
+      expect(isPlausiblePdsOrigin(ok)).toBe(true);
+    }
+  });
+
+  it('never reaches an attacker-named did:web host', async () => {
+    const calls = network(authorFeed([]));
+    await reading('/api/reading?actor=did:web:169.254.169.254');
+    expect(calls.some((c) => new URL(c).hostname === '169.254.169.254')).toBe(false);
+  });
+
+  it('never follows a serviceEndpoint into somewhere it should not go', async () => {
+    const calls = network(
+      [
+        (u) => u.hostname === 'plc.directory',
+        {
+          service: [
+            {
+              id: '#atproto_pds',
+              type: 'AtprotoPersonalDataServer',
+              serviceEndpoint: 'http://127.0.0.1:8787',
+            },
+          ],
+        },
+      ],
+      authorFeed(shiftedFeed),
+    );
+
+    const res = await reading(`/api/reading?actor=${DID}`);
+
+    expect(calls.some((c) => c.startsWith('http://'))).toBe(false);
+    expect(calls.some((c) => c.includes('127.0.0.1'))).toBe(false);
+    // And the reading still works — it just reads no published record.
+    expect(((await res.json()) as Body).need!.source).toBe('observed');
   });
 });

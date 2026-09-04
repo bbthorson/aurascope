@@ -15,24 +15,94 @@ type DidDoc = {
 
 const PLC_DIRECTORY = 'https://plc.directory';
 
+/**
+ * Two fetch destinations on this path are chosen by someone else: the host of a
+ * `did:web`, and the `serviceEndpoint` inside whatever document comes back. Both
+ * are now reachable from an unauthenticated request (`/api/reading?actor=`), and
+ * an unauthenticated endpoint that will fetch an arbitrary URL on request is an
+ * SSRF hole — the same one `routes/img.ts` keeps an allowlist for, and the same
+ * `169.254.169.254` that `img.test.ts` names.
+ *
+ * A PDS can legitimately be on any domain, so an allowlist is not available
+ * here the way it is for the image CDNs. What is available is refusing the
+ * destinations that are never a real PDS:
+ *
+ *   - anything but https — the endpoint above arrived as plain `http://`
+ *   - IP literals, v4 and v6 — a PDS is named, not numbered, and this is how
+ *     link-local metadata and loopback get reached
+ *   - loopback and internal names — localhost, *.local, *.internal, *.home.arpa
+ *   - credentials in the URL, which are only ever there to smuggle something
+ *   - a port — an ATProto PDS is on 443. `did:web:example.com%3A3000` is legal
+ *     in the DID spec and is a soft spot we do not need to leave open.
+ *
+ * This does not defeat DNS rebinding: a name we allow can resolve to a private
+ * address. Workers' fetch does not route to RFC1918 from the edge, so that is
+ * the layer relied on for it, and it is worth knowing that is where the line is
+ * rather than believing this function is the whole defence.
+ */
+export function isPlausiblePdsOrigin(raw: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return false;
+  }
+
+  if (url.protocol !== 'https:') return false;
+  if (url.username || url.password) return false;
+  if (url.port) return false;
+
+  const host = url.hostname.toLowerCase();
+
+  // IPv6 arrives from the URL parser bracketed; IPv4 as four bare octets.
+  if (host.startsWith('[') || host.includes(':')) return false;
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return false;
+
+  // A bare label is a host on someone's internal network, not a PDS.
+  if (!host.includes('.') || host.endsWith('.')) return false;
+
+  return !['.local', '.internal', '.localhost', '.home.arpa', '.lan'].some((suffix) =>
+    host.endsWith(suffix),
+  );
+}
+
+/**
+ * A record read from a stranger's PDS is a response we do not control the size
+ * of. The ceiling is generous for a single record and small enough that a
+ * hostile endpoint cannot make us buffer its whole disk.
+ */
+const MAX_RECORD_BYTES = 512 * 1024;
+
+async function readJson<T>(url: string): Promise<T | null> {
+  const res = await fetch(url, { headers: { accept: 'application/json' } });
+  if (!res.ok) return null;
+
+  const declared = Number(res.headers.get('content-length'));
+  if (Number.isFinite(declared) && declared > MAX_RECORD_BYTES) return null;
+
+  return (await res.json()) as T;
+}
+
 export async function resolvePds(did: string): Promise<string | null> {
   try {
     let doc: DidDoc | null = null;
 
     if (did.startsWith('did:plc:')) {
-      const res = await fetch(`${PLC_DIRECTORY}/${encodeURIComponent(did)}`);
-      if (res.ok) doc = await res.json();
+      // Fixed host, so only the path is caller-controlled, and it is encoded.
+      doc = await readJson<DidDoc>(`${PLC_DIRECTORY}/${encodeURIComponent(did)}`);
     } else if (did.startsWith('did:web:')) {
       const host = did.slice('did:web:'.length).split(':')[0];
-      const res = await fetch(`https://${host}/.well-known/did.json`);
-      if (res.ok) doc = await res.json();
+      const origin = `https://${host}`;
+      if (!isPlausiblePdsOrigin(origin)) return null;
+      doc = await readJson<DidDoc>(`${origin}/.well-known/did.json`);
     }
 
     const endpoint = doc?.service?.find(
       (s) => s.id === '#atproto_pds' || s.type === 'AtprotoPersonalDataServer',
     )?.serviceEndpoint;
 
-    return endpoint ?? null;
+    if (typeof endpoint !== 'string' || !isPlausiblePdsOrigin(endpoint)) return null;
+    return endpoint;
   } catch {
     return null;
   }
@@ -52,11 +122,8 @@ export async function getRecord<T>(
     url.searchParams.set('collection', collection);
     url.searchParams.set('rkey', rkey);
 
-    const res = await fetch(url);
-    if (!res.ok) return null;
-
-    const body = (await res.json()) as { value?: T };
-    return body.value ?? null;
+    const body = await readJson<{ value?: T }>(url.toString());
+    return body?.value ?? null;
   } catch {
     return null;
   }
