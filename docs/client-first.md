@@ -3,6 +3,11 @@
 On making Aurascope a Bluesky client for now, and on the two-axis layout.
 Study: `docs/interface-study-02.html`.
 
+> **Amended by [`onboarding.md`](onboarding.md).** The sequencing argued for below
+> is inverted there: companion-first ships the aura and the protocol-native
+> artifacts before the full client. The two-axis layout and everything about the
+> table stands — it is a reading room rather than a feed.
+
 ## The sequencing is right, and it de-risks everything
 
 Everything designed so far — the demand schema, the settling rule, the labeler,
