@@ -22,6 +22,7 @@ export {
   onStockChange,
   STOCK_TOKENS,
   INK_TOKENS,
+  AURA_TOKENS,
   TYPE_TOKENS,
   type BrandToken,
   type Stock,
@@ -35,3 +36,5 @@ export {
   type HalftoneOptions,
   type HalftoneImageOptions,
 } from './halftone';
+
+export { auraHalo, type AuraBand, type AuraOptions } from './aura';

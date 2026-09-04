@@ -34,6 +34,9 @@ and [study 02 — the table](docs/interface-study-02.html). Open them in a brows
 - **AT Protocol** — the user's own PDS is the database; no app-owned user store
 - **`@aurascope/brand`** — the visual identity as an importable package
 
+Three surfaces, three paths — `/` explains the product and takes the one field,
+`/read` runs the flow, `/table` is the reading room and needs no handle.
+
 ```
 src/
   client/     the SPA
@@ -49,7 +52,7 @@ lexicons/     cards.scope.aura.* — our AT Protocol record schemas
 ```bash
 npm install
 npm run dev        # SPA + worker on one origin
-npm test           # 83 tests
+npm test           # 117 tests
 npm run typecheck
 npm run preview    # build, then serve through wrangler
 ```
@@ -87,6 +90,9 @@ that one binding are the whole configuration surface.
 | | |
 |---|---|
 | SPA on Workers Assets | ✅ |
+| The front page — what this is, and the handle field | ✅ at `/` |
+| Onboarding: handle → reading → two dials → the ask | ✅ at `/read`, declared beats observed |
+| The aura mark — the ranking printed as overprinted halftone plates | ✅ on the front page, the reading, the dials and the ask |
 | `app.bsky.feed.describeFeedGenerator` | ✅ |
 | `app.bsky.feed.getFeedSkeleton` | ✅ serves the 12 sign feeds, and they end |
 | `GET /api/reading?actor=` | ✅ unauthenticated, heuristics only, stores nothing |
@@ -95,7 +101,8 @@ that one binding are the whole configuration surface.
 | Image relay for halftoning | ✅ allowlisted to the Bluesky CDNs |
 | Reading real Bluesky data | ✅ unauthenticated, public appview |
 | Sign feeds visible **inside Bluesky** | ❌ needs the `app.bsky.feed.generator` records published |
-| Signing in | ❌ OAuth is scaffolded, not wired; `connect-src` still excludes self-hosted PDSes |
+| Signing in, and publishing the tuned `need` | ❌ OAuth is scaffolded, not wired; `connect-src` still excludes self-hosted PDSes. The last card of the flow hands the record over instead, and says so |
+| Sorting a finite hand of real cards | ❌ the calibration step; `docs/onboarding.md` open #3 |
 | Keep / Inscribe / Return | ❌ the metrics model is specified, not built |
 | Settling, Jetstream, the labeler | ❌ no KV, D1 or Queues bound yet |
 

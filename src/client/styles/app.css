@@ -4,17 +4,68 @@
    renders in docs/interface-study-01.html and -02.html.
    ============================================================ */
 
+/* The page gutter, declared once. Anything that bleeds past the page edge
+   — the rail, the marks row, the action strip — pulls itself back by this
+   rather than by keeping its own copy of the number. */
+:root {
+  --gutter: 18px;
+}
+@media (min-width: 720px) {
+  :root {
+    --gutter: 24px;
+  }
+}
+
 .wrap {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 var(--gutter);
+  /* Stated after the shorthand, with fallbacks, so a browser that drops the
+     env() still has a gutter rather than text against the glass. */
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+
+/* ---------- the aura mark ---------- */
+/* Every size the mark is ever printed at lives here, and nowhere else:
+   the component measures the box CSS gave it and screens into that. They
+   scale with the screen rather than sitting at a fixed count of pixels on
+   a phone, and the aspect ratio holds the square before the first paint
+   so nothing jumps when it arrives. */
+.aura {
+  display: block;
+  aspect-ratio: 1;
+  max-width: 100%;
+}
+.aura--mark {
+  width: min(168px, 46vw);
+}
+.aura--reading {
+  width: min(172px, 44vw);
+}
+.aura--tune {
+  width: min(148px, 40vw);
+}
+.aura--ask {
+  width: min(132px, 36vw);
 }
 
 /* ---------- masthead ---------- */
+/* Block padding only. A shorthand here would reset the inline padding
+   .wrap just set, which on a wide screen hides behind the centred
+   max-width and on a phone puts the masthead against the glass. */
 .masthead {
-  padding: 52px 0 26px;
+  padding-top: 26px;
+  padding-bottom: 20px;
   display: grid;
-  gap: 20px;
+  gap: 16px;
+}
+@media (min-width: 720px) {
+  .masthead {
+    padding-top: 52px;
+    padding-bottom: 26px;
+    gap: 20px;
+  }
 }
 .masthead__rule {
   display: flex;
@@ -26,19 +77,19 @@
   flex-wrap: wrap;
 }
 .masthead h1 {
-  font-size: clamp(40px, 7vw, 72px);
-  line-height: 0.95;
+  font-size: clamp(36px, 9.6vw, 72px);
+  line-height: 0.98;
   font-variation-settings: 'SOFT' 65, 'WONK' 1, 'opsz' 144;
   letter-spacing: -0.022em;
   max-width: 15ch;
 }
 .masthead h1 em {
   font-style: italic;
-  color: var(--riso-blue);
+  color: var(--ink-flame);
   font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 144;
 }
 .masthead__lede {
-  font-size: 18.5px;
+  font-size: 17px;
   color: var(--ink-mid);
   max-width: 62ch;
   line-height: 1.55;
@@ -100,6 +151,12 @@
   margin: 0;
 }
 
+@media (min-width: 720px) {
+  .masthead__lede {
+    font-size: 18.5px;
+  }
+}
+
 /* Ink remaining. Not a score — a level in a well. */
 .track {
   height: 9px;
@@ -143,8 +200,11 @@
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
-  padding: 4px 24px 24px;
-  padding-inline: max(24px, calc(50vw - 540px + 24px));
+  padding: 4px 0 24px;
+  padding-inline: max(var(--gutter), calc(50vw - 540px + var(--gutter)));
+  /* As on the front page: without this the snap parks the first card
+     against the edge of the screen and eats the gutter. */
+  scroll-padding-inline: max(var(--gutter), calc(50vw - 540px + var(--gutter)));
   align-items: start;
   scrollbar-width: thin;
   scrollbar-color: var(--stock-edge) transparent;
@@ -410,8 +470,8 @@
 .foot {
   border-top: 1px solid var(--rule);
   padding-top: 16px;
-  margin-top: 36px;
-  padding-bottom: 60px;
+  margin-top: 32px;
+  padding-bottom: max(40px, calc(env(safe-area-inset-bottom, 0px) + 28px));
   display: flex;
   justify-content: space-between;
   gap: 16px;
@@ -440,7 +500,8 @@
 /* Loading and empty states speak the same language as everything else. No
    spinners: a press does not spin, it waits. */
 .state {
-  padding: 48px 24px 64px;
+  padding-top: 40px;
+  padding-bottom: 56px;
   display: grid;
   gap: 8px;
   justify-items: start;

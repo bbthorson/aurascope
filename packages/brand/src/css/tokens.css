@@ -3,124 +3,168 @@
    Extracted from docs/interface-study-01.html and -02.html.
    Those studies are the reference renders; this is the system.
 
-   Two stocks, not two themes. Day is cool bone cotton rag,
-   deliberately not the warm cream that reads as a tea-stained
-   prop. Night is black cotton with blind deboss and white ink.
-   Both are paper. Neither glows.
+   Two stocks, not two themes. Day is a warm cotton rag — oat,
+   pulled toward red rather than yellow. Night is warm black
+   cotton with blind deboss and white ink. Both are paper.
+   Neither glows.
+
+   Warm is not aged. The line we hold, from docs/texture.md, is
+   between a rag with warmth in the pulp and a tea-stained prop:
+   the stock stays light and low-chroma, there is no yellowing
+   toward the edges, and nothing here is distressed. Ink is
+   warm-black rather than blue-black for the same reason — the
+   whole page reads as one paper stock rather than as cool type
+   sitting on top of warm paper.
    ============================================================ */
 
 :root {
   /* --- stock --- */
-  --stock: #dedcd2;
-  --stock-lit: #e9e7de;
-  --stock-deep: #c9c6b9;
-  --stock-edge: #b4b1a2;
-  --ground: #b9b5a6;
-  --ground-deep: #a6a294;
+  --stock: #ece3d5;
+  --stock-lit: #f6efe4;
+  --stock-deep: #d9cdba;
+  --stock-edge: #c3b49d;
+  --ground: #cbba9f;
+  --ground-deep: #b3a084;
 
   /* --- inks --- */
-  --ink: #1c2830;
-  --ink-mid: #4e5a63;
-  --ink-soft: #7c8790;
-  --ink-faint: #a3abb0;
+  /* Warm black: the ink is part of the same stock, not a cool
+     type layer sitting on a warm sheet. */
+  --ink: #2b201a;
+  --ink-mid: #5e4c41;
+  --ink-soft: #8a7566;
+  --ink-faint: #ab9a87;
 
-  /* Riso inks. Blue classifies, pink is reserved for marks and
-     nothing else — the moment it decorates, it stops meaning. */
-  --riso-blue: #2b4a9b;
-  --riso-pink: #ff3d74;
-  --riso-blue-wash: rgba(43, 74, 155, 0.1);
-  --riso-pink-wash: rgba(255, 61, 116, 0.12);
+  /* Riso inks, and what each is allowed to mean. Blue classifies,
+     pink is reserved for marks. The moment an ink decorates, it
+     stops meaning anything. */
+  --riso-blue: #2f4c93;
+  --riso-pink: #e0356b;
+  --riso-blue-wash: rgba(47, 76, 147, 0.1);
+  --riso-pink-wash: rgba(224, 53, 107, 0.12);
 
-  --rule: rgba(28, 40, 48, 0.16);
-  --rule-strong: rgba(28, 40, 48, 0.3);
+  /* The aura's plates.
+     Five inks whose only job is the aura mark — one per planet,
+     assigned in src/shared/aura/figure.ts. The colour is which
+     planet, so these carry meaning like the two above and are
+     equally not available for decoration. Warm-weighted, with
+     two cool anchors so a mix reads as separations overprinting
+     rather than as a gradient. */
+  --ink-flame: #cf4a20;
+  --ink-rose: #d9557e;
+  --ink-slate: #5b7d94;
+  --ink-ochre: #a67322;
+
+  --rule: rgba(43, 32, 26, 0.17);
+  --rule-strong: rgba(43, 32, 26, 0.32);
 
   /* --- letterpress relief --- */
   --deboss: inset 0 1px 0 rgba(0, 0, 0, 0.1), inset 0 -1px 0 rgba(255, 255, 255, 0.55);
-  --relief: 0 1px 0 rgba(255, 255, 255, 0.62);
+  --relief: 0 1px 0 rgba(255, 252, 246, 0.66);
 
   --grain-blend: multiply;
   --grain-alpha: 0.3;
-  --mottle-alpha: 0.14;
+  --mottle-alpha: 0.16;
 
   /* Contact shadow, not a glow. Paper touches the table. */
-  --contact-shadow: 0 1px 1px rgba(28, 40, 48, 0.1), 0 3px 6px rgba(28, 40, 48, 0.1),
-    0 12px 22px rgba(28, 40, 48, 0.13);
+  --contact-shadow: 0 1px 1px rgba(43, 32, 26, 0.11), 0 3px 6px rgba(43, 32, 26, 0.1),
+    0 12px 22px rgba(43, 32, 26, 0.14);
 
   /* Laminated ply seen edge-on — this is what makes stock feel thick. */
   --ply: 0 1px 0 var(--stock-deep), 0 2px 0 var(--stock-deep), 0 3px 0 var(--stock-edge),
     0 4px 0 var(--stock-deep), 0 5px 0 var(--stock-edge);
+
+  /* A control standing off the sheet — a button, a dial's thumb. One
+     definition so every control in every surface sits the same height
+     above the paper. */
+  --lift: 0 1px 0 var(--stock-deep), 0 2px 0 var(--stock-edge), 0 3px 5px rgba(43, 32, 26, 0.16);
 
   --type-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
   --type-body: 'Newsreader', Georgia, 'Times New Roman', serif;
   --type-spec: 'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
   /* Set by the app from saturation(): how wet the plate is, 0.15–1.
-     Everything printed multiplies its opacity by this. */
+     Everything printed multiplies its opacity by it. */
   --ink-density: 1;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --stock: #1e1e1b;
-    --stock-lit: #272723;
-    --stock-deep: #151513;
-    --stock-edge: #0c0c0b;
-    --ground: #100f0e;
-    --ground-deep: #080807;
+    --stock: #241c16;
+    --stock-lit: #2f251d;
+    --stock-deep: #1a1410;
+    --stock-edge: #0f0b08;
+    --ground: #17110c;
+    --ground-deep: #0c0805;
 
-    --ink: #e4e1d5;
-    --ink-mid: #a9a498;
-    --ink-soft: #7d796f;
-    --ink-faint: #5a5750;
+    --ink: #f2e5d1;
+    --ink-mid: #c0a88e;
+    --ink-soft: #907963;
+    --ink-faint: #695747;
 
-    --riso-blue: #6e92e8;
-    --riso-pink: #ff5c88;
-    --riso-blue-wash: rgba(110, 146, 232, 0.14);
-    --riso-pink-wash: rgba(255, 92, 136, 0.16);
+    --riso-blue: #7a9bea;
+    --riso-pink: #ff6b93;
+    --riso-blue-wash: rgba(122, 155, 234, 0.14);
+    --riso-pink-wash: rgba(255, 107, 147, 0.16);
 
-    --rule: rgba(228, 225, 213, 0.16);
-    --rule-strong: rgba(228, 225, 213, 0.32);
+    /* Ink on black cotton is laid down opaque and reads lighter,
+       so the plates are pitched up rather than inverted. */
+    --ink-flame: #f26a35;
+    --ink-rose: #f0779b;
+    --ink-slate: #86a8bf;
+    --ink-ochre: #dba63f;
 
-    --deboss: inset 0 1px 0 rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.09);
-    --relief: 0 1px 0 rgba(255, 255, 255, 0.07);
+    --rule: rgba(242, 229, 209, 0.16);
+    --rule-strong: rgba(242, 229, 209, 0.32);
+
+    --deboss: inset 0 1px 0 rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 236, 210, 0.08);
+    --relief: 0 1px 0 rgba(255, 236, 210, 0.06);
 
     --grain-blend: overlay;
     --grain-alpha: 0.42;
-    --mottle-alpha: 0.2;
+    --mottle-alpha: 0.22;
 
     --contact-shadow: 0 1px 1px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.45),
       0 16px 30px rgba(0, 0, 0, 0.4);
+
+    --lift: 0 1px 0 var(--stock-deep), 0 2px 0 var(--stock-edge), 0 3px 6px rgba(0, 0, 0, 0.5);
   }
 }
 
 :root[data-theme='dark'] {
-  --stock: #1e1e1b;
-  --stock-lit: #272723;
-  --stock-deep: #151513;
-  --stock-edge: #0c0c0b;
-  --ground: #100f0e;
-  --ground-deep: #080807;
+  --stock: #241c16;
+  --stock-lit: #2f251d;
+  --stock-deep: #1a1410;
+  --stock-edge: #0f0b08;
+  --ground: #17110c;
+  --ground-deep: #0c0805;
 
-  --ink: #e4e1d5;
-  --ink-mid: #a9a498;
-  --ink-soft: #7d796f;
-  --ink-faint: #5a5750;
+  --ink: #f2e5d1;
+  --ink-mid: #c0a88e;
+  --ink-soft: #907963;
+  --ink-faint: #695747;
 
-  --riso-blue: #6e92e8;
-  --riso-pink: #ff5c88;
-  --riso-blue-wash: rgba(110, 146, 232, 0.14);
-  --riso-pink-wash: rgba(255, 92, 136, 0.16);
+  --riso-blue: #7a9bea;
+  --riso-pink: #ff6b93;
+  --riso-blue-wash: rgba(122, 155, 234, 0.14);
+  --riso-pink-wash: rgba(255, 107, 147, 0.16);
 
-  --rule: rgba(228, 225, 213, 0.16);
-  --rule-strong: rgba(228, 225, 213, 0.32);
+  --ink-flame: #f26a35;
+  --ink-rose: #f0779b;
+  --ink-slate: #86a8bf;
+  --ink-ochre: #dba63f;
 
-  --deboss: inset 0 1px 0 rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.09);
-  --relief: 0 1px 0 rgba(255, 255, 255, 0.07);
+  --rule: rgba(242, 229, 209, 0.16);
+  --rule-strong: rgba(242, 229, 209, 0.32);
+
+  --deboss: inset 0 1px 0 rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 236, 210, 0.08);
+  --relief: 0 1px 0 rgba(255, 236, 210, 0.06);
 
   --grain-blend: overlay;
   --grain-alpha: 0.42;
-  --mottle-alpha: 0.2;
+  --mottle-alpha: 0.22;
 
   --contact-shadow: 0 1px 1px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.45),
     0 16px 30px rgba(0, 0, 0, 0.4);
+
+  --lift: 0 1px 0 var(--stock-deep), 0 2px 0 var(--stock-edge), 0 3px 6px rgba(0, 0, 0, 0.5);
 }

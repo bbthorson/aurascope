@@ -32,11 +32,12 @@ still take everything else.
 
 | | |
 |---|---|
-| `css/tokens.css` | Two stocks (day bone rag, night black cotton), inks, relief, ply, type stacks |
+| `css/tokens.css` | Two stocks (day warm rag, night black cotton), inks, the aura's five plates, relief, ply, lift, type stacks |
 | `css/paper.css`  | `.sheet`, `.grain`, `.mottle`, `.printed`, `.letterpress`, `.btn`, the table ground |
 | `tokens.ts`      | `token()`, `currentStock()`, `onStockChange()` |
 | `deckle.ts`      | `mountDeckleFilters()`, `deckleFilter(i)`, `fibreOffsets(i)` |
-| `halftone.ts`    | `halftone(canvas, source)` — real variable-radius screening |
+| `halftone.ts`    | `halftone(canvas, source)` — real variable-radius screening, one plate at a time |
+| `aura.ts`        | `auraHalo(canvas, bands)` — the aura as overprinted screens, not a glow |
 
 ## Rules this package enforces
 
@@ -45,9 +46,12 @@ are produced at runtime from SVG turbulence or canvas. There are no texture
 assets here, which is why it stays sharp at any density and cannot rot when an
 asset host goes away.
 
-**Two stocks, not two themes.** Day is a cool bone cotton rag — deliberately not
-the warm cream that reads as a tea-stained prop. Night is black cotton with
-blind deboss and white ink. Both are paper. Neither glows.
+**Two stocks, not two themes.** Day is a warm cotton rag — oat, pulled toward
+red rather than yellow, with warm-black ink so the type is the same material as
+the sheet. Night is warm black cotton with blind deboss and white ink. Both are
+paper. Neither glows, the aura mark included: it is printed as overprinted
+halftone screens rather than lit. Warm is not aged — the tests that keep this a
+rag rather than a tea-stained prop are in `docs/texture.md`.
 
 **No two sheets are the same paper.** `fibreOffsets(i)` and `deckleFilter(i)`
 give each card its own place in the noise and its own torn edge.

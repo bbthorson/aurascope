@@ -9,24 +9,19 @@
  * Everything here is public data read on someone's behalf. Nothing is stored.
  */
 
+import { DID as DID_PATTERN } from '../../shared/actor';
+
 const PUBLIC_APPVIEW = 'https://public.api.bsky.app';
 
 /** Recent posts read for one reading. One request, not a crawl. */
 export const AUTHOR_FEED_LIMIT = 100;
 
-/** An atproto handle: dotted, at least two labels, no scheme, no path. */
-const HANDLE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/i;
-
-/** did:plc and did:web only — the two we can resolve (see `resolvePds`). */
-const DID = /^did:(plc|web):[a-zA-Z0-9._:%-]{1,240}$/;
-
-/** Normalise what someone typed. Returns null rather than guessing. */
-export function parseActor(raw: string): { did?: string; handle?: string } | null {
-  const value = raw.trim().replace(/^@/, '').replace(/\.$/, '');
-  if (value.length === 0 || value.length > 253) return null;
-  if (value.startsWith('did:')) return DID.test(value) ? { did: value } : null;
-  return HANDLE.test(value) ? { handle: value.toLowerCase() } : null;
-}
+/**
+ * Handle and DID validation live in `src/shared/actor.ts` so the onboarding
+ * field in the client rejects exactly what this endpoint would reject, rather
+ * than spending a round trip to find out.
+ */
+export { parseActor } from '../../shared/actor';
 
 async function getJson<T>(path: string, params: Record<string, string>): Promise<T | null> {
   const url = new URL(`/xrpc/${path}`, PUBLIC_APPVIEW);
@@ -48,7 +43,7 @@ async function getJson<T>(path: string, params: Record<string, string>): Promise
 export async function resolveHandle(handle: string): Promise<string | null> {
   const body = await getJson<{ did?: string }>('com.atproto.identity.resolveHandle', { handle });
   const did = body?.did;
-  return typeof did === 'string' && DID.test(did) ? did : null;
+  return typeof did === 'string' && DID_PATTERN.test(did) ? did : null;
 }
 
 type FeedItem = {

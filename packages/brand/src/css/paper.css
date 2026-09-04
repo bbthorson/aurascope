@@ -137,7 +137,7 @@ h3 {
   background: var(--stock);
   color: var(--ink);
   cursor: pointer;
-  box-shadow: 0 1px 0 var(--stock-deep), 0 2px 0 var(--stock-edge), 0 3px 5px rgba(0, 0, 0, 0.14);
+  box-shadow: var(--lift);
   transition: transform 90ms, box-shadow 90ms, background 160ms;
   text-shadow: var(--relief);
 }

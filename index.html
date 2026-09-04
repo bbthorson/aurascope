@@ -2,9 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Aurascope</title>
     <meta name="description" content="A quieter way to read the atmosphere. Printed on paper." />
+    <!-- The browser chrome takes the stock's own colour, so the page does not
+         end in a strip of somebody else's grey on a phone. The value is set
+         from the --ground token at startup (src/client/main.tsx) rather than
+         pasted here: a second copy of a colour is a colour that drifts, which
+         is the rule docs/brand.md states as "CSS is the source of truth". -->
+    <meta name="theme-color" content="" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
