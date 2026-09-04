@@ -7,6 +7,12 @@ depth) and `client-first.md` (which this file amends — see the end).
 Status: **principles settled, steps and interactions still open.** This is the
 part we want in front of users before we build the rest of it.
 
+Built so far, at `/` and `/read`: the front page, the handle, the reading, and
+the two dials — with the published-record step present and honest about not
+being wired. The finite hand (open #3) and the OAuth round trip (open #6) are
+not built; the tuning is already persisted on the device against the day the
+redirect lands.
+
 ## The project, narrowed
 
 Two jobs. Everything else waits.

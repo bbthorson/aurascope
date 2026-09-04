@@ -1,0 +1,102 @@
+/* ============================================================
+   AURASCOPE — CONTROLS SHARED BY THE FRONT PAGE AND THE FLOW
+   The one field, and the two kinds of button that go with it.
+   ============================================================ */
+
+/* A button that is a link. Used for the ways out of a surface —
+   never for the thing the page is actually for. */
+.linkish {
+  font: inherit;
+  color: var(--riso-blue);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--rule-strong);
+}
+.linkish:hover {
+  text-decoration-color: currentColor;
+}
+.linkish:focus-visible {
+  outline: 2px solid var(--riso-blue);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.linkish.spec {
+  color: var(--ink-soft);
+  text-decoration-color: transparent;
+}
+.linkish.spec:hover {
+  color: var(--ink);
+}
+
+/* The one button on a surface that carries it forward. Inked. */
+.btn--go {
+  background: var(--riso-blue);
+  border-color: var(--riso-blue);
+  color: var(--stock);
+  text-shadow: none;
+  padding: 12px 18px 11px;
+  font-size: 11.5px;
+}
+.btn--go:hover:not([disabled]) {
+  background: var(--riso-blue);
+  filter: brightness(1.12);
+}
+
+/* ---------- the one field ---------- */
+.handle {
+  display: grid;
+  gap: 9px;
+  max-width: 560px;
+  width: 100%;
+}
+.handle__label {
+  display: block;
+  color: var(--ink-mid);
+}
+.handle__row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.handle__input {
+  flex: 1 1 260px;
+  min-width: 0;
+  font-family: var(--type-spec);
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  background: var(--stock);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  padding: 12px 14px 11px;
+  box-shadow: var(--deboss);
+}
+.handle__input::placeholder {
+  color: var(--ink-faint);
+}
+.handle__input:focus-visible {
+  outline: 2px solid var(--riso-blue);
+  outline-offset: 2px;
+}
+.handle__input[aria-invalid='true'] {
+  border-color: var(--riso-pink);
+}
+.handle__note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-mid);
+  max-width: 62ch;
+}
+.handle__note code {
+  font-family: var(--type-spec);
+  font-size: 12px;
+}
+.handle__error {
+  color: var(--riso-pink);
+}

@@ -1,123 +1,50 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
-import { Rail } from './components/Rail';
-import { Ledger } from './components/Ledger';
-import { useFeed } from './hooks/useFeed';
-import { DEFAULT_FEED, SELECTABLE_FEEDS } from '../shared/bluesky/feeds';
-import { plateInk, saturation, plateNote, plateState, type SessionRead } from '../shared/aura/saturation';
+import { useCallback, useState } from 'react';
+import { Home } from './components/Home';
+import { Onboarding } from './components/Onboarding';
+import { Table } from './components/Table';
+import { useRoute } from './hooks/useRoute';
 
 /**
- * The table.
+ * Three surfaces.
  *
- * There is no card cap. You may read as many as you like — the plate just
- * stops printing well. See src/shared/aura/saturation.ts for why that is a
- * better mechanism than a wall, and note that reading *slowly* keeps the ink
- * wet however many cards you get through. Volume is not the thing being
- * discouraged; shallowness is.
+ *   /        the front page — what this is, and the one field
+ *   /read    the flow — a reading, two dials, an ask
+ *   /table   the reading room — real cards, no handle required
+ *
+ * The front page is the front page because docs/onboarding.md amends the
+ * original sequencing: the table is a reading room, not a feed, and "it simply
+ * is not where anyone spends their hour". Landing straight on it left the
+ * product unexplained and the flow unreachable.
+ *
+ * The handle typed on the front page is handed to the flow in memory rather
+ * than through the URL — it is the person's own, and a shareable /read?handle=
+ * is an invitation to run readings on other people (open #5).
  */
 export function App() {
-  const [source, setSource] = useState(DEFAULT_FEED);
-  const { cards, status, error, threads, loadingThread, loadThread } = useFeed(source);
+  const { route, navigate } = useRoute();
+  const [actor, setActor] = useState<string | undefined>();
 
-  const [reads, setReads] = useState<SessionRead[]>([]);
-  const openedAt = useRef<Map<string, number>>(new Map());
-
-  const sat = useMemo(() => saturation(reads), [reads]);
-
-  // Resolution is a placeholder until the aura model is wired to real history —
-  // a new reader genuinely does not have a well-founded aura yet. It drives the
-  // aura's own display only, never the cards.
-  const resolution = 42;
-  const density = plateInk(sat);
-
-  const onLift = useCallback(
-    (uri: string) => {
-      if (!openedAt.current.has(uri)) openedAt.current.set(uri, Date.now());
-      loadThread(uri);
+  const start = useCallback(
+    (raw: string) => {
+      setActor(raw);
+      navigate('read');
     },
-    [loadThread],
+    [navigate],
   );
 
-  const onSetDown = useCallback((uri: string) => {
-    const started = openedAt.current.get(uri);
-    if (!started) return;
-    openedAt.current.delete(uri);
-    setReads((prev) => [...prev, { at: Date.now(), dwellMs: Date.now() - started }]);
-  }, []);
+  if (route.name === 'read') {
+    return (
+      <Onboarding
+        initialActor={actor}
+        onTable={() => navigate('table')}
+        onHome={() => navigate('home')}
+      />
+    );
+  }
 
-  return (
-    <div style={{ '--ink-density': density } as React.CSSProperties}>
-      <header className="masthead wrap">
-        <div className="masthead__rule">
-          <span className="spec">aura.scope.cards</span>
-          <span className="spec">{plateState(sat)}</span>
-        </div>
-        <h1 className="letterpress">
-          Breadth reads across. <em>Depth reads down.</em>
-        </h1>
-        <p className="masthead__lede">
-          Conversations run along the table. A thread runs into it — lift a card and the papers
-          underneath fan out.
-        </p>
-      </header>
+  if (route.name === 'table') {
+    return <Table onHome={() => navigate('home')} onRead={() => navigate('read')} />;
+  }
 
-      <main className="wrap table-head">
-        <Ledger
-          saturation={sat}
-          resolution={resolution}
-          cardsRead={reads.length}
-          note={plateNote(sat, reads)}
-        />
-
-        {SELECTABLE_FEEDS.length > 1 && (
-          <nav className="lanes" aria-label="Feeds">
-            {SELECTABLE_FEEDS.map((f) => (
-              <button
-                key={f.id}
-                className={`btn${f.id === source.id ? ' is-on' : ''}`}
-                onClick={() => setSource(f)}
-                aria-pressed={f.id === source.id}
-              >
-                {f.label}
-              </button>
-            ))}
-          </nav>
-        )}
-      </main>
-
-      {status === 'loading' && (
-        <div className="wrap state">
-          <p className="state__line">Setting out the cards&hellip;</p>
-        </div>
-      )}
-
-      {status === 'error' && (
-        <div className="wrap state">
-          <p className="state__line">The table is empty.</p>
-          <p className="state__note">{error}</p>
-        </div>
-      )}
-
-      {status === 'ready' && cards.length === 0 && (
-        <div className="wrap state">
-          <p className="state__line">Nothing on the table.</p>
-          <p className="state__note">This feed returned no cards worth printing.</p>
-        </div>
-      )}
-
-      {status === 'ready' && cards.length > 0 && (
-        <Rail
-          cards={cards}
-          threads={threads}
-          loadingThread={loadingThread}
-          onLift={onLift}
-          onSetDown={onSetDown}
-        />
-      )}
-
-      <footer className="wrap foot">
-        <span className="spec">Aurascope</span>
-        <span className="spec">Grain, deckle, ply &amp; halftone rendered live</span>
-      </footer>
-    </div>
-  );
+  return <Home onStart={start} onTable={() => navigate('table')} />;
 }

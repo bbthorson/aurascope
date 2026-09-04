@@ -1,0 +1,401 @@
+/* ============================================================
+   AURASCOPE — THE FLOW
+   Four cards: a field, a reading, two dials, an ask.
+   Every screen is bounded and says where it is in the hand.
+   ============================================================ */
+
+.flow__body {
+  display: grid;
+  gap: 40px;
+  padding-bottom: 40px;
+}
+.flow__step {
+  display: grid;
+  gap: 22px;
+  justify-items: start;
+  animation: lay-down 380ms cubic-bezier(0.22, 0.9, 0.3, 1) backwards;
+}
+@keyframes lay-down {
+  from {
+    opacity: 0;
+    transform: translateY(10px) rotate(-0.2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.flow__title {
+  font-size: clamp(32px, 5.4vw, 52px);
+  line-height: 1;
+  font-variation-settings: 'SOFT' 60, 'WONK' 1, 'opsz' 100;
+  letter-spacing: -0.02em;
+  max-width: 18ch;
+}
+.flow__lede {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--ink-mid);
+  max-width: 60ch;
+}
+.flow__error {
+  margin: 0;
+  font-size: 15px;
+  color: var(--riso-pink);
+  border-left: 2px solid var(--riso-pink);
+  padding-left: 12px;
+}
+.flow__go,
+.flow__actions {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
+/* ---------- the reading ---------- */
+.reading {
+  width: min(100%, 520px);
+}
+.reading__body {
+  padding: 22px 24px 24px;
+  display: grid;
+  gap: 14px;
+}
+.reading__rule {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 9px;
+  flex-wrap: wrap;
+}
+.reading__figure {
+  margin: 0;
+  font-family: var(--type-display);
+  font-size: clamp(30px, 6vw, 44px);
+  line-height: 1;
+  font-variation-settings: 'SOFT' 80, 'WONK' 1, 'opsz' 90;
+  transition: opacity 900ms ease-out;
+}
+.reading__ask {
+  margin: 0;
+  font-size: 17px;
+  color: var(--ink);
+}
+.reading__ask b {
+  font-weight: 500;
+  color: var(--riso-blue);
+}
+.reading__note {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  font-style: italic;
+  color: var(--ink-mid);
+}
+
+.basis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 12px;
+  margin: 0;
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+}
+.basis div {
+  display: grid;
+  gap: 2px;
+}
+.basis dt {
+  color: var(--ink-faint);
+}
+.basis dd {
+  margin: 0;
+  font-family: var(--type-spec);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- the dials ---------- */
+/* Cards 2 and 4 are paper; so is this one. The dials are printed on stock, not
+   floating on the table. */
+.card--tune {
+  width: min(100%, 620px);
+}
+.tune {
+  padding: 22px 26px 24px;
+  display: grid;
+  gap: 26px;
+}
+.dials {
+  display: grid;
+  gap: 28px;
+}
+.dial {
+  display: grid;
+  gap: 8px;
+  border-top: 2px solid var(--rule-strong);
+  padding-top: 14px;
+}
+.dial.is-declared {
+  border-top-color: var(--riso-blue);
+}
+.dial__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dial__title {
+  font-family: var(--type-display);
+  font-size: 21px;
+  font-variation-settings: 'SOFT' 40, 'opsz' 30;
+  text-shadow: var(--relief);
+}
+.dial__revert {
+  font-size: 9.5px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: var(--riso-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dial__revert:hover {
+  color: var(--ink);
+}
+.dial__revert:focus-visible {
+  outline: 2px solid var(--riso-blue);
+  outline-offset: 3px;
+}
+.dial__hint {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.dial__track {
+  position: relative;
+  height: 34px;
+  display: grid;
+  align-items: center;
+}
+/* The groove is ours rather than the browser's, so the reading's mark can be
+   struck across it and stay visible under the thumb. */
+.dial__groove {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 9px;
+  border-radius: 1px;
+  background: var(--stock-deep);
+  box-shadow: var(--deboss);
+}
+/* Our reading, left standing on the track after it has been overruled. */
+.dial__observed {
+  position: absolute;
+  top: 5px;
+  height: 24px;
+  width: 2px;
+  margin-left: -1px;
+  left: calc(11px + var(--along, 0.5) * (100% - 22px));
+  background: var(--ink-soft);
+  pointer-events: none;
+}
+.dial__input {
+  position: relative;
+  width: 100%;
+  height: 34px;
+  appearance: none;
+  background: transparent;
+  margin: 0;
+}
+.dial__input::-webkit-slider-runnable-track {
+  height: 34px;
+  background: transparent;
+}
+.dial__input::-moz-range-track {
+  height: 34px;
+  background: transparent;
+}
+.dial__input::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--stock-lit);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 0 1px 0 var(--stock-deep), 0 2px 4px rgba(0, 0, 0, 0.22);
+  cursor: grab;
+}
+.dial__input::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--stock-lit);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 0 1px 0 var(--stock-deep), 0 2px 4px rgba(0, 0, 0, 0.22);
+  cursor: grab;
+}
+.dial.is-declared .dial__input::-webkit-slider-thumb {
+  border-color: var(--riso-blue);
+  background: var(--riso-blue);
+}
+.dial.is-declared .dial__input::-moz-range-thumb {
+  border-color: var(--riso-blue);
+  background: var(--riso-blue);
+}
+.dial__input:focus-visible {
+  outline: 2px solid var(--riso-blue);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.dial__poles {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dial__verdict {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-mid);
+}
+.dial__verdict b {
+  color: var(--ink);
+  font-weight: 500;
+}
+.dial__verdict s {
+  color: var(--ink-soft);
+}
+.dial__wins {
+  color: var(--riso-blue);
+}
+
+/* ---------- what the tuning immediately changes ---------- */
+.preview {
+  display: grid;
+  gap: 12px;
+  border-top: 1px solid var(--rule);
+  padding-top: 18px;
+}
+.preview__ask {
+  margin: 0;
+  font-family: var(--type-display);
+  font-size: 22px;
+  font-variation-settings: 'SOFT' 40, 'opsz' 30;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.preview__ask b {
+  color: var(--riso-blue);
+  font-weight: 500;
+}
+.preview__source {
+  margin-left: auto;
+  color: var(--ink-soft);
+}
+.preview__note {
+  margin: 0;
+  font-size: 13.5px;
+  font-style: italic;
+  color: var(--ink-soft);
+  max-width: 60ch;
+}
+
+.weights {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.weights li {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 12px;
+  align-items: center;
+}
+.weights__label {
+  color: var(--ink-soft);
+}
+.weights__track {
+  display: block;
+  height: 7px;
+  border-radius: 1px;
+  background: var(--stock-deep);
+  box-shadow: var(--deboss);
+  overflow: hidden;
+}
+.weights__fill {
+  display: block;
+  height: 100%;
+  background: var(--riso-blue);
+  transition: width 420ms cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+/* ---------- the ask, and the honest last step ---------- */
+.card--ask,
+.card--publish {
+  width: min(100%, 560px);
+}
+.ask {
+  padding: 24px 26px 22px;
+  display: grid;
+  gap: 16px;
+}
+.ask__rule {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 9px;
+  flex-wrap: wrap;
+}
+.ask__line {
+  margin: 0;
+  font-family: var(--type-display);
+  font-size: clamp(24px, 4.4vw, 34px);
+  line-height: 1.14;
+  font-variation-settings: 'SOFT' 70, 'WONK' 1, 'opsz' 60;
+  text-shadow: var(--relief);
+  transition: opacity 900ms ease-out;
+}
+.ask__foot {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--rule);
+  padding-top: 10px;
+}
+
+.publish {
+  padding: 22px 24px 22px;
+  display: grid;
+  gap: 12px;
+}
+.publish p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-mid);
+}
+.publish code {
+  font-family: var(--type-spec);
+  font-size: 12.5px;
+  background: var(--riso-blue-wash);
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+.publish__uri {
+  overflow-wrap: anywhere;
+}

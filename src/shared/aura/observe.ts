@@ -33,6 +33,9 @@
 
 import type { PlanetKey } from '../types';
 import { AXES, clamp, zeroAxes, toRecord, type Axes, type NeedRecord } from './need';
+// One vocabulary for what an ask is called, shared with the dials and the ask
+// card so a person is never shown two different wordings of one request.
+import { asks } from './ask';
 import { axisProfile, dominantPlanet, fit, PLANET_LABEL } from './supply-demand';
 
 export type ObservedPost = {
@@ -78,19 +81,7 @@ const CONFIDENT_SPAN_DAYS = 14;
 /** How hard a deviation pushes. A constant, per `aura-schema.md` open #1. */
 const BASE_GAIN = 1.6;
 
-/** Below this a request is not worth naming in the sentence. */
-const MENTIONABLE = 5;
-
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** What an ask on each axis is called, in words that fit in a sentence. */
-const ASK_WORDS: Record<keyof Axes, [less: string, more: string]> = {
-  arousal: ['calmer', 'louder'],
-  valence: ['lighter', 'heavier'],
-  novelty: ['more familiar', 'stranger'],
-  demand: ['more restful', 'more demanding'],
-  company: ['more solitary', 'more communal'],
-};
 
 type Classify = (text: string | undefined) => { planet: PlanetKey; score: number } | null;
 
@@ -130,14 +121,6 @@ function figureFor(recentTop: PlanetKey | null, axes: Axes): string {
   const alignment = fit(recentTop, axes);
   const phase = alignment < -0.02 ? 'Waning' : alignment > 0.02 ? 'Waxing' : 'Still';
   return `${phase} ${PLANET_LABEL[recentTop]}`;
-}
-
-/** The one or two axes worth naming, largest ask first. */
-function asks(axes: Axes): string[] {
-  return AXES.filter((a) => Math.abs(axes[a]) >= MENTIONABLE)
-    .sort((a, b) => Math.abs(axes[b]) - Math.abs(axes[a]))
-    .slice(0, 2)
-    .map((a) => ASK_WORDS[a][axes[a] > 0 ? 1 : 0]);
 }
 
 function noteFor(
