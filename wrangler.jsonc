@@ -36,12 +36,14 @@
   // here is keyed by a handle or a DID: the reading is a pure function of public
   // data and there is no user store to add one to.
   //
-  // Create the namespace and paste its id in before deploying:
-  //   wrangler kv namespace create RATE_LIMIT
+  // No preview_id: `wrangler dev` simulates KV locally by default, and only
+  // `--remote` would need one. A fork on another account needs its own
+  // namespace — `wrangler kv namespace create RATE_LIMIT` — since the id below
+  // is a resource in this one.
   "kv_namespaces": [
     {
       "binding": "RATE_LIMIT",
-      "id": "REPLACE_WITH_KV_NAMESPACE_ID"
+      "id": "6727ce5dbe844586a3f17757d70267c4"
     }
   ]
 

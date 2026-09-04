@@ -70,10 +70,10 @@ the feed generator is unresolvable and the OAuth client metadata points at an
 origin that isn't serving it. Add the zone to the account, then uncomment
 `routes` in `wrangler.jsonc`.
 
-One binding is required beyond that: `RATE_LIMIT`, the KV namespace the reading
-endpoint counts anonymous callers in. Create it and paste the id into
-`wrangler.jsonc`, which ships with a placeholder so a deploy fails loudly rather
-than quietly running unlimited:
+One binding beyond that: `RATE_LIMIT`, the KV namespace the reading endpoint
+counts anonymous callers in. It is configured in `wrangler.jsonc` and needs
+nothing further here. Deploying from a **fork or another account** needs its own
+namespace, since the id in that file is a resource in this one:
 
 ```bash
 wrangler kv namespace create RATE_LIMIT
