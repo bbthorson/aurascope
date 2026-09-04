@@ -11,7 +11,8 @@
     "./css/paper.css": "./src/css/paper.css",
     "./css/fonts.css": "./src/css/fonts.css",
     "./deckle": "./src/deckle.ts",
-    "./halftone": "./src/halftone.ts"
+    "./halftone": "./src/halftone.ts",
+    "./aura": "./src/aura.ts"
   },
   "files": ["src"]
 }

@@ -1,8 +1,32 @@
 import { Sheet } from './Sheet';
 import { HandleField } from './HandleField';
+import { AuraMark } from './AuraMark';
 import { PLANET_LABEL, PLANET_OFFER, PLANETS } from '../../shared/aura/supply-demand';
-import { AXES } from '../../shared/aura/need';
+import { AXES, zeroAxes, type Axes } from '../../shared/aura/need';
 import { POLES } from '../../shared/aura/ask';
+
+/**
+ * Three requests, printed, so the mark is legible before anyone has one of
+ * their own. Real axis values run through the real ranking — these are what
+ * those asks would actually produce, not drawings of them.
+ */
+const EXAMPLES: { axes: Axes; caption: string; note: string }[] = [
+  {
+    axes: { ...zeroAxes(), arousal: -72, demand: -34, valence: 18 },
+    caption: 'Calmer, more restful things',
+    note: 'Moon laid on full, Mars barely inked at the edge.',
+  },
+  {
+    axes: { ...zeroAxes(), novelty: 64, demand: 52, arousal: -18 },
+    caption: 'Stranger, more demanding things',
+    note: 'Venus and Saturn heavy, Moon almost off the sheet. Hard but quiet — the ask nothing else serves.',
+  },
+  {
+    axes: zeroAxes(),
+    caption: 'Nothing in particular',
+    note: 'Five plates, level. The unfiltered ordering is still an ordering.',
+  },
+];
 
 /**
  * The front page.
@@ -54,6 +78,28 @@ export function Home({
       </header>
 
       <main className="wrap home__body">
+        {/* ---- what a reading looks like ---- */}
+        <section className="band" aria-labelledby="marks">
+          <h2 className="band__title" id="marks">
+            What comes out
+          </h2>
+          <p className="band__lede">
+            One mark, five plates — a ring for each kind of thing the network has to send, laid
+            down as heavy as you are asking for it. It is the ranking itself, printed, not a
+            picture drawn beside it.
+          </p>
+
+          <ul className="marks">
+            {EXAMPLES.map((example, i) => (
+              <li className="mark" key={example.caption}>
+                <AuraMark axes={example.axes} seed={i + 2} className="aura--mark" />
+                <h3 className="mark__caption">{example.caption}</h3>
+                <p className="mark__note">{example.note}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         {/* ---- the two jobs ---- */}
         <section className="band" aria-labelledby="jobs">
           <h2 className="band__title" id="jobs">

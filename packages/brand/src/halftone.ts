@@ -19,6 +19,17 @@ export type HalftoneOptions = {
   angle?: number;
   /** Ink colour. Defaults to the page's own --ink, so it follows the stock. */
   ink?: string;
+  /**
+   * Clear the canvas first. False lays this screen over what is already there,
+   * which is how more than one plate reaches one sheet.
+   */
+  clear?: boolean;
+  /**
+   * How this plate meets the ones under it. `multiply` is ink on light stock —
+   * overlapping dots go darker. On black cotton the ink is opaque and lighter
+   * than the sheet, so `lighter` is the honest one there.
+   */
+  composite?: GlobalCompositeOperation;
 };
 
 /** Paint `source` onto `canvas` as a halftone screen. */
@@ -27,7 +38,7 @@ export function halftone(
   source: CanvasImageSource | ((ctx: CanvasRenderingContext2D, w: number, h: number) => void),
   options: HalftoneOptions = {},
 ): void {
-  const { cell = 7, angle = 15, ink } = options;
+  const { cell = 7, angle = 15, ink, clear = true, composite } = options;
   const w = canvas.width;
   const h = canvas.height;
   if (w === 0 || h === 0) return;
@@ -52,7 +63,9 @@ export function halftone(
 
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  ctx.clearRect(0, 0, w, h);
+  if (clear) ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  if (composite) ctx.globalCompositeOperation = composite;
   ctx.fillStyle = ink ?? token('--ink');
 
   const rad = (angle * Math.PI) / 180;
@@ -77,6 +90,8 @@ export function halftone(
       ctx.fill();
     }
   }
+
+  ctx.restore();
 }
 
 export type HalftoneImageOptions = HalftoneOptions & {

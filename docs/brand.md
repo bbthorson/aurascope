@@ -28,10 +28,16 @@ canvas work happening in the browser anyway.
 
 ## Two stocks, not two themes
 
-Paper has no dark mode. It has a **night stock**: black cotton with blind deboss
-and white ink. `currentStock()` returns `'day' | 'night'` rather than
+Paper has no dark mode. It has a **night stock**: warm black cotton with blind
+deboss and white ink. `currentStock()` returns `'day' | 'night'` rather than
 `'light' | 'dark'` so the vocabulary in code matches the vocabulary in the
 design, and nobody is tempted to "invert" anything.
+
+Day is a **warm rag** — oat, pulled toward red rather than yellow — and the ink
+is warm-black rather than blue-black, so the type belongs to the same material
+as the sheet. This replaces the original cool bone, which read as office paper.
+The line between a warm rag and an aged sepia prop is drawn, with the specific
+tests, in [`texture.md`](texture.md); sepia is still refused.
 
 Both are defined on bare `:root` first, then redefined under
 `prefers-color-scheme` and `[data-theme]`, so the un-stamped default state — the
@@ -49,6 +55,34 @@ controls. It does not give you `.rail` or `.card__foot` — those are the app's,
 in `src/client/styles/app.css`. The brand describes *material*; the app
 describes *arrangement*. Keeping the line there is what lets a marketing page
 use the identity without inheriting a client's IA.
+
+## The aura mark
+
+An aura on a screen wants to be a glow, and a glow is the one thing this
+identity cannot do: glass and light, when everything else is paper and ink. So
+`auraHalo()` **prints** it — one halftone screen per plate, each on its own
+separation angle, laid over the last and deliberately a little out of register.
+
+Five inks exist for it and for nothing else — `--ink-flame`, `--ink-rose`,
+`--riso-blue`, `--ink-slate`, `--ink-ochre`, exported as `AURA_TOKENS`. One per
+planet, assigned in [`figure.ts`](../src/shared/aura/figure.ts), which is the
+app's business rather than the brand's: the package owns the *colours*, the app
+owns which planet gets which. They live under the same rule as the two riso
+inks — the colour is the meaning, so none of them is available to decorate with.
+
+Two properties the mark has to keep:
+
+- **It is the ranking, not a picture of it.** The rings are the per-planet
+  weights the feed actually sorts by. `figure.ts` stretches them against each
+  other so five plates within twelve percent are legible, and says so in the
+  legend beside them; it never invents a number.
+- **It cannot claim more than the reading does.** `density` is the resolution,
+  so a barely-founded aura prints barely there — the same honesty `auraInk()`
+  carries for the figure.
+
+Sizes are not the component's business either. Everything is `.aura` plus a
+modifier in `app.css`; `AuraMark` measures the box CSS gave it and screens into
+that, which is what lets the mark scale on a phone.
 
 ## Where saturation renders
 

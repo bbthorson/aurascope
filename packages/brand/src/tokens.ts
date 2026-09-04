@@ -26,11 +26,27 @@ export const INK_TOKENS = [
   '--riso-pink',
 ] as const;
 
+/**
+ * The aura's plates — one ink per planet, assigned by the app.
+ *
+ * Separate from INK_TOKENS because these are a *set*: the aura mark prints one
+ * screen per plate and overprints them, so they are only ever used together and
+ * only ever for that. Like the two riso inks, the colour is the meaning.
+ */
+export const AURA_TOKENS = [
+  '--ink-flame',
+  '--ink-rose',
+  '--riso-blue',
+  '--ink-slate',
+  '--ink-ochre',
+] as const;
+
 export const TYPE_TOKENS = ['--type-display', '--type-body', '--type-spec'] as const;
 
 export type BrandToken =
   | (typeof STOCK_TOKENS)[number]
   | (typeof INK_TOKENS)[number]
+  | (typeof AURA_TOKENS)[number]
   | (typeof TYPE_TOKENS)[number];
 
 /** Resolve a token against an element (defaults to the document root). */

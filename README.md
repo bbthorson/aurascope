@@ -52,7 +52,7 @@ lexicons/     cards.scope.aura.* — our AT Protocol record schemas
 ```bash
 npm install
 npm run dev        # SPA + worker on one origin
-npm test           # 109 tests
+npm test           # 117 tests
 npm run typecheck
 npm run preview    # build, then serve through wrangler
 ```
@@ -92,6 +92,7 @@ that one binding are the whole configuration surface.
 | SPA on Workers Assets | ✅ |
 | The front page — what this is, and the handle field | ✅ at `/` |
 | Onboarding: handle → reading → two dials → the ask | ✅ at `/read`, declared beats observed |
+| The aura mark — the ranking printed as overprinted halftone plates | ✅ on the front page, the reading, the dials and the ask |
 | `app.bsky.feed.describeFeedGenerator` | ✅ |
 | `app.bsky.feed.getFeedSkeleton` | ✅ serves the 12 sign feeds, and they end |
 | `GET /api/reading?actor=` | ✅ unauthenticated, heuristics only, stores nothing |

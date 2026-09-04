@@ -55,9 +55,27 @@ is a fresh emulsion — the motion is the medium being honest. A sheet's fibre i
 fixed, and that permanence is what makes paper read as solid.
 
 **Sepia archival treatment.** Sepia is the *cliché* of old paper and would cheapen
-the stock. Our bone is deliberately cool and slightly green — a cotton rag, not a
-tea-stained prop. The brief's own advice against skeuomorphic old-book mimicry
-argues against its sepia suggestion.
+the stock. The brief's own advice against skeuomorphic old-book mimicry argues
+against its own sepia suggestion.
+
+*Amended.* The stock was originally a cool, slightly green bone on the grounds
+that anything warmer reads as a tea-stained prop. It is now a **warm rag** —
+oat, pulled toward red rather than yellow — because the cool version read as
+office paper rather than as anything with an atmosphere in it, and an app called
+Aurascope printing on it had no warmth anywhere.
+
+The refusal above is unchanged, and the distinction is worth stating precisely,
+because it is the whole of what keeps this from being the thing we just declined:
+
+| Warm rag (taken) | Aged sepia (still refused) |
+|---|---|
+| Warmth is in the pulp — one flat stock colour | Warmth is a *wash* laid over it, heavier at the edges |
+| Stays light and low-chroma | Goes yellow-brown and loses value |
+| Ink is warm-black, so sheet and type are one material | Cool type on a stained sheet, which is what makes props look like props |
+| Nothing is distressed, foxed or vignetted | Damage as decoration |
+
+Every one of those is checkable against `tokens.css` rather than a matter of
+taste, which is the point of writing it down here.
 
 ## Watercolour and ink bleed: not yet
 

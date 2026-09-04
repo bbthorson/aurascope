@@ -3,12 +3,14 @@ import { Sheet } from './Sheet';
 import { HandleField } from './HandleField';
 import { Dial } from './Dial';
 import { AskCard } from './AskCard';
+import { AuraMark } from './AuraMark';
 import { fetchReading, ReadingError, type ReadingResponse } from '../lib/reading';
 import { loadDraft, saveDraft, clearDraft } from '../lib/session';
 import { blend, toRecord, type Axes, type NeedRecord } from '../../shared/aura/need';
 import { TUNED_AXES, askSummary } from '../../shared/aura/ask';
 import { auraInk } from '../../shared/aura/saturation';
-import { PLANETS, PLANET_LABEL, needToPlanetWeights } from '../../shared/aura/supply-demand';
+import { PLANET_LABEL } from '../../shared/aura/supply-demand';
+import { auraBands } from '../../shared/aura/figure';
 import { SERVICE_DID } from '../../shared/bluesky/feeds';
 
 /**
@@ -92,6 +94,10 @@ export function Onboarding({
     return blend(observed, hasAny ? declared : null);
   }, [observed, declared]);
 
+  // The legend and the mark read from one list, so a ring and its bar can
+  // never disagree about how much of a plate is going down.
+  const plates = useMemo(() => (tuned ? auraBands(tuned.axes) : []), [tuned]);
+
   const record: NeedRecord | null = useMemo(() => {
     if (!reading || !tuned) return null;
     return {
@@ -157,16 +163,25 @@ export function Onboarding({
                     <span className="spec">Resolution {reading.need.resolution}%</span>
                   </div>
 
-                  <p
-                    className="reading__figure letterpress"
-                    style={{ opacity: auraInk(reading.need.resolution) }}
-                  >
-                    {reading.need.figure ?? 'Unprinted'}
-                  </p>
-
-                  <p className="reading__ask">
-                    Asking for <b>{askSummary(observed)}</b>
-                  </p>
+                  <div className="reading__mark">
+                    <AuraMark
+                      axes={observed}
+                      resolution={reading.need.resolution}
+                      className="aura--reading"
+                      label={`Your aura: a request of ${askSummary(observed)}`}
+                    />
+                    <div className="reading__figures">
+                      <p
+                        className="reading__figure letterpress"
+                        style={{ opacity: auraInk(reading.need.resolution) }}
+                      >
+                        {reading.need.figure ?? 'Unprinted'}
+                      </p>
+                      <p className="reading__ask">
+                        Asking for <b>{askSummary(observed)}</b>
+                      </p>
+                    </div>
+                  </div>
 
                   <p className="reading__note">{reading.note}</p>
 
@@ -201,10 +216,7 @@ export function Onboarding({
               </Sheet>
             </div>
 
-            <div className="flow__go">
-              <button className="btn btn--go" onClick={() => setStep('tune')}>
-                Now correct it
-              </button>
+            <p className="flow__aside">
               <button
                 className="linkish"
                 onClick={() => {
@@ -213,6 +225,12 @@ export function Onboarding({
                 }}
               >
                 Read a different handle
+              </button>
+            </p>
+
+            <div className="flow__go">
+              <button className="btn btn--go" onClick={() => setStep('tune')}>
+                Now correct it
               </button>
             </div>
           </section>
@@ -256,37 +274,54 @@ export function Onboarding({
                     Asking for <b>{askSummary(tuned.axes)}</b>
                     <span className="spec preview__source">{tuned.source}</span>
                   </p>
-                  <ul className="weights">
-                    {PLANETS.map((planet) => {
-                      const weight = needToPlanetWeights(tuned.axes)[planet];
-                      return (
-                        <li key={planet}>
-                          <span className="weights__label spec">{PLANET_LABEL[planet]}</span>
-                          <span className="weights__track">
-                            <span
-                              className="weights__fill"
-                              style={{ width: `${weight * 100}%` }}
-                            />
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
+                  <div className="preview__plates">
+                    <AuraMark
+                      axes={tuned.axes}
+                      className="aura--tune"
+                      seed={4}
+                      label={`Your aura as tuned: a request of ${askSummary(tuned.axes)}`}
+                    />
+                    <ul className="weights">
+                      {plates.map(({ planet, tokenName, coverage }) => {
+                        // Which plate, and how much of it — nothing about how
+                        // either looks. The ink is named by token and the
+                        // stylesheet decides what to do with it.
+                        const plate = {
+                          '--plate': `var(${tokenName})`,
+                          '--laid': `${Math.round(coverage * 100)}%`,
+                        } as React.CSSProperties;
+                        return (
+                          <li key={planet} style={plate}>
+                            <span className="weights__label spec">
+                              <i className="weights__plate" aria-hidden="true" />
+                              {PLANET_LABEL[planet]}
+                            </span>
+                            <span className="weights__track">
+                              <span className="weights__fill" />
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
                   <p className="preview__note">
-                    How much of each the feed will send. A request of nothing in particular leaves
-                    them level — we do not invent a preference for someone who has not expressed
-                    one.
+                    The plates, relative to each other — the heaviest is what the feed will send
+                    most of. A request of nothing in particular leaves them level, because we do
+                    not invent a preference for someone who has not expressed one.
                   </p>
                 </div>
               </div>
             </Sheet>
 
+            <p className="flow__aside">
+              <button className="linkish" onClick={() => setStep('reading')}>
+                Back to the reading
+              </button>
+            </p>
+
             <div className="flow__go">
               <button className="btn btn--go" onClick={() => setStep('ask')}>
                 Settle it
-              </button>
-              <button className="linkish" onClick={() => setStep('reading')}>
-                Back to the reading
               </button>
             </div>
           </section>

@@ -1,4 +1,5 @@
 import { Sheet } from './Sheet';
+import { AuraMark } from './AuraMark';
 import { askSentence } from '../../shared/aura/ask';
 import { auraInk } from '../../shared/aura/saturation';
 import type { NeedRecord } from '../../shared/aura/need';
@@ -41,12 +42,21 @@ export function AskCard({
             printing someone's own words faintly says something untrue about
             them rather than about us. The resolution stays on the card either
             way, so nothing is hidden by the ink. */}
-        <p
-          className="ask__line"
-          style={{ opacity: record.source === 'observed' ? auraInk(record.resolution) : 1 }}
-        >
-          {askSentence(record.axes)}
-        </p>
+        <div className="ask__body">
+          <AuraMark
+            axes={record.axes}
+            resolution={record.source === 'observed' ? record.resolution : 100}
+            className="aura--ask"
+            seed={5}
+            label={`The aura for this ask: ${askSentence(record.axes)}`}
+          />
+          <p
+            className="ask__line"
+            style={{ opacity: record.source === 'observed' ? auraInk(record.resolution) : 1 }}
+          >
+            {askSentence(record.axes)}
+          </p>
+        </div>
 
         <div className="ask__foot">
           <span className="spec">{record.figure ?? 'Unprinted'}</span>

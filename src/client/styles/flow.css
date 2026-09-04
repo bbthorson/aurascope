@@ -2,18 +2,30 @@
    AURASCOPE — THE FLOW
    Four cards: a field, a reading, two dials, an ask.
    Every screen is bounded and says where it is in the hand.
+
+   Phone-first, and this is the surface where that matters most:
+   the flow is the thing someone runs once, probably standing up,
+   probably on the way somewhere. The card that carries it forward
+   stays under the thumb, and no step needs a scroll to find out
+   what to do next.
    ============================================================ */
 
 .flow__body {
   display: grid;
-  gap: 40px;
-  padding-bottom: 40px;
+  gap: 32px;
+  /* The last of a card has to be able to clear the action strip. */
+  padding-bottom: 96px;
 }
 .flow__step {
   display: grid;
-  gap: 22px;
+  gap: 18px;
   justify-items: start;
   animation: lay-down 380ms cubic-bezier(0.22, 0.9, 0.3, 1) backwards;
+}
+/* Room under the last card for the action strip to sit over, so nothing
+   is permanently hidden behind it at the end of the scroll. */
+.flow__step > :last-child {
+  scroll-margin-bottom: 80px;
 }
 @keyframes lay-down {
   from {
@@ -26,19 +38,26 @@
   }
 }
 .flow__title {
-  font-size: clamp(32px, 5.4vw, 52px);
-  line-height: 1;
+  font-size: clamp(30px, 8.4vw, 52px);
+  line-height: 1.02;
   font-variation-settings: 'SOFT' 60, 'WONK' 1, 'opsz' 100;
   letter-spacing: -0.02em;
   max-width: 18ch;
 }
 .flow__lede {
   margin: 0;
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1.55;
   color: var(--ink-mid);
   max-width: 60ch;
 }
+/* The way back out of a card. It rides with the card rather than in the
+   action strip, which stays one button — the thing that moves the hand on. */
+.flow__aside {
+  margin: 0;
+  font-size: 15px;
+}
+
 .flow__error {
   margin: 0;
   font-size: 15px;
@@ -46,21 +65,93 @@
   border-left: 2px solid var(--riso-pink);
   padding-left: 12px;
 }
+
+/* The action stays in reach. On a phone it rides the bottom of the
+   viewport on its own strip of stock; past that it is an ordinary
+   row under the card. */
 .flow__go,
 .flow__actions {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  flex-wrap: wrap;
-  padding-top: 4px;
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  justify-items: stretch;
+}
+/* A strip of the table, not a wash over the card. The hairline is
+   what stops it reading as a smudge on the paper scrolling under it. */
+.flow__go {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  background: var(--ground);
+  border-top: 1px solid var(--rule-strong);
+  /* Full bleed: the strip is the table's edge, so it runs the width of
+     the screen rather than the width of the card above it. */
+  justify-self: stretch;
+  /* auto, not 100%: the strip has to stretch to the grid area and then
+     spill over it by the page gutter, which a percentage width cannot do. */
+  width: auto;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 12px var(--gutter);
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  justify-items: center;
+}
+.flow__actions {
+  grid-auto-flow: row;
+  justify-self: stretch;
+}
+@media (min-width: 560px) {
+  .flow__go,
+  .flow__actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    width: auto;
+  }
+  .flow__go {
+    position: static;
+    background: none;
+    border-top: 0;
+    box-shadow: none;
+    margin-inline: 0;
+    padding: 4px 0 0;
+  }
+}
+@media (min-width: 560px) {
+  .flow__body {
+    padding-bottom: 32px;
+  }
+}
+@media (min-width: 720px) {
+  .flow__body {
+    gap: 40px;
+    padding-bottom: 40px;
+  }
+  .flow__step {
+    gap: 22px;
+  }
+  .flow__lede {
+    font-size: 18px;
+  }
+}
+
+/* The action bar inside a sheet is part of the sheet, not the page. */
+.publish .flow__go {
+  position: static;
+  background: none;
+  border-top: 0;
+  box-shadow: none;
+  margin-inline: 0;
+  padding: 4px 0 0;
+  justify-items: stretch;
 }
 
 /* ---------- the reading ---------- */
 .reading {
-  width: min(100%, 520px);
+  width: 100%;
 }
 .reading__body {
-  padding: 22px 24px 24px;
+  padding: 20px 18px 22px;
   display: grid;
   gap: 14px;
 }
@@ -72,10 +163,32 @@
   padding-bottom: 9px;
   flex-wrap: wrap;
 }
+/* The mark and the words it stands for, side by side once there is
+   room and stacked before that — the mark leads, because it is the
+   thing you look at before you read anything. */
+.reading__mark {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  text-align: center;
+}
+.reading__figures {
+  display: grid;
+  gap: 8px;
+}
+@media (min-width: 480px) {
+  .reading__mark {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    text-align: left;
+    gap: 18px;
+  }
+}
 .reading__figure {
   margin: 0;
   font-family: var(--type-display);
-  font-size: clamp(30px, 6vw, 44px);
+  font-size: clamp(28px, 8vw, 40px);
   line-height: 1;
   font-variation-settings: 'SOFT' 80, 'WONK' 1, 'opsz' 90;
   transition: opacity 900ms ease-out;
@@ -87,7 +200,7 @@
 }
 .reading__ask b {
   font-weight: 500;
-  color: var(--riso-blue);
+  color: var(--ink-flame);
 }
 .reading__note {
   margin: 0;
@@ -99,11 +212,16 @@
 
 .basis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin: 0;
   border-top: 1px solid var(--rule);
   padding-top: 12px;
+}
+@media (min-width: 480px) {
+  .basis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 .basis div {
   display: grid;
@@ -120,13 +238,26 @@
 }
 
 /* ---------- the dials ---------- */
-/* Cards 2 and 4 are paper; so is this one. The dials are printed on stock, not
-   floating on the table. */
-.card--tune {
-  width: min(100%, 620px);
+/* Cards 2 and 4 are paper; so is this one. The dials are printed on
+   stock, not floating on the table. */
+.card--tune,
+.card--ask,
+.card--publish,
+.reading {
+  width: 100%;
+}
+@media (min-width: 660px) {
+  .card--tune,
+  .reading {
+    width: min(100%, 620px);
+  }
+  .card--ask,
+  .card--publish {
+    width: min(100%, 560px);
+  }
 }
 .tune {
-  padding: 22px 26px 24px;
+  padding: 20px 18px 22px;
   display: grid;
   gap: 26px;
 }
@@ -141,25 +272,31 @@
   padding-top: 14px;
 }
 .dial.is-declared {
-  border-top-color: var(--riso-blue);
+  border-top-color: var(--ink-flame);
 }
 .dial__head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
 }
 .dial__title {
   font-family: var(--type-display);
-  font-size: 21px;
+  font-size: 20px;
   font-variation-settings: 'SOFT' 40, 'opsz' 30;
   text-shadow: var(--relief);
 }
+/* Small type, full-size target: this is a control on a card someone is
+   dragging dials on with a thumb. */
 .dial__revert {
   font-size: 9.5px;
   background: none;
   border: 0;
   padding: 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
   cursor: pointer;
   color: var(--riso-blue);
   text-decoration: underline;
@@ -181,7 +318,7 @@
 
 .dial__track {
   position: relative;
-  height: 34px;
+  height: 44px;
   display: grid;
   align-items: center;
 }
@@ -199,57 +336,59 @@
 /* Our reading, left standing on the track after it has been overruled. */
 .dial__observed {
   position: absolute;
-  top: 5px;
-  height: 24px;
+  top: 8px;
+  height: 28px;
   width: 2px;
   margin-left: -1px;
-  left: calc(11px + var(--along, 0.5) * (100% - 22px));
+  left: calc(14px + var(--along, 0.5) * (100% - 28px));
   background: var(--ink-soft);
   pointer-events: none;
 }
 .dial__input {
   position: relative;
   width: 100%;
-  height: 34px;
+  height: 44px;
   appearance: none;
   background: transparent;
   margin: 0;
+  touch-action: pan-y;
 }
 .dial__input::-webkit-slider-runnable-track {
-  height: 34px;
+  height: 44px;
   background: transparent;
 }
 .dial__input::-moz-range-track {
-  height: 34px;
+  height: 44px;
   background: transparent;
 }
+/* 28px of thumb: a dial you drag with a finger, not a cursor. */
 .dial__input::-webkit-slider-thumb {
   appearance: none;
-  width: 22px;
-  height: 22px;
-  margin-top: 6px;
+  width: 28px;
+  height: 28px;
+  margin-top: 8px;
   border-radius: 50%;
   background: var(--stock-lit);
   border: 1.5px solid var(--rule-strong);
-  box-shadow: 0 1px 0 var(--stock-deep), 0 2px 4px rgba(0, 0, 0, 0.22);
+  box-shadow: var(--lift);
   cursor: grab;
 }
 .dial__input::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: var(--stock-lit);
   border: 1.5px solid var(--rule-strong);
-  box-shadow: 0 1px 0 var(--stock-deep), 0 2px 4px rgba(0, 0, 0, 0.22);
+  box-shadow: var(--lift);
   cursor: grab;
 }
 .dial.is-declared .dial__input::-webkit-slider-thumb {
-  border-color: var(--riso-blue);
-  background: var(--riso-blue);
+  border-color: var(--ink-flame);
+  background: var(--ink-flame);
 }
 .dial.is-declared .dial__input::-moz-range-thumb {
-  border-color: var(--riso-blue);
-  background: var(--riso-blue);
+  border-color: var(--ink-flame);
+  background: var(--ink-flame);
 }
 .dial__input:focus-visible {
   outline: 2px solid var(--riso-blue);
@@ -276,33 +415,37 @@
   color: var(--ink-soft);
 }
 .dial__wins {
-  color: var(--riso-blue);
+  color: var(--ink-flame);
 }
 
 /* ---------- what the tuning immediately changes ---------- */
 .preview {
   display: grid;
-  gap: 12px;
+  gap: 14px;
   border-top: 1px solid var(--rule);
   padding-top: 18px;
 }
 .preview__ask {
   margin: 0;
   font-family: var(--type-display);
-  font-size: 22px;
+  font-size: 21px;
   font-variation-settings: 'SOFT' 40, 'opsz' 30;
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 .preview__ask b {
-  color: var(--riso-blue);
+  color: var(--ink-flame);
   font-weight: 500;
 }
 .preview__source {
-  margin-left: auto;
   color: var(--ink-soft);
+}
+@media (min-width: 480px) {
+  .preview__source {
+    margin-left: auto;
+  }
 }
 .preview__note {
   margin: 0;
@@ -311,22 +454,50 @@
   color: var(--ink-soft);
   max-width: 60ch;
 }
+/* The mark redraws as the dials move. It leads on a phone and sits
+   beside the plate list once the row will hold both. */
+.preview__plates {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  align-items: center;
+}
+@media (min-width: 480px) {
+  .preview__plates {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+  }
+}
 
 .weights {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 6px;
+  gap: 7px;
+  width: 100%;
 }
 .weights li {
   display: grid;
-  grid-template-columns: 78px 1fr;
-  gap: 12px;
+  grid-template-columns: 92px 1fr;
+  gap: 10px;
   align-items: center;
 }
 .weights__label {
-  color: var(--ink-soft);
+  color: var(--ink-mid);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+/* The legend: the swatch is the plate, so the mark can be read. The row
+   carries --plate (which ink) and --laid (how much of it); everything
+   about how that is drawn is decided here. */
+.weights__plate {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: 0 0 9px;
+  background: var(--plate, var(--ink-soft));
 }
 .weights__track {
   display: block;
@@ -339,17 +510,14 @@
 .weights__fill {
   display: block;
   height: 100%;
-  background: var(--riso-blue);
+  width: var(--laid, 50%);
+  background: var(--plate, var(--riso-blue));
   transition: width 420ms cubic-bezier(0.3, 0.7, 0.3, 1);
 }
 
 /* ---------- the ask, and the honest last step ---------- */
-.card--ask,
-.card--publish {
-  width: min(100%, 560px);
-}
 .ask {
-  padding: 24px 26px 22px;
+  padding: 20px 18px 20px;
   display: grid;
   gap: 16px;
 }
@@ -361,10 +529,25 @@
   padding-bottom: 9px;
   flex-wrap: wrap;
 }
+.ask__body {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  text-align: center;
+}
+@media (min-width: 520px) {
+  .ask__body {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    text-align: left;
+    gap: 16px;
+  }
+}
 .ask__line {
   margin: 0;
   font-family: var(--type-display);
-  font-size: clamp(24px, 4.4vw, 34px);
+  font-size: clamp(23px, 6.4vw, 32px);
   line-height: 1.14;
   font-variation-settings: 'SOFT' 70, 'WONK' 1, 'opsz' 60;
   text-shadow: var(--relief);
@@ -372,14 +555,14 @@
 }
 .ask__foot {
   display: flex;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
   border-top: 1px solid var(--rule);
   padding-top: 10px;
 }
 
 .publish {
-  padding: 22px 24px 22px;
+  padding: 20px 18px 20px;
   display: grid;
   gap: 12px;
 }
@@ -398,4 +581,14 @@
 }
 .publish__uri {
   overflow-wrap: anywhere;
+}
+
+@media (min-width: 720px) {
+  .tune,
+  .ask,
+  .publish,
+  .reading__body {
+    padding-left: 26px;
+    padding-right: 26px;
+  }
 }
