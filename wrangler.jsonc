@@ -26,11 +26,26 @@
     // did:web derived from the domain, so the feed generator needs no PLC record
     "SERVICE_DID": "did:web:aura.scope.cards",
     "PUBLIC_URL": "https://aura.scope.cards"
-  }
+  },
+
+  // Rate limiting for /api/reading, which runs classification work for
+  // unauthenticated callers. KV rather than memory because the old in-memory
+  // limiter did not survive isolate recycling, which made it decorative.
+  //
+  // Entries are keyed by a hash of the caller's IP and expire in 60s. NOTHING
+  // here is keyed by a handle or a DID: the reading is a pure function of public
+  // data and there is no user store to add one to.
+  //
+  // Create the namespace and paste its id in before deploying:
+  //   wrangler kv namespace create RATE_LIMIT
+  "kv_namespaces": [
+    {
+      "binding": "RATE_LIMIT",
+      "id": "REPLACE_WITH_KV_NAMESPACE_ID"
+    }
+  ]
 
   // Added as each lands, not before:
-  //   kv_namespaces  — classification cache, rate limiting (survives isolate recycling,
-  //                    which the old in-memory rate-limit.ts did not)
   //   d1_databases   — feed generator post index, settled counts
   //   queues         — Jetstream ingest, batched into D1
   //   triggers.crons — the 06:00 settling run

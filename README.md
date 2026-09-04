@@ -49,7 +49,7 @@ lexicons/     cards.scope.aura.* — our AT Protocol record schemas
 ```bash
 npm install
 npm run dev        # SPA + worker on one origin
-npm test           # 46 tests
+npm test           # 83 tests
 npm run typecheck
 npm run preview    # build, then serve through wrangler
 ```
@@ -80,12 +80,14 @@ configuration surface.
 |---|---|
 | SPA on Workers Assets | ✅ |
 | `app.bsky.feed.describeFeedGenerator` | ✅ |
-| `app.bsky.feed.getFeedSkeleton` | ✅ serves the 12 sign feeds |
+| `app.bsky.feed.getFeedSkeleton` | ✅ serves the 12 sign feeds, and they end |
+| `GET /api/reading?actor=` | ✅ unauthenticated, heuristics only, stores nothing |
+| `my-aura` ranked from `cards.scope.aura.need` | ✅ via the join in `src/shared/aura/supply-demand.ts` |
 | `did:web` document, OAuth client metadata | ✅ |
 | Image relay for halftoning | ✅ allowlisted to the Bluesky CDNs |
 | Reading real Bluesky data | ✅ unauthenticated, public appview |
 | Sign feeds visible **inside Bluesky** | ❌ needs the `app.bsky.feed.generator` records published |
-| Signing in | ❌ OAuth is scaffolded, not wired |
+| Signing in | ❌ OAuth is scaffolded, not wired; `connect-src` still excludes self-hosted PDSes |
 | Keep / Inscribe / Return | ❌ the metrics model is specified, not built |
 | Settling, Jetstream, the labeler | ❌ no KV, D1 or Queues bound yet |
 

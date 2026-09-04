@@ -44,8 +44,12 @@ type ClassifiedPost = {
 /**
  * Classify a post's text into a planet using keyword heuristics.
  * Returns the dominant planet and a confidence score, or null if unclassifiable.
+ *
+ * Exported because the reading path (`src/shared/aura/observe.ts`) must use this
+ * exact classifier rather than growing a second one. One regex pass, no model:
+ * the reading runs on unauthenticated traffic (docs/onboarding.md open #1).
  */
-function classifyText(text: string | undefined): { planet: PlanetKey; score: number } | null {
+export function classifyText(text: string | undefined): { planet: PlanetKey; score: number } | null {
   if (!text || text.length < 15) return null;
 
   const scores: Record<string, number> = {};
@@ -75,11 +79,16 @@ function classifyText(text: string | undefined): { planet: PlanetKey; score: num
 }
 
 /**
- * Fetch posts from public feeds, classify them, and return a skeleton
- * weighted by the given VibeVector.
+ * Fetch posts from public feeds, classify them, and return a skeleton weighted
+ * per planet.
+ *
+ * The weights are supply-side: how much of each planet to send. They arrive
+ * either from a legacy `vibeVector` record or — for the personalised feed — from
+ * the documented join in `src/shared/aura/supply-demand.ts`, which is the only
+ * place a demand axis is allowed to become a planet weight.
  */
 export async function buildFeedSkeleton(
-  vibeVector: VibeVector,
+  weights: VibeVector,
   limit: number,
   cursor?: string
 ): Promise<{ feed: { post: string }[]; cursor?: string }> {
@@ -128,7 +137,7 @@ export async function buildFeedSkeleton(
   // Score each post against the VibeVector
   const scored = classified.map(post => ({
     uri: post.uri,
-    weightedScore: post.score * (vibeVector[post.planet] || 0.1),
+    weightedScore: post.score * (weights[post.planet] || 0.1),
   }));
 
   // Sort by weighted score descending
