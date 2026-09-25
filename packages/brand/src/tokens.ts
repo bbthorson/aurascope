@@ -43,11 +43,56 @@ export const AURA_TOKENS = [
 
 export const TYPE_TOKENS = ['--type-display', '--type-body', '--type-spec'] as const;
 
+export const TYPE_SCALE_TOKENS = [
+  '--text-2xs',
+  '--text-xs',
+  '--text-sm',
+  '--text-base',
+  '--text-md',
+  '--text-lg',
+  '--text-xl',
+  '--text-2xl',
+  '--text-3xl',
+  '--text-display',
+] as const;
+
+export const SPACING_TOKENS = [
+  '--space-1',
+  '--space-2',
+  '--space-3',
+  '--space-4',
+  '--space-5',
+  '--space-6',
+  '--space-8',
+  '--space-10',
+  '--space-12',
+  '--space-16',
+] as const;
+
+export const MATERIAL_TOKENS = [
+  '--rule',
+  '--rule-strong',
+  '--deboss',
+  '--relief',
+  '--contact-shadow',
+  '--ply',
+  '--lift',
+  '--radius-sm',
+  '--radius-md',
+  '--radius-full',
+  '--max-width-sheet',
+  '--max-width-prose',
+  '--ink-density',
+] as const;
+
 export type BrandToken =
   | (typeof STOCK_TOKENS)[number]
   | (typeof INK_TOKENS)[number]
   | (typeof AURA_TOKENS)[number]
-  | (typeof TYPE_TOKENS)[number];
+  | (typeof TYPE_TOKENS)[number]
+  | (typeof TYPE_SCALE_TOKENS)[number]
+  | (typeof SPACING_TOKENS)[number]
+  | (typeof MATERIAL_TOKENS)[number];
 
 /** Resolve a token against an element (defaults to the document root). */
 export function token(name: BrandToken, el: Element = document.documentElement): string {

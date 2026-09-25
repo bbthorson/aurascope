@@ -82,6 +82,39 @@
   --type-body: 'Newsreader', Georgia, 'Times New Roman', serif;
   --type-spec: 'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
+  /* --- typography scale --- */
+  --text-2xs: 9px;
+  --text-xs: 10.5px;
+  --text-sm: 13px;
+  --text-base: 15.5px;
+  --text-md: 17px;
+  --text-lg: 19px;
+  --text-xl: 22px;
+  --text-2xl: 26px;
+  --text-3xl: 32px;
+  --text-display: clamp(36px, 9.6vw, 72px);
+
+  /* --- spacing scale --- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* --- radii --- */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-full: 9999px;
+
+  /* --- layout bounds --- */
+  --max-width-sheet: 1080px;
+  --max-width-prose: 62ch;
+
   /* Set by the app from saturation(): how wet the plate is, 0.15–1.
      Everything printed multiplies its opacity by it. */
   --ink-density: 1;
@@ -96,10 +129,10 @@
     --ground: #17110c;
     --ground-deep: #0c0805;
 
-    --ink: #f2e5d1;
-    --ink-mid: #c0a88e;
-    --ink-soft: #907963;
-    --ink-faint: #695747;
+    --ink: #f5ebe0;
+    --ink-mid: #c8b49e;
+    --ink-soft: #a5927d;
+    --ink-faint: #82705e;
 
     --riso-blue: #7a9bea;
     --riso-pink: #ff6b93;
@@ -113,8 +146,8 @@
     --ink-slate: #86a8bf;
     --ink-ochre: #dba63f;
 
-    --rule: rgba(242, 229, 209, 0.16);
-    --rule-strong: rgba(242, 229, 209, 0.32);
+    --rule: rgba(242, 229, 209, 0.18);
+    --rule-strong: rgba(242, 229, 209, 0.36);
 
     --deboss: inset 0 1px 0 rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 236, 210, 0.08);
     --relief: 0 1px 0 rgba(255, 236, 210, 0.06);
@@ -138,10 +171,10 @@
   --ground: #17110c;
   --ground-deep: #0c0805;
 
-  --ink: #f2e5d1;
-  --ink-mid: #c0a88e;
-  --ink-soft: #907963;
-  --ink-faint: #695747;
+  --ink: #f5ebe0;
+  --ink-mid: #c8b49e;
+  --ink-soft: #a5927d;
+  --ink-faint: #82705e;
 
   --riso-blue: #7a9bea;
   --riso-pink: #ff6b93;
@@ -153,8 +186,8 @@
   --ink-slate: #86a8bf;
   --ink-ochre: #dba63f;
 
-  --rule: rgba(242, 229, 209, 0.16);
-  --rule-strong: rgba(242, 229, 209, 0.32);
+  --rule: rgba(242, 229, 209, 0.18);
+  --rule-strong: rgba(242, 229, 209, 0.36);
 
   --deboss: inset 0 1px 0 rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 236, 210, 0.08);
   --relief: 0 1px 0 rgba(255, 236, 210, 0.06);

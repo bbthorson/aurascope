@@ -53,11 +53,24 @@ paper. Neither glows, the aura mark included: it is printed as overprinted
 halftone screens rather than lit. Warm is not aged — the tests that keep this a
 rag rather than a tea-stained prop are in `docs/texture.md`.
 
+**Inks carry meaning, not decoration.**
+- **Aura plate inks** (`--ink-flame`, `--ink-rose`, `--ink-slate`, `--ink-ochre`,
+  and `--riso-blue`) are reserved strictly for the planetary aura halo mark. They
+  must never be borrowed for borders, numbers, section accents, or body text.
+- **Riso blue** (`--riso-blue`) classifies and acts: links, interactive focus, and
+  primary actions.
+- **Fluorescent pink** (`--riso-pink`) is reserved for marks and validation errors.
+  The moment it decorates, it stops meaning anything.
+- **Ink scale** (`--ink`, `--ink-mid`, `--ink-soft`, `--ink-faint`) carries all
+  prose and typographic hierarchy.
+
+**Scales and primitives are shared.** Spacing (`--space-1` to `--space-16`) and
+type scales (`--text-2xs` to `--text-display`) belong to the brand tokens. Layouts
+must compose with paper primitives (`.sheet`, `.card-sheet`, `.broadsheet`, `.folio`,
+`.callout`, `.badge`) instead of ad-hoc CSS.
+
 **No two sheets are the same paper.** `fibreOffsets(i)` and `deckleFilter(i)`
 give each card its own place in the noise and its own torn edge.
-
-**Fluorescent pink is for marks only.** The moment it decorates, it stops
-meaning anything.
 
 **Photographs get printed, not filtered.** A full-colour image on cotton rag
 reads as a sticker. `halftone()` screens it — dot area tracking real luminance,

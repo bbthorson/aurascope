@@ -62,6 +62,9 @@ export function Table({ onHome, onRead }: { onHome: () => void; onRead: () => vo
           <button className="linkish spec" onClick={onHome}>
             &larr; aura.scope.cards
           </button>
+          <button className="linkish spec" onClick={onRead}>
+            Your reading &rarr;
+          </button>
           <span className="spec">{plateState(sat)}</span>
         </div>
         <h1 className="letterpress">

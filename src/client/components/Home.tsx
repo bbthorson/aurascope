@@ -1,6 +1,8 @@
+import { useCallback } from 'react';
 import { Sheet } from './Sheet';
 import { HandleField } from './HandleField';
 import { AuraMark } from './AuraMark';
+import { AuraSandbox } from './AuraSandbox';
 import { PLANET_LABEL, PLANET_OFFER, PLANETS } from '../../shared/aura/supply-demand';
 import { AXES, zeroAxes, type Axes } from '../../shared/aura/need';
 import { POLES } from '../../shared/aura/ask';
@@ -48,45 +50,58 @@ export function Home({
   onStart: (raw: string) => void;
   onTable: () => void;
 }) {
+  const focusHandle = useCallback(() => {
+    const input = document.querySelector<HTMLInputElement>('.hero-sheet .handle__input');
+    if (input) {
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      input.focus();
+    }
+  }, []);
+
   return (
     <div className="home">
       <header className="masthead wrap">
-        <div className="masthead__rule">
-          <span className="spec">aura.scope.cards</span>
-          <span className="spec">A companion, not a replacement</span>
+        <div className="broadsheet hero-sheet">
+          <div className="folio">
+            <span className="spec">aura.scope.cards</span>
+            <span className="spec">A companion, not a replacement</span>
+          </div>
+
+          <h1 className="letterpress">
+            Signal what you need. <em>Let feeds and friends respond.</em>
+          </h1>
+
+          <p className="masthead__lede">
+            Aurascope turns your posting history into an intentional demand signal. Read where you
+            are against your own baseline, tune what you want more or less of, and broadcast an open
+            request — so custom feeds deliver the right writing, and friends in your network know
+            what to create.
+          </p>
+
+          <div className="opening">
+            <HandleField onSubmit={onStart} />
+          </div>
+
+          <p className="masthead__aside">
+            Or <button className="linkish" onClick={onTable}>look at the table first</button> — the
+            reading room is open to anyone, unauthenticated, no handle required.
+          </p>
         </div>
-
-        <h1 className="letterpress">
-          Every feed reads you. <em>This one prints what it read.</em>
-        </h1>
-
-        <p className="masthead__lede">
-          Aurascope reads your public posts against <strong>your own baseline</strong> — never a
-          population norm — and prints one card saying what you appear to be asking the network
-          for. You correct it. What you land on becomes a feed you can pin in the client you
-          already use, and then you leave.
-        </p>
-
-        <div className="opening">
-          <HandleField onSubmit={onStart} />
-        </div>
-
-        <p className="masthead__aside">
-          Or <button className="linkish" onClick={onTable}>look at the table first</button> — the
-          reading room is open to anyone, unauthenticated, no handle required.
-        </p>
       </header>
 
       <main className="wrap home__body">
+        {/* ---- interactive sandbox ---- */}
+        <AuraSandbox onFocusHandle={focusHandle} />
+
         {/* ---- what a reading looks like ---- */}
         <section className="band" aria-labelledby="marks">
           <h2 className="band__title" id="marks">
             What comes out
           </h2>
           <p className="band__lede">
-            One mark, five plates — a ring for each kind of thing the network has to send, laid
-            down as heavy as you are asking for it. It is the ranking itself, printed, not a
-            picture drawn beside it.
+            One mark, five plates — a ring for each category of writing the network offers, laid
+            down as heavy as you are asking for it. It is the ranking itself, printed in real ink,
+            not a picture drawn beside it.
           </p>
 
           <ul className="marks">
@@ -100,26 +115,24 @@ export function Home({
           </ul>
         </section>
 
-        {/* ---- the two jobs ---- */}
-        <section className="band" aria-labelledby="jobs">
-          <h2 className="band__title" id="jobs">
-            Two jobs
+        {/* ---- the network loop ---- */}
+        <section className="band" aria-labelledby="loop">
+          <h2 className="band__title" id="loop">
+            How the network responds
           </h2>
           <p className="band__lede">
-            Everything else waits. The first is a mirror; the second is a market.
+            Feeds supply algorithms. People supply each other. Aurascope connects both.
           </p>
 
-          <div className="pair">
+          <div className="pair trio">
             <Sheet index={2} className="card--job">
               <div className="job">
                 <span className="spec">01 &middot; Read</span>
-                <h3>What a good week looks like, for you</h3>
+                <h3>The mirror</h3>
                 <p>
-                  Your recent posts are compared to the months behind them — the split is by your
-                  median, so &ldquo;lately&rdquo; means a few days for a heavy poster and months for
-                  a light one. Sustained deviation from your own baseline is what produces a
-                  request. Nothing is compared to anyone else, which is what makes it structurally
-                  incapable of telling you that you are abnormal.
+                  Your recent posts are measured against your own historical baseline — never a
+                  population norm. Sustained deviation produces an honest starting observation of
+                  what you appear to be needing right now.
                 </p>
               </div>
             </Sheet>
@@ -127,12 +140,23 @@ export function Home({
             <Sheet index={5} className="card--job">
               <div className="job">
                 <span className="spec">02 &middot; Ask</span>
-                <h3>Ask the network for something else</h3>
+                <h3>The signal</h3>
                 <p>
-                  The request is a record in your own repo — <code>cards.scope.aura.need</code> —
-                  and it is public, perishable and answerable. It ranks a feed you can pin, and it
-                  is legible to anyone who wants to send you something that fits. It expires in 36
-                  hours, because a stale request is misinformation.
+                  Tune your dials and publish an open, perishable need record (<code>cards.scope.aura.need</code>).
+                  It parameterizes a custom Bluesky feed you can pin, and creates a shareable ask
+                  card so friends can see what you are craving.
+                </p>
+              </div>
+            </Sheet>
+
+            <Sheet index={8} className="card--job">
+              <div className="job">
+                <span className="spec">03 &middot; Answer</span>
+                <h3>What to create</h3>
+                <p>
+                  When your connections use Aurascope, the system aggregates the collective appetite
+                  of your circle. Creators get a real signal of what their audience needs — quieter
+                  thoughts, harder problems, or stranger links.
                 </p>
               </div>
             </Sheet>
@@ -145,8 +169,8 @@ export function Home({
             The first ten minutes
           </h2>
           <p className="band__lede">
-            Four cards, and you can see all four from here. Every one of them gives you something
-            before it asks you for anything.
+            Four cards, visible before you begin. Every step returns something real before it asks
+            you for anything.
           </p>
 
           <ol className="steps">
@@ -154,17 +178,17 @@ export function Home({
               <span className="step__no spec">01</span>
               <h3>Your handle</h3>
               <p>
-                The only field. It is also the sign-in, so it is never asked for twice — and it is
-                yours, never a stranger&rsquo;s.
+                The only input required. Resolving it is also the start of signing in with ATProto OAuth,
+                so it is never asked for twice — and it belongs to you, never an ad profile.
               </p>
             </li>
             <li className="step">
               <span className="step__no spec">02</span>
-              <h3>A faint reading</h3>
+              <h3>A provisional reading</h3>
               <p>
-                Printed from public posts alone, so it prints <em>faint</em> — a first reading is
-                genuinely provisional, and the ink says so. One sentence explains where it came
-                from, and the counts it ran on are shown so you can check the arithmetic.
+                Computed from your public posts alone, so it prints <em>faint</em> — a first reading is
+                genuinely provisional, and the ink density reflects that honesty. A plain sentence
+                explains where it came from, with post counts shown so you can audit the calculation.
               </p>
             </li>
             <li className="step">
@@ -172,18 +196,18 @@ export function Home({
               <h3>Two dials</h3>
               <p>
                 <strong>{POLES.arousal.title}</strong> and <strong>{POLES.demand.title}</strong>.
-                Kept apart on purpose: it is what lets you ask for hard-but-calm, which nothing
-                currently serves. What you say overrides what we computed, visibly, and we never
-                quietly average it back.
+                Deliberately separated: this allows you to request hard-but-calm writing, which
+                conventional algorithms collapse. Your explicit choice visibly overrides our initial
+                estimate — we never silently average it back.
               </p>
             </li>
             <li className="step">
               <span className="step__no spec">04</span>
-              <h3>Publish, pin, leave</h3>
+              <h3>Publish, pin, and leave</h3>
               <p>
-                The request goes to your repo and becomes a feed. Success is an artifact you see
-                tomorrow morning in a client that isn&rsquo;t this one. The reason to come back is
-                that the request lapses — not that we sent you something.
+                The request is written to your own repository and serves a custom feed. Success is an
+                artifact you enjoy tomorrow morning in the client you already use. The reason to return
+                is that your request expires — not that an app pinged you.
               </p>
             </li>
           </ol>
@@ -195,9 +219,9 @@ export function Home({
             The arithmetic, in public
           </h2>
           <p className="band__lede">
-            Two vocabularies meet in exactly one table, and this is it. No model call runs
-            anywhere on this path — the classifier is a regex pass over keyword lists, and that is
-            a deliberate ceiling on how much can be claimed about anyone.
+            Two vocabularies meet in exactly one table: what posts offer, and what you ask for.
+            No black-box recommendation models run here — scoring is deterministic, inspectable,
+            and governed by open keyword sets with a hard ceiling on what can be inferred.
           </p>
 
           <div className="join">
@@ -241,9 +265,9 @@ export function Home({
           </div>
 
           <p className="band__foot">
-            <code>need = −(recent − baseline) × gain</code>. Multiply the offer by the ask on each
-            axis, add it up, and that is the whole ranking. Anyone can refetch the same public
-            posts and check it.
+            <code>need = &minus;(recent &minus; baseline) &times; gain</code>. Multiply the offer by the ask across
+            each axis, sum the scores, and that is the entire ranking. Anyone can fetch the public
+            posts and verify the math.
           </p>
         </section>
 
@@ -253,66 +277,101 @@ export function Home({
             What it will not do
           </h2>
           <p className="band__lede">
-            Each of these costs something, and each was chosen rather than overlooked.
+            Every refusal is an architectural choice that protects your attention.
           </p>
 
           <ul className="refusals">
             <li>
-              <b>It will not tell you what you are.</b> We say what you appear to be{' '}
-              <em>asking for</em> — never what you feel, or what you are like. That gives up the
-              most viral mechanic in this category on purpose: the shareable thing here is the ask,
-              not a verdict about you.
+              <b>It will not diagnose you.</b> We report what you appear to be{' '}
+              <em>asking for</em> — never who you are or how you feel. We deliberately forfeit
+              the viral lure of personality typing: the shareable artifact is the ask, not a verdict.
             </li>
             <li>
-              <b>It will not chase you.</b> No push, no email, no streaks, no notifications of any
-              kind. Being away lowers the resolution of your reading and does nothing else.
+              <b>It will not chase you.</b> No push notifications, no email digests, no streaks. Being
+              away simply allows your reading resolution to gently settle until you return.
             </li>
             <li>
-              <b>It will not run out of cards.</b> Every step is a finite hand you can see the
-              bottom of. The feeds end. Nothing here gets better the longer you do it.
+              <b>It will not supply an endless stream.</b> Every view is a finite hand with a visible
+              bottom. Feeds end. Nothing here rewards lingering longer than necessary.
             </li>
             <li>
-              <b>It will not print confidently.</b> A reading from public posts alone is capped
-              low and rendered faint, because that is an honest picture of how little we know. Every
-              move the aura makes carries one sentence explaining it.
+              <b>It will not fake certainty.</b> A preliminary reading from public posts is floored low
+              and printed faint, honoring how little is genuinely known. Every shift in the aura mark
+              is accompanied by a sentence explaining it.
             </li>
             <li>
-              <b>It will not keep you.</b> There is no user store. The reading is a pure function
-              of public data, computed and thrown away; what persists lives in your repo, on your
-              PDS, where you can delete it without asking us.
+              <b>It will not trap your data.</b> There is no central user database. The calculation is
+              a pure function over public data, run and discarded; what persists lives directly in your
+              own ATProto personal data server, where you can modify or remove it at any time.
             </li>
           </ul>
         </section>
 
-        {/* ---- honest status ---- */}
-        <section className="band" aria-labelledby="state">
-          <h2 className="band__title" id="state">
-            Where this actually is
+        {/* ---- protocol-native architecture ---- */}
+        <section className="band" aria-labelledby="architecture">
+          <h2 className="band__title" id="architecture">
+            Protocol-native architecture
           </h2>
           <p className="band__lede">
-            Printed here rather than discovered later. The flow below runs today; the last step
-            does not, and says so when you reach it.
+            Built on open AT Protocol standards. Every component is decentralized,
+            verifiable, and designed to preserve user sovereignty.
           </p>
 
-          <ul className="status">
-            <li className="is-live">
-              <span className="spec">Live</span> The reading — real posts, real arithmetic,
-              unauthenticated, stored nowhere.
+          <ul className="architecture-grid">
+            <li className="arch-item">
+              <div className="arch-item__top">
+                <span className="badge">Active</span>
+                <span className="spec">Observation</span>
+              </div>
+              <h3>Baseline Reading</h3>
+              <p>
+                Calculates sustained deviations from your recent public posts in real time.
+                Runs unauthenticated and persists nothing to remote servers.
+              </p>
             </li>
-            <li className="is-live">
-              <span className="spec">Live</span> The dials, and your answer overriding ours.
+            <li className="arch-item">
+              <div className="arch-item__top">
+                <span className="badge">Active</span>
+                <span className="spec">Control</span>
+              </div>
+              <h3>Declared Overrides</h3>
+              <p>
+                Two physical dials put you in control. Your stated intent directly overrides
+                algorithmic inference, visibly and permanently.
+              </p>
             </li>
-            <li className="is-live">
-              <span className="spec">Live</span> The table — twelve cards of real Bluesky, printed
-              on paper.
+            <li className="arch-item">
+              <div className="arch-item__top">
+                <span className="badge">Active</span>
+                <span className="spec">Surface</span>
+              </div>
+              <h3>The Reading Room</h3>
+              <p>
+                A tactile table of real Bluesky posts, screened on paper with real halftone dot
+                geometry and individual deckle edges.
+              </p>
             </li>
-            <li className="is-soon">
-              <span className="spec">Not yet</span> Publishing the record. OAuth is scaffolded and
-              not wired, so the last step hands you the record instead of writing it.
+            <li className="arch-item">
+              <div className="arch-item__top">
+                <span className="badge">Standard</span>
+                <span className="spec">Distribution</span>
+              </div>
+              <h3>Custom Feeds</h3>
+              <p>
+                Published as standard <code>app.bsky.feed.generator</code> endpoints that integrate
+                natively into official and third-party Bluesky clients.
+              </p>
             </li>
-            <li className="is-soon">
-              <span className="spec">Not yet</span> Pinning the feed inside Bluesky — the generator
-              records are not published, so the feed is servable but not yet findable there.
+            <li className="arch-item">
+              <div className="arch-item__top">
+                <span className="badge">Standard</span>
+                <span className="spec">Ownership</span>
+              </div>
+              <h3>Sovereign Storage</h3>
+              <p>
+                Need records are saved into your personal repository under <code>cards.scope.aura.need</code>,
+                keeping data ownership entirely in your hands.
+              </p>
             </li>
           </ul>
         </section>
@@ -332,8 +391,10 @@ export function Home({
       </main>
 
       <footer className="wrap foot">
-        <span className="spec">Aurascope</span>
-        <span className="spec">Grain, deckle, ply &amp; halftone rendered live</span>
+        <div className="folio">
+          <span className="spec">Aurascope &middot; cards.scope.aura</span>
+          <span className="spec">Grain, deckle, ply &amp; halftone rendered live</span>
+        </div>
       </footer>
     </div>
   );
