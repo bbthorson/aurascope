@@ -49,6 +49,9 @@
 .aura--ask {
   width: min(132px, 36vw);
 }
+.aura--sandbox {
+  width: min(176px, 46vw);
+}
 
 /* ---------- masthead ---------- */
 /* Block padding only. A shorthand here would reset the inline padding
@@ -85,7 +88,7 @@
 }
 .masthead h1 em {
   font-style: italic;
-  color: var(--ink-flame);
+  color: var(--riso-blue);
   font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 144;
 }
 .masthead__lede {
@@ -192,6 +195,15 @@
   display: flex;
   gap: 8px;
   align-items: center;
+}
+.railnav .btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
 }
 
 .rail {
@@ -342,7 +354,8 @@
   width: 100%;
   position: relative;
   z-index: 2;
-  padding: 0 0 2px;
+  padding: 6px 0 10px;
+  min-height: 44px;
   background: none;
   border: 0;
   cursor: pointer;
@@ -364,12 +377,12 @@
 .edges__hint {
   display: block;
   font-family: var(--type-spec);
-  font-size: 10px;
+  font-size: 10.5px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--ink-mid);
   text-align: center;
-  padding-top: 11px;
+  padding-top: 10px;
   text-shadow: var(--relief);
 }
 .edges:hover .edges__hint {
@@ -387,7 +400,11 @@
   text-transform: uppercase;
   color: var(--ink-soft);
   text-align: center;
-  padding-top: 16px;
+  padding: 14px 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: default;
 }
 
@@ -448,14 +465,18 @@
 
 .closer {
   font-family: var(--type-spec);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--ink-soft);
   background: none;
   border: 0;
   border-top: 1px solid var(--rule);
-  padding: 11px 0 0;
+  padding: 12px 16px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   width: 100%;
 }

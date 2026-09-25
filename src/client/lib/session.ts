@@ -16,11 +16,15 @@ import { AXES, type Axes } from '../../shared/aura/need';
 
 const KEY = 'aurascope.onboarding.v1';
 
+export type OnboardingStep = 'handle' | 'reading' | 'tune' | 'ask';
+
 export type OnboardingDraft = {
   /** What was typed into the one field. */
   actor?: string;
   /** Only the axes the person actually moved. Absent is not zero. */
   declared?: Partial<Axes>;
+  /** Which card in the hand the person was viewing. */
+  step?: OnboardingStep;
 };
 
 export function loadDraft(): OnboardingDraft {
@@ -29,9 +33,12 @@ export function loadDraft(): OnboardingDraft {
     if (!raw) return {};
     const parsed = JSON.parse(raw) as unknown;
     if (!parsed || typeof parsed !== 'object') return {};
-    const { actor, declared } = parsed as OnboardingDraft;
+    const { actor, declared, step } = parsed as OnboardingDraft;
     const draft: OnboardingDraft = {};
     if (typeof actor === 'string') draft.actor = actor;
+    if (step && ['handle', 'reading', 'tune', 'ask'].includes(step)) {
+      draft.step = step;
+    }
     if (declared && typeof declared === 'object') {
       const clean: Partial<Axes> = {};
       for (const axis of AXES) {

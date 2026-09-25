@@ -18,6 +18,11 @@ describe('parseRoute', () => {
     expect(parseRoute('')).toEqual({ name: 'home' });
   });
 
+  it('routes oauth callback to the read flow', () => {
+    expect(parseRoute('/oauth/callback')).toEqual({ name: 'read' });
+    expect(parseRoute('/oauth/callback?code=123&state=xyz')).toEqual({ name: 'read' });
+  });
+
   it('round-trips', () => {
     for (const name of ['home', 'read', 'table'] as const) {
       expect(parseRoute(pathFor(name)).name).toBe(name);

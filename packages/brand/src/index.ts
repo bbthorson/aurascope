@@ -24,6 +24,9 @@ export {
   INK_TOKENS,
   AURA_TOKENS,
   TYPE_TOKENS,
+  TYPE_SCALE_TOKENS,
+  SPACING_TOKENS,
+  MATERIAL_TOKENS,
   type BrandToken,
   type Stock,
 } from './tokens';

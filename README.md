@@ -52,7 +52,7 @@ lexicons/     cards.scope.aura.* — our AT Protocol record schemas
 ```bash
 npm install
 npm run dev        # SPA + worker on one origin
-npm test           # 117 tests
+npm test           # 122 tests
 npm run typecheck
 npm run preview    # build, then serve through wrangler
 ```
@@ -100,13 +100,14 @@ that one binding are the whole configuration surface.
 | `did:web` document, OAuth client metadata | ✅ |
 | Image relay for halftoning | ✅ allowlisted to the Bluesky CDNs |
 | Reading real Bluesky data | ✅ unauthenticated, public appview |
+| Signing in, and publishing the tuned `need` | ✅ OAuth wired with browser client, writing `cards.scope.aura.need` to user PDS |
+| Pinning `my-aura` and broadcasting asks to mutuals | ✅ 1-click deep links to Bluesky feed generator and compose intent |
 | Sign feeds visible **inside Bluesky** | ❌ needs the `app.bsky.feed.generator` records published |
-| Signing in, and publishing the tuned `need` | ❌ OAuth is scaffolded, not wired; `connect-src` still excludes self-hosted PDSes. The last card of the flow hands the record over instead, and says so |
 | Sorting a finite hand of real cards | ❌ the calibration step; `docs/onboarding.md` open #3 |
 | Keep / Inscribe / Return | ❌ the metrics model is specified, not built |
 | Settling, Jetstream, the labeler | ❌ no KV, D1 or Queues bound yet |
 
-So: deployable and genuinely useful as a read-only client. Not yet a network.
+So: deployable and genuinely useful as an intentional demand client and reading room. Not yet an automatic labeler network.
 
 > **Not verified against the live API.** The environment this was built in
 > blocks every ATProto host, so the read path was verified end-to-end against

@@ -16,6 +16,58 @@
   /* The last of a card has to be able to clear the action strip. */
   padding-bottom: 96px;
 }
+
+/* ---------- hand navigation ---------- */
+.hand-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+.hand-nav__item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  background: none;
+  border: 0;
+  padding: 4px 8px 3px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-faint);
+  font-family: var(--type-spec);
+  font-size: var(--text-xs);
+  cursor: pointer;
+  transition: color 140ms, background 140ms;
+}
+.hand-nav__item:hover:not([disabled]) {
+  color: var(--ink);
+  background: var(--stock-lit);
+}
+.hand-nav__item.is-active {
+  color: var(--riso-blue);
+  font-weight: 500;
+  background: var(--riso-blue-wash);
+  cursor: default;
+}
+.hand-nav__item.is-past {
+  color: var(--ink-mid);
+}
+.hand-nav__item[disabled] {
+  cursor: default;
+  opacity: 0.45;
+}
+.hand-nav__no {
+  font-size: var(--text-2xs);
+  color: inherit;
+}
+.hand-nav__name {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.hand-nav__divider {
+  color: var(--rule-strong);
+  font-size: 10px;
+}
+
 .flow__step {
   display: grid;
   gap: 18px;
@@ -36,6 +88,93 @@
     opacity: 1;
     transform: none;
   }
+}
+
+/* ---------- pressing calibration state ---------- */
+.flow__step--busy {
+  width: 100%;
+}
+.card--pressing {
+  width: 100%;
+}
+.pressing-body {
+  padding: var(--space-8) var(--space-6);
+  display: grid;
+  gap: var(--space-5);
+  text-align: center;
+  align-items: center;
+  justify-items: center;
+}
+.pressing-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.pressing-animation {
+  display: grid;
+  gap: var(--space-3);
+  align-items: center;
+  justify-items: center;
+  max-width: 44ch;
+}
+.pressing-rings {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  display: grid;
+  place-items: center;
+  margin: var(--space-2) auto var(--space-3);
+}
+.pressing-rings .ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid var(--riso-blue);
+  opacity: 0.25;
+}
+.pressing-rings .ring--1 {
+  width: 32px;
+  height: 32px;
+  border-color: var(--ink);
+  animation: pulse-ring 2.4s cubic-bezier(0.2, 0.8, 0.4, 1) infinite;
+}
+.pressing-rings .ring--2 {
+  width: 54px;
+  height: 54px;
+  border-color: var(--riso-blue);
+  animation: pulse-ring 2.4s cubic-bezier(0.2, 0.8, 0.4, 1) 400ms infinite;
+}
+.pressing-rings .ring--3 {
+  width: 76px;
+  height: 76px;
+  border-color: var(--rule-strong);
+  animation: pulse-ring 2.4s cubic-bezier(0.2, 0.8, 0.4, 1) 800ms infinite;
+}
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.2;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(0.92);
+    opacity: 0.2;
+  }
+}
+.pressing-title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  line-height: 1.15;
+}
+.pressing-subtitle {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  line-height: 1.5;
 }
 .flow__title {
   font-size: clamp(30px, 8.4vw, 52px);
@@ -199,8 +338,8 @@
   color: var(--ink);
 }
 .reading__ask b {
-  font-weight: 500;
-  color: var(--ink-flame);
+  font-weight: 600;
+  color: var(--ink);
 }
 .reading__note {
   margin: 0;
@@ -272,7 +411,7 @@
   padding-top: 14px;
 }
 .dial.is-declared {
-  border-top-color: var(--ink-flame);
+  border-top-color: var(--riso-blue);
 }
 .dial__head {
   display: flex;
@@ -383,12 +522,12 @@
   cursor: grab;
 }
 .dial.is-declared .dial__input::-webkit-slider-thumb {
-  border-color: var(--ink-flame);
-  background: var(--ink-flame);
+  border-color: var(--riso-blue);
+  background: var(--riso-blue);
 }
 .dial.is-declared .dial__input::-moz-range-thumb {
-  border-color: var(--ink-flame);
-  background: var(--ink-flame);
+  border-color: var(--riso-blue);
+  background: var(--riso-blue);
 }
 .dial__input:focus-visible {
   outline: 2px solid var(--riso-blue);
@@ -415,7 +554,8 @@
   color: var(--ink-soft);
 }
 .dial__wins {
-  color: var(--ink-flame);
+  color: var(--riso-blue);
+  font-weight: 500;
 }
 
 /* ---------- what the tuning immediately changes ---------- */
@@ -436,8 +576,8 @@
   flex-wrap: wrap;
 }
 .preview__ask b {
-  color: var(--ink-flame);
-  font-weight: 500;
+  color: var(--ink);
+  font-weight: 600;
 }
 .preview__source {
   color: var(--ink-soft);
@@ -564,7 +704,7 @@
 .publish {
   padding: 20px 18px 20px;
   display: grid;
-  gap: 12px;
+  gap: 14px;
 }
 .publish p {
   margin: 0;
@@ -581,6 +721,63 @@
 }
 .publish__uri {
   overflow-wrap: anywhere;
+}
+.publish__status {
+  padding: var(--space-4) var(--space-4);
+  background: var(--stock-lit);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  display: grid;
+  gap: var(--space-3);
+  box-shadow: var(--lift);
+}
+.publish__status-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.publish__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+.publish__links {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--rule);
+}
+.publish__link-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 13.5px;
+  color: var(--riso-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.publish__link-item:hover {
+  color: var(--ink);
+}
+.btn--bsky {
+  background: var(--riso-blue);
+  color: var(--stock);
+  border-color: var(--riso-blue);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  text-decoration: none;
+}
+.btn--bsky:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--stock-lit);
 }
 
 @media (min-width: 720px) {

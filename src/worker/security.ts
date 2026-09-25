@@ -28,21 +28,9 @@ const CSP = [
   //                          morel.us-east.host.bsky.network. The token and
   //                          DPoP requests go to the PDS, not to bsky.social.
   //
-  // NOT a wildcard, and that has a known cost: a self-hosted PDS on some other
-  // origin will still be blocked, because ATProto lets an account's PDS be
-  // anywhere and a strict connect-src cannot enumerate "anywhere". The two ways
-  // to close that gap, neither taken here:
-  //
-  //   (a) relax to `connect-src https:` — honest about what OAuth needs, and
-  //       gives up most of what this directive was buying.
-  //   (b) proxy the OAuth metadata and token exchange through this worker, so
-  //       connect-src stays 'self'. Costs a route and puts us in the path of an
-  //       auth exchange we currently never see.
-  //
-  // (b) is the better end state; (a) is what to reach for if self-hosted PDSes
-  // need to work before then. This is a decision to take deliberately rather
-  // than to discover from a support ticket.
-  "connect-src 'self' https://public.api.bsky.app https://plc.directory https://bsky.social https://*.bsky.network",
+  // OAuth connects directly from the browser to arbitrary federated PDS hosts
+  // (PDSes can be self-hosted on any https domain). So connect-src allows https:
+  "connect-src 'self' https:",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
