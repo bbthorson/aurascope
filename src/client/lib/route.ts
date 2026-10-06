@@ -25,7 +25,7 @@ export const PATHS: Record<RouteName, string> = {
 /** Anything we do not recognise is the front page. There is no 404 to design. */
 export function parseRoute(pathname: string): Route {
   const path = pathname.replace(/\/+$/, '') || '/';
-  if (path === PATHS.read || path.startsWith('/oauth/callback')) return { name: 'read' };
+  if (path === PATHS.read) return { name: 'read' };
   if (path === PATHS.table) return { name: 'table' };
   return { name: 'home' };
 }

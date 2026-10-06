@@ -40,7 +40,7 @@ Three surfaces, three paths — `/` explains the product and takes the one field
 ```
 src/
   client/     the SPA
-  worker/     Hono: XRPC, did:web, OAuth client metadata
+  worker/     Hono: XRPC, did:web, sign-in (@bbthorson/atproto-cf-auth, D1 sessions)
   shared/     code both sides use — feed builder, astrology, the aura model
 packages/
   brand/      stock, inks, type, paper primitives, halftone
@@ -100,7 +100,7 @@ that one binding are the whole configuration surface.
 | `did:web` document, OAuth client metadata | ✅ |
 | Image relay for halftoning | ✅ allowlisted to the Bluesky CDNs |
 | Reading real Bluesky data | ✅ unauthenticated, public appview |
-| Signing in, and publishing the tuned `need` | ✅ OAuth wired with browser client, writing `cards.scope.aura.need` to user PDS |
+| Signing in, and publishing the tuned `need` | ✅ server-side sign-in (`SESSION_SECRET` + D1), writing `cards.scope.aura.need` to user PDS |
 | Pinning `my-aura` and broadcasting asks to mutuals | ✅ 1-click deep links to Bluesky feed generator and compose intent |
 | Sign feeds visible **inside Bluesky** | ❌ needs the `app.bsky.feed.generator` records published |
 | Sorting a finite hand of real cards | ❌ the calibration step; `docs/onboarding.md` open #3 |

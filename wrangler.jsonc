@@ -45,10 +45,16 @@
       "binding": "RATE_LIMIT",
       "id": "6727ce5dbe844586a3f17757d70267c4"
     }
-  ]
+  ],
+
+  // Sealed OAuth sessions for @bbthorson/atproto-cf-auth (table `bsky_auth`,
+  // created on first use). No database_id: wrangler provisions one on deploy.
+  // Also needed once per environment:  wrangler secret put SESSION_SECRET
+  // (32+ random characters; changing it signs everyone out).
+  "d1_databases": [{ "binding": "DB" }]
 
   // Added as each lands, not before:
-  //   d1_databases   — feed generator post index, settled counts
+  //   (more D1)      — feed generator post index, settled counts
   //   queues         — Jetstream ingest, batched into D1
   //   triggers.crons — the 06:00 settling run
 }
