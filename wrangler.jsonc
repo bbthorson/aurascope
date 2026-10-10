@@ -48,10 +48,19 @@
   ],
 
   // Sealed OAuth sessions for @bbthorson/atproto-cf-auth (table `bsky_auth`,
-  // created on first use). No database_id: wrangler provisions one on deploy.
+  // created on first use). The id is pinned rather than left for wrangler to
+  // provision: auto-provisioning tries to create "aurascope-db" on every deploy
+  // and fails once it exists. A fork on another account needs its own database
+  // — `wrangler d1 create aurascope-db` — and its id here.
   // Also needed once per environment:  wrangler secret put SESSION_SECRET
   // (32+ random characters; changing it signs everyone out).
-  "d1_databases": [{ "binding": "DB" }]
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "aurascope-db",
+      "database_id": "557571ed-e4c7-4bf1-ae5e-d93bec8ec8ac"
+    }
+  ]
 
   // Added as each lands, not before:
   //   (more D1)      — feed generator post index, settled counts
