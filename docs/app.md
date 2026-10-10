@@ -251,6 +251,26 @@ An app that works will be opened rarely, so opens are the wrong number. Measure
 outcomes: did sleep improve, did the person say they felt better. That rules out
 an ads model and points to a subscription.
 
+## The front page
+
+The web front page is the app's first experience, not a brochure: **paint your
+aura, one question at a time**, each step one screen.
+
+1. **Birthday** → the sun sign, painted at the edge of the field.
+2. **Birth time and place** → moon and rising, painted inside it. Skippable;
+   the birthplace is looked up for its coordinates and timezone, so the time is
+   read as it was lived, daylight saving included.
+3. **How are you, right now?** → one of the eight moods, painted as the centre.
+4. **This is you, painted** → how to read it, and that real days will paint
+   over the chart, outward.
+5. **Take it with you** → the app (coming soon) and, today, the painting as a
+   phone wallpaper. The Bluesky reading and table are a secondary link here.
+
+The chart is a starting palette, not a claim: signs map onto the mood wheel by
+element (`src/shared/aura/sign-palette.ts`), and the app's own readings replace
+it as history builds. Nothing typed is stored; only the place name leaves the
+page.
+
 ## What it means for this repo
 
 - **A native app** alongside the web app, for example `apps/mobile`. React Native

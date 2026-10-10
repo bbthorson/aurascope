@@ -1,43 +1,49 @@
-import { useEffect, useRef, useState } from 'react';
-import { MOODS, SAMPLE_WEEKS, token, type Mood } from '@aurascope/brand';
-import { HandleField } from './HandleField';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { MOODS, pigmentName, token, type Mood } from '@aurascope/brand';
+import { moonAndRising, sunSign } from '../../shared/astrology-utils';
+import { chartWeeks, SIGN_MOOD } from '../../shared/aura/sign-palette';
+import { searchPlaces, type Place } from '../lib/places';
+import { saveWallpaper } from '../lib/wallpaper';
 import { Orb } from './Orb';
 
-const TENSE: Mood = { angle: 135, strength: 0.85 };
+type Step = 'sun' | 'chart' | 'now' | 'explain' | 'take';
+const QUESTIONS: Step[] = ['sun', 'chart', 'now'];
 
-/** How much history the slider is showing, in words. */
-function historyLabel(days: number): string {
-  if (days < 2) return 'Day 1';
-  if (days < 14) return `${days} days`;
-  if (days < 60) return `${Math.round(days / 7)} weeks`;
-  return `${Math.round(days / 30)} months`;
-}
+/** A blank self, before anything is known: a large, faint centre. */
+const BLANK: Mood = { angle: 0, strength: 0 };
+
+const colourName = (m: Mood) => pigmentName(m.angle);
 
 /**
- * The front page: the landing page for the app.
+ * The front page: paint your aura, one question at a time.
  *
- * The product is a native app that reads how someone is from signals on their
- * phone and paints it as their wallpaper (docs/app.md). It is not out yet, so
- * the page says so, demonstrates the orb live, and keeps the one thing that
- * works today — a reading from public Bluesky posts — as the way to try it.
+ * Each step is one screen (100dvh, no scrolling) and adds a colour to the orb,
+ * the way a horoscope is built up: a birthday gives the sun, a birth time and
+ * place give the moon and rising, and how you are now gives the centre. Then
+ * the page explains what was painted and offers the app. The Bluesky side is
+ * a secondary link at the end. See docs/app.md.
  *
- * It sits on the canvas surface (`.surface-canvas`), the app's identity, while
- * the reading flow and the table are still on paper.
+ * Nothing typed here is stored or sent anywhere, except a place name, to look
+ * up its coordinates and timezone.
  */
-export function Home({
-  onStart,
-  onTable,
-}: {
-  onStart: (raw: string) => void;
-  onTable: () => void;
-}) {
+export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => void }) {
   const surface = useRef<HTMLDivElement>(null);
-  const [history, setHistory] = useState(90);
-  const [shifted, setShifted] = useState(false);
-  const [consistent, setConsistent] = useState(false);
+  const [step, setStep] = useState<Step>('sun');
 
-  // The browser chrome takes this page's ground while it is up, and gives the
-  // paper ground back when it goes.
+  const [birthday, setBirthday] = useState('');
+  const [sun, setSun] = useState<string>();
+
+  const [time, setTime] = useState('');
+  const [placeQuery, setPlaceQuery] = useState('');
+  const [places, setPlaces] = useState<Place[]>([]);
+  const [place, setPlace] = useState<Place>();
+  const [placeError, setPlaceError] = useState(false);
+  const [chart, setChart] = useState<{ moon: string; rising: string }>();
+
+  const [mood, setMood] = useState<(typeof MOODS)[number]>();
+  const [saving, setSaving] = useState(false);
+
+  // The browser chrome takes this page's ground while it is up.
   useEffect(() => {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     const el = surface.current;
@@ -49,263 +55,284 @@ export function Home({
     };
   }, []);
 
-  const weeks = consistent ? SAMPLE_WEEKS.consistent : SAMPLE_WEEKS.variable;
+  // Look the birthplace up as it is typed, cancelling the previous lookup.
+  useEffect(() => {
+    if (place && placeQuery === place.name) return;
+    const ctl = new AbortController();
+    const t = setTimeout(() => {
+      searchPlaces(placeQuery, ctl.signal)
+        .then((found) => {
+          setPlaces(found.slice(0, 4));
+          setPlaceError(false);
+        })
+        .catch((err) => {
+          if ((err as Error).name !== 'AbortError') setPlaceError(true);
+        });
+    }, 300);
+    return () => {
+      clearTimeout(t);
+      ctl.abort();
+    };
+  }, [placeQuery, place]);
+
+  // What the orb paints so far.
+  const painting = useMemo(() => {
+    if (!sun) return { history: 0, weeks: [] as Mood[], now: BLANK };
+    const weeks = chartWeeks(sun, chart?.moon, chart?.rising);
+    const now = mood ? { angle: mood.angle, strength: 0.85 } : SIGN_MOOD[sun];
+    return { history: chart ? 63 : 28, weeks, now };
+  }, [sun, chart, mood]);
+
+  const submitSun = (e: FormEvent) => {
+    e.preventDefault();
+    if (!birthday) return;
+    setSun(sunSign(birthday));
+    setStep('chart');
+  };
+
+  const submitChart = (e: FormEvent) => {
+    e.preventDefault();
+    if (!time || !place) return;
+    setChart(moonAndRising(birthday, time, place));
+    setStep('now');
+  };
+
+  const skipChart = () => {
+    setChart(undefined);
+    setStep('now');
+  };
+
+  const back = () => {
+    const order: Step[] = ['sun', 'chart', 'now', 'explain', 'take'];
+    setStep(order[Math.max(0, order.indexOf(step) - 1)]);
+  };
+
+  const save = async () => {
+    if (!surface.current) return;
+    setSaving(true);
+    try {
+      await saveWallpaper(surface.current, { ...painting, tilt: 0 });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const restart = () => {
+    setBirthday('');
+    setSun(undefined);
+    setTime('');
+    setPlaceQuery('');
+    setPlace(undefined);
+    setChart(undefined);
+    setMood(undefined);
+    setStep('sun');
+  };
+
+  const qIndex = QUESTIONS.indexOf(step);
 
   return (
-    <div className="surface-canvas lp" ref={surface}>
-      <header className="lp-wrap lp-nav">
-        <span className="lp-wordmark">Aurascope</span>
-        <nav className="lp-nav__links" aria-label="On this page">
-          <a href="#read">How to read it</a>
-          <a href="#how">How it works</a>
-          <a href="#try" className="btn btn--go">
-            Try it now
-          </a>
-        </nav>
+    <div className="surface-canvas st" ref={surface}>
+      <header className="st-head">
+        <span className="st-wordmark">Aurascope</span>
+        {step !== 'sun' ? (
+          <button type="button" className="linkish st-back" onClick={back}>
+            Back
+          </button>
+        ) : (
+          <span className="st-tag">The app you don’t open</span>
+        )}
+        <ol className="st-dots" aria-label="Progress">
+          {QUESTIONS.map((q, i) => (
+            <li
+              key={q}
+              className={i < qIndex || qIndex < 0 ? 'is-done' : i === qIndex ? 'is-on' : ''}
+              aria-current={i === qIndex ? 'step' : undefined}
+            >
+              <span className="st-sr">Step {i + 1}</span>
+            </li>
+          ))}
+        </ol>
       </header>
 
-      <main>
-        {/* ---- hero ---- */}
-        <section className="lp-wrap lp-hero">
-          <div className="lp-hero__text">
-            <span className="badge">In development · iPhone first</span>
-            <h1 className="lp-hero__title">
-              The app you <em>don’t</em> open.
-            </h1>
-            <p className="lp-lede">
-              Aurascope reads how you are from what’s already on your phone (sleep, movement, how
-              full your day is) and paints it as your wallpaper. No notifications. Nothing leaves your
-              phone.
-            </p>
-            <div className="lp-actions">
-              <a href="#try" className="btn btn--go">
-                Try a reading now
-              </a>
-              <a href="#read" className="linkish">
-                How to read the orb
-              </a>
-            </div>
-          </div>
+      <div className="st-canvas">
+        <Orb className="st-orb" history={painting.history} weeks={painting.weeks} now={painting.now} />
+      </div>
 
-          <figure className="lp-hero__orb">
-            <Orb
-              className="lp-orb"
-              history={history}
-              tilt={shifted ? 0.7 : 0}
-              weeks={weeks}
-              now={shifted ? TENSE : undefined}
-            />
-            <figcaption className="lp-controls">
-              <label className="lp-range">
-                <span>
-                  History: <b>{historyLabel(history)}</b>
-                </span>
+      <section className="st-panel" aria-live="polite">
+        {step === 'sun' && (
+          <form className="st-step" onSubmit={submitSun}>
+            <p className="st-eyebrow">1 of 3 · Your sun</p>
+            <h1 className="st-q">When’s your birthday?</h1>
+            <p className="st-hint">Your sun sign lays down the first colour, at the edge of your aura.</p>
+            <label className="st-label">
+              <span className="st-sr">Birthday</span>
+              <input
+                className="field"
+                type="date"
+                required
+                max={new Date().toISOString().slice(0, 10)}
+                value={birthday}
+                onChange={(e) => setBirthday(e.target.value)}
+              />
+            </label>
+            <button className="btn btn--go st-go" type="submit" disabled={!birthday}>
+              Paint it
+            </button>
+            <p className="st-fine">Nothing you enter here is stored.</p>
+          </form>
+        )}
+
+        {step === 'chart' && sun && (
+          <form className="st-step" onSubmit={submitChart}>
+            <p className="st-result">
+              Sun in {sun}: <b>{colourName(SIGN_MOOD[sun])}</b>, at the edge.
+            </p>
+            <p className="st-eyebrow">2 of 3 · Your moon and rising</p>
+            <h1 className="st-q">Where and when were you born?</h1>
+            <div className="st-row">
+              <label className="st-label st-label--time">
+                <span>Time</span>
+                <input className="field" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+              </label>
+              <label className="st-label st-label--place">
+                <span>Place</span>
                 <input
-                  type="range"
-                  min={1}
-                  max={120}
-                  value={history}
-                  onChange={(e) => setHistory(Number(e.target.value))}
+                  className="field"
+                  type="text"
+                  placeholder="City"
+                  autoComplete="off"
+                  value={placeQuery}
+                  onChange={(e) => {
+                    setPlaceQuery(e.target.value);
+                    setPlace(undefined);
+                  }}
                 />
               </label>
-              <div className="lp-toggles">
-                <button
-                  type="button"
-                  className={`btn${shifted ? ' is-on' : ''}`}
-                  aria-pressed={shifted}
-                  onClick={() => setShifted((v) => !v)}
-                >
-                  A mood shift
-                </button>
-                <button
-                  type="button"
-                  className={`btn${consistent ? ' is-on' : ''}`}
-                  aria-pressed={consistent}
-                  onClick={() => setConsistent((v) => !v)}
-                >
-                  A steady season
-                </button>
-              </div>
-              <span className="lp-note">A demo orb. Drag through a season.</span>
-            </figcaption>
-          </figure>
-        </section>
-
-        {/* ---- how to read it ---- */}
-        <section id="read" className="lp-wrap lp-section">
-          <h2 className="lp-h2">How to read it</h2>
-          <ul className="lp-read">
-            <li>
-              <Orb className="lp-orb lp-orb--mini" history={2} weeks={SAMPLE_WEEKS.consistent} />
-              <h3>The centre is you, now.</h3>
-              <p>
-                Its colour is your mood. Its size is how reactive you are: big when you’re new or
-                unsettled, small once you have a steady baseline.
-              </p>
-            </li>
-            <li>
-              <Orb className="lp-orb lp-orb--mini" history={90} weeks={SAMPLE_WEEKS.variable} />
-              <h3>The field is your history.</h3>
-              <p>
-                Further out is further back. An even colour means a consistent season; mixed colour
-                shows when things changed.
-              </p>
-            </li>
-            <li>
-              <Orb
-                className="lp-orb lp-orb--mini"
-                history={90}
-                tilt={0.7}
-                weeks={SAMPLE_WEEKS.consistent}
-                now={TENSE}
-              />
-              <h3>A tilt means something shifted.</h3>
-              <p>
-                When your mood moves, the disc tips and the paint churns. That’s your cue to align:
-                tell it how you actually are.
-              </p>
-            </li>
-          </ul>
-          <p className="lp-goal">
-            What you’re aiming for: <b>a small, solid centre and an even field.</b>
-          </p>
-        </section>
-
-        {/* ---- how it works ---- */}
-        <section id="how" className="lp-wrap lp-section">
-          <h2 className="lp-h2">It works in the background</h2>
-          <ol className="lp-steps">
-            <li>
-              <span className="lp-steps__no">1</span>
-              <h3>It reads</h3>
-              <p>
-                Sleep, heart rate, movement and your calendar, with your permission, on the phone.
-                Nothing is uploaded.
-              </p>
-            </li>
-            <li>
-              <span className="lp-steps__no">2</span>
-              <h3>It paints</h3>
-              <p>
-                Your wallpaper and widgets update every few hours, so you see your aura whenever you
-                pick up your phone.
-              </p>
-            </li>
-            <li>
-              <span className="lp-steps__no">3</span>
-              <h3>It suggests</h3>
-              <p>
-                One small suggestion on your lock screen when it would help: a quiet hour before a run
-                of meetings, something slow tonight.
-              </p>
-            </li>
-          </ol>
-        </section>
-
-        {/* ---- the palette ---- */}
-        <section className="lp-wrap lp-section">
-          <h2 className="lp-h2">Every mood has a pigment</h2>
-          <p className="lp-sub">
-            Two measures from the psychology of emotion, energy and pleasantness, choose the colour.
-            Strong moods paint full pigment; mild ones barely mark the canvas.
-          </p>
-          <ul className="lp-palette">
-            {MOODS.map((m) => (
-              <li key={m.name}>
-                <span
-                  className="lp-swatch"
-                  style={{ background: `var(--mood-${m.name.toLowerCase()})` }}
-                  aria-hidden="true"
-                />
-                {m.name}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* ---- astrology you can audit ---- */}
-        <section className="lp-wrap lp-section">
-          <h2 className="lp-h2">Astrology you can audit</h2>
-          <p className="lp-sub">Set how witchy the writing is. The numbers never change.</p>
-          <div className="lp-audit">
-            <figure className="lp-card">
-              <span className="spec">Plain</span>
-              <blockquote>You slept badly and today is busy. Go easy before noon.</blockquote>
-            </figure>
-            <figure className="lp-card">
-              <span className="spec">Mystic</span>
-              <blockquote>Saturn presses on a short night. Let the morning stay quiet.</blockquote>
-            </figure>
-            <figure className="lp-card lp-card--plain">
-              <span className="spec">How we know · example</span>
-              <ul>
-                <li>5h 40m sleep, below your usual</li>
-                <li>Resting heart rate up this morning</li>
-                <li>Four meetings after 1pm</li>
+            </div>
+            {!place && places.length > 0 && (
+              <ul className="st-places" aria-label="Matching places">
+                {places.map((p) => (
+                  <li key={`${p.lat},${p.lon}`}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPlace(p);
+                        setPlaceQuery(p.name);
+                        setPlaces([]);
+                      }}
+                    >
+                      {p.name} <span>{p.detail}</span>
+                    </button>
+                  </li>
+                ))}
               </ul>
-            </figure>
-          </div>
-        </section>
-
-        {/* ---- what it won't do ---- */}
-        <section className="lp-wrap lp-section">
-          <h2 className="lp-h2">What it won’t do</h2>
-          <ul className="lp-promises">
-            <li>
-              <h3>Notify you</h3>
-              <p>Ever. It lives on your lock screen, not in your face.</p>
-            </li>
-            <li>
-              <h3>Upload you</h3>
-              <p>
-                Readings are made on the phone. Sharing anything is opt-in, and only what you choose to
-                say.
-              </p>
-            </li>
-            <li>
-              <h3>Diagnose you</h3>
-              <p>It’s a reading, not a medical device. It tells you what it noticed, and why.</p>
-            </li>
-          </ul>
-        </section>
-
-        {/* ---- the postcard ---- */}
-        <section className="lp-wrap lp-section lp-postcard">
-          <figure className="lp-postcard__card">
-            <Orb className="lp-orb lp-orb--card" history={35} tilt={0.3} weeks={SAMPLE_WEEKS.variable} weave />
-            <span className="lp-postcard__month">October</span>
-          </figure>
-          <div className="lp-postcard__text">
-            <h2 className="lp-h2">Your month, in the mail</h2>
-            <p>
-              An optional extra: each month, your orb painted onto a postcard and sent to you, or to
-              someone you love.
-            </p>
-          </div>
-        </section>
-
-        {/* ---- try it now ---- */}
-        <section id="try" className="lp-wrap lp-section lp-try">
-          <h2 className="lp-h2">Can’t wait? Read your Bluesky aura.</h2>
-          <p className="lp-sub">
-            Until the app is out, Aurascope can read your public Bluesky posts and build you a feed from
-            what you ask for.
-          </p>
-          <HandleField onSubmit={onStart} label="Your Bluesky handle" cta="Get my reading" />
-          <p className="lp-note">
-            Or{' '}
-            <button type="button" className="linkish" onClick={onTable}>
-              browse the table
+            )}
+            {placeError && <p className="st-fine">Couldn’t look places up just now. You can skip this step.</p>}
+            <button className="btn btn--go st-go" type="submit" disabled={!time || !place}>
+              Add them
             </button>
-            , no handle needed.
-          </p>
-        </section>
-      </main>
+            <button type="button" className="linkish st-skip" onClick={skipChart}>
+              Don’t know your birth time? Skip this
+            </button>
+          </form>
+        )}
 
-      <footer className="lp-wrap lp-foot">
-        <span>Aurascope · aura.scope.cards</span>
-        <span>Built on Bluesky’s open protocol</span>
-      </footer>
+        {step === 'now' && sun && (
+          <div className="st-step">
+            {chart ? (
+              <p className="st-result">
+                Moon in {chart.moon}: <b>{colourName(SIGN_MOOD[chart.moon])}</b>. {chart.rising} rising:{' '}
+                <b>{colourName(SIGN_MOOD[chart.rising])}</b>, closest to you.
+              </p>
+            ) : (
+              <p className="st-result">Your sun paints the whole field for now.</p>
+            )}
+            <p className="st-eyebrow">3 of 3 · Your centre</p>
+            <h1 className="st-q">And how are you, right now?</h1>
+            <ul className="st-moods">
+              {MOODS.map((m) => (
+                <li key={m.name}>
+                  <button
+                    type="button"
+                    aria-pressed={mood?.name === m.name}
+                    className={mood?.name === m.name ? 'is-on' : ''}
+                    onClick={() => setMood(m)}
+                  >
+                    <span className="st-swatch" style={{ background: `var(--mood-${m.name.toLowerCase()})` }} />
+                    {m.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button className="btn btn--go st-go" type="button" disabled={!mood} onClick={() => setStep('explain')}>
+              Finish the painting
+            </button>
+          </div>
+        )}
+
+        {step === 'explain' && sun && (
+          <div className="st-step">
+            <p className="st-eyebrow">Your aura</p>
+            <h1 className="st-q">This is you, painted.</h1>
+            <ul className="st-legend">
+              <li>
+                <b>The centre is you, today.</b> {mood?.name}, in {mood?.pigment}. Its size is how reactive
+                you are: it starts big and settles as the app learns your baseline.
+              </li>
+              <li>
+                <b>The field is your chart.</b>{' '}
+                {chart
+                  ? `${chart.rising} rising inside, your ${chart.moon} moon around it, your ${sun} sun at the edge.`
+                  : `Your ${sun} sun, for now.`}
+              </li>
+              <li>
+                <b>Then your days take over.</b> The app reads sleep, movement and how full your day is,
+                and paints over your chart, outward, a little each day. A steady season makes an even
+                field; a shift tilts it.
+              </li>
+            </ul>
+            <button className="btn btn--go st-go" type="button" onClick={() => setStep('take')}>
+              Take it with you
+            </button>
+          </div>
+        )}
+
+        {step === 'take' && (
+          <div className="st-step">
+            <p className="st-eyebrow">The app you don’t open</p>
+            <h1 className="st-q">Take it with you.</h1>
+            <p className="st-hint">
+              Aurascope lives on your lock screen and never sends a notification. It’s in development for
+              iPhone.
+            </p>
+            <div className="st-actions">
+              <button className="btn btn--go st-go" type="button" disabled aria-describedby="st-soon">
+                Download for iPhone
+              </button>
+              <span id="st-soon" className="st-fine">
+                Coming soon
+              </span>
+              <button className="btn st-go" type="button" onClick={save} disabled={saving}>
+                {saving ? 'Painting…' : 'Save this as a wallpaper'}
+              </button>
+            </div>
+            <p className="st-fine">
+              It’s also a calmer way to read Bluesky.{' '}
+              <button type="button" className="linkish" onClick={onRead}>
+                Read your Bluesky aura
+              </button>{' '}
+              or{' '}
+              <button type="button" className="linkish" onClick={onTable}>
+                browse the table
+              </button>
+              .
+            </p>
+            <button type="button" className="linkish st-skip" onClick={restart}>
+              Start again
+            </button>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

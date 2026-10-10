@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mix, moodAt, moodColor, parseHex, reactivity, SAMPLE_WEEKS, type RGB } from './orb';
+import { mix, moodAt, moodColor, nearestMood, pigmentName, parseHex, reactivity, SAMPLE_WEEKS, type RGB } from './orb';
 
 // Two-colour palette for arithmetic that is easy to check by hand.
 const RED: RGB = [255, 0, 0];
@@ -64,4 +64,18 @@ it('parses short and long hex', () => {
 it('ships two sample histories of twelve weeks', () => {
   expect(SAMPLE_WEEKS.variable).toHaveLength(12);
   expect(SAMPLE_WEEKS.consistent).toHaveLength(12);
+});
+
+it('names the nearest pigment for any angle', () => {
+  expect(nearestMood(0).name).toBe('Content');
+  expect(nearestMood(80).pigment).toBe('cadmium orange');
+  expect(nearestMood(350).name).toBe('Content');
+  expect(nearestMood(-45).name).toBe('Calm');
+});
+
+it('names in-between colours as a mix', () => {
+  expect(pigmentName(315)).toBe('cerulean');
+  expect(pigmentName(295)).toBe('cerulean with grey-violet');
+  expect(pigmentName(348)).toBe('sap green');
+  expect(pigmentName(20)).toBe('sap green with cadmium yellow');
 });

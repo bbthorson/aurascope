@@ -39,10 +39,11 @@ and [study 02 — the table](docs/interface-study-02.html). Open them in a brows
 - **AT Protocol** — the user's own PDS is the database; no app-owned user store
 - **`@aurascope/brand`** — the visual identity as an importable package
 
-Three surfaces, three paths — `/` is the landing page for the app (on the new
-canvas identity, with a live painted orb) and takes the one field, `/read` runs
-the flow, `/table` is the reading room and needs no handle. The flow and the
-table are still on the paper identity.
+Three surfaces, three paths — `/` paints your aura one question at a time
+(birthday, then birth time and place, then how you are now) and ends on the app,
+on the new canvas identity; `/read` is the Bluesky reading; `/table` is the
+reading room and needs no handle. The Bluesky surfaces are still on the paper
+identity, and reachable from the front page's last step.
 
 ```
 src/
@@ -130,7 +131,9 @@ that one binding are the whole configuration surface.
 | | |
 |---|---|
 | SPA on Workers Assets | ✅ |
-| The landing page — the app, a live painted orb, and the handle field | ✅ at `/`, on the canvas surface |
+| The front page — paint your aura from your chart and your mood, then the app | ✅ at `/`, on the canvas surface |
+| Sun, moon and rising from a birth date, time and place | ✅ real ephemeris; birthplace timezone from Open-Meteo's geocoder |
+| Saving your painted aura as a phone wallpaper | ✅ a 1179×2556 PNG, painted in the browser |
 | Onboarding: handle → reading → two dials → the ask | ✅ at `/read`, declared beats observed |
 | The aura mark — the ranking printed as overprinted halftone plates | ✅ on the reading, the dials and the ask |
 | `app.bsky.feed.describeFeedGenerator` | ✅ |

@@ -22,15 +22,35 @@ export type Mood = { angle: number; strength: number };
 
 /** The eight anchors, in the same order as MOOD_TOKENS. */
 export const MOODS = [
-  { name: 'Content', angle: 0 },
-  { name: 'Joyful', angle: 45 },
-  { name: 'Energised', angle: 90 },
-  { name: 'Tense', angle: 135 },
-  { name: 'Upset', angle: 180 },
-  { name: 'Low', angle: 225 },
-  { name: 'Tired', angle: 270 },
-  { name: 'Calm', angle: 315 },
+  { name: 'Content', angle: 0, pigment: 'sap green' },
+  { name: 'Joyful', angle: 45, pigment: 'cadmium yellow' },
+  { name: 'Energised', angle: 90, pigment: 'cadmium orange' },
+  { name: 'Tense', angle: 135, pigment: 'vermilion' },
+  { name: 'Upset', angle: 180, pigment: 'crimson' },
+  { name: 'Low', angle: 225, pigment: 'ultramarine' },
+  { name: 'Tired', angle: 270, pigment: 'grey-violet' },
+  { name: 'Calm', angle: 315, pigment: 'cerulean' },
 ] as const;
+
+/** The anchor nearest an angle, for naming a colour in words. */
+export function nearestMood(angle: number): (typeof MOODS)[number] {
+  const a = ((angle % 360) + 360) % 360;
+  return MOODS[Math.round(a / 45) % MOODS.length];
+}
+
+/**
+ * A colour in words: the pigment when the angle is close to one, otherwise the
+ * nearer pigment "with" the other, so two nearby colours never share a name.
+ */
+export function pigmentName(angle: number): string {
+  const a = ((angle % 360) + 360) % 360;
+  const step = 360 / MOODS.length;
+  const near = nearestMood(a);
+  const off = a - near.angle - (a - near.angle > 180 ? 360 : a - near.angle < -180 ? -360 : 0);
+  if (Math.abs(off) <= 12) return near.pigment;
+  const other = nearestMood(near.angle + Math.sign(off) * step);
+  return `${near.pigment} with ${other.pigment}`;
+}
 
 export function parseHex(hex: string): RGB {
   const h = hex.trim().replace('#', '');
@@ -108,6 +128,10 @@ export type OrbOptions = {
   seed?: number;
   /** Paint the canvas weave under the orb. Default true. */
   weave?: boolean;
+  /** Paint at this size instead of the canvas's CSS box, at 1:1 (an export). */
+  size?: { width: number; height: number };
+  /** Where the orb sits vertically, as a fraction of the height. Default 0.5. */
+  centerY?: number;
 };
 
 /**
@@ -116,10 +140,10 @@ export type OrbOptions = {
  * element, so a scoped surface (`.surface-canvas`) is honoured.
  */
 export function paintOrb(canvas: HTMLCanvasElement, opts: OrbOptions): void {
-  const W = canvas.clientWidth;
-  const H = canvas.clientHeight;
+  const W = opts.size?.width ?? canvas.clientWidth;
+  const H = opts.size?.height ?? canvas.clientHeight;
   if (!W || !H) return;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const dpr = opts.size ? 1 : Math.min(2, window.devicePixelRatio || 1);
   canvas.width = Math.round(W * dpr);
   canvas.height = Math.round(H * dpr);
   const ctx = canvas.getContext('2d');
@@ -207,7 +231,7 @@ export function paintOrb(canvas: HTMLCanvasElement, opts: OrbOptions): void {
   // Scaled so the longest stroke at full reach still lands inside the box.
   const k = radius / 255;
   const cx = W / 2;
-  const cy = H / 2;
+  const cy = H * (opts.centerY ?? 0.5);
   const R = reactivity(history) * radius * (200 / 255);
   // The field grows outward as history accumulates.
   const reach = (10 + 175 * Math.min(1, history / 75)) * k;

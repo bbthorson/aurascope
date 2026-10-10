@@ -47,6 +47,8 @@ export {
   paintOrb,
   moodColor,
   moodAt,
+  nearestMood,
+  pigmentName,
   reactivity,
   MOODS,
   SAMPLE_WEEKS,
