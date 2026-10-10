@@ -40,3 +40,22 @@ export function chartWeeks(sun: string, moon?: string, rising?: string): Mood[] 
   if (!moon || !rising) return Array.from({ length: 9 }, () => s);
   return [SIGN_MOOD[rising], SIGN_MOOD[rising], SIGN_MOOD[rising], SIGN_MOOD[moon], SIGN_MOOD[moon], SIGN_MOOD[moon], s, s, s];
 }
+
+/**
+ * How far the world has pulled someone off their chart, 0 (aligned) to 1
+ * (the opposite side of the wheel): the distance from how they are now to the
+ * nearest colour in their natural palette.
+ */
+export function drift(now: Mood, palette: readonly Mood[]): number {
+  if (!palette.length) return 0;
+  const gap = (a: number, b: number) => {
+    const d = Math.abs((((a - b) % 360) + 360) % 360);
+    return Math.min(d, 360 - d);
+  };
+  return Math.min(...palette.map((m) => gap(now.angle, m.angle))) / 180;
+}
+
+/** How far the painting tips for a given drift: flat when aligned, never fully on edge. */
+export function tiltFor(d: number): number {
+  return Math.min(0.85, Math.max(0, d) * 1.4);
+}

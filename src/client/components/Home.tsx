@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { MOODS, pigmentName, token, type Mood } from '@aurascope/brand';
 import { moonAndRising, sunSign } from '../../shared/astrology-utils';
-import { chartWeeks, SIGN_MOOD } from '../../shared/aura/sign-palette';
+import { chartWeeks, drift, SIGN_MOOD, tiltFor } from '../../shared/aura/sign-palette';
 import { searchPlaces, type Place } from '../lib/places';
 import { saveWallpaper } from '../lib/wallpaper';
 import { Orb } from './Orb';
@@ -18,10 +18,11 @@ const colourName = (m: Mood) => pigmentName(m.angle);
  * The front page: paint your aura, one question at a time.
  *
  * Each step is one screen (100dvh, no scrolling) and adds a colour to the orb,
- * the way a horoscope is built up: a birthday gives the sun, a birth time and
- * place give the moon and rising, and how you are now gives the centre. Then
- * the page explains what was painted and offers the app. The Bluesky side is
- * a secondary link at the end. See docs/app.md.
+ * the way a horoscope is built up. The chart (sun, then moon and rising) is
+ * your natural palette: you, aligned. How you are right now is the centre, and
+ * the distance between the two is how far the world has pulled you off it,
+ * drawn as tilt. Then the page explains that, and offers the app as the way
+ * back. The Bluesky side is a secondary link at the end. See docs/app.md.
  *
  * Nothing typed here is stored or sent anywhere, except a place name, to look
  * up its coordinates and timezone.
@@ -75,13 +76,24 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
     };
   }, [placeQuery, place]);
 
-  // What the orb paints so far.
+  // Your natural palette: the signs you have given so far.
+  const palette = useMemo(
+    () => (sun ? [SIGN_MOOD[sun], ...(chart ? [SIGN_MOOD[chart.moon], SIGN_MOOD[chart.rising]] : [])] : []),
+    [sun, chart],
+  );
+  // How far how you are now sits from that palette.
+  const offset = mood ? drift({ angle: mood.angle, strength: 1 }, palette) : 0;
+
+  // What the orb paints so far. The world's pull is drawn as tilt.
   const painting = useMemo(() => {
-    if (!sun) return { history: 0, weeks: [] as Mood[], now: BLANK };
+    if (!sun) return { history: 0, tilt: 0, weeks: [] as Mood[], now: BLANK };
     const weeks = chartWeeks(sun, chart?.moon, chart?.rising);
     const now = mood ? { angle: mood.angle, strength: 0.85 } : SIGN_MOOD[sun];
-    return { history: chart ? 63 : 28, weeks, now };
-  }, [sun, chart, mood]);
+    return { history: chart ? 63 : 28, tilt: tiltFor(offset), weeks, now };
+  }, [sun, chart, mood, offset]);
+
+  const aligned = offset < 0.12;
+  const howFar = offset < 0.3 ? 'a little away from' : offset < 0.6 ? 'well away from' : 'a long way from';
 
   const submitSun = (e: FormEvent) => {
     e.preventDefault();
@@ -111,7 +123,7 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
     if (!surface.current) return;
     setSaving(true);
     try {
-      await saveWallpaper(surface.current, { ...painting, tilt: 0 });
+      await saveWallpaper(surface.current, painting);
     } finally {
       setSaving(false);
     }
@@ -155,7 +167,13 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
       </header>
 
       <div className="st-canvas">
-        <Orb className="st-orb" history={painting.history} weeks={painting.weeks} now={painting.now} />
+        <Orb
+          className="st-orb"
+          history={painting.history}
+          tilt={painting.tilt}
+          weeks={painting.weeks}
+          now={painting.now}
+        />
       </div>
 
       <section className="st-panel" aria-live="polite">
@@ -163,7 +181,7 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
           <form className="st-step" onSubmit={submitSun}>
             <p className="st-eyebrow">1 of 3 · Your sun</p>
             <h1 className="st-q">When’s your birthday?</h1>
-            <p className="st-hint">Your sun sign lays down the first colour, at the edge of your aura.</p>
+            <p className="st-hint">Your chart is your natural palette: you, when you’re aligned. Your sun is its first colour.</p>
             <label className="st-label">
               <span className="st-sr">Birthday</span>
               <input
@@ -189,6 +207,7 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
             </p>
             <p className="st-eyebrow">2 of 3 · Your moon and rising</p>
             <h1 className="st-q">Where and when were you born?</h1>
+            <p className="st-hint">Your moon and rising fill in the rest of your palette.</p>
             <div className="st-row">
               <label className="st-label st-label--time">
                 <span>Time</span>
@@ -249,6 +268,7 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
             )}
             <p className="st-eyebrow">3 of 3 · Your centre</p>
             <h1 className="st-q">And how are you, right now?</h1>
+            <p className="st-hint">Feeds, news and full days pull everyone off-centre. Let’s see how far.</p>
             <ul className="st-moods">
               {MOODS.map((m) => (
                 <li key={m.name}>
@@ -270,25 +290,27 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
           </div>
         )}
 
-        {step === 'explain' && sun && (
+        {step === 'explain' && sun && mood && (
           <div className="st-step">
             <p className="st-eyebrow">Your aura</p>
-            <h1 className="st-q">This is you, painted.</h1>
+            <h1 className="st-q">{aligned ? 'You’re close to aligned.' : 'The world has pulled you off-centre.'}</h1>
             <ul className="st-legend">
               <li>
-                <b>The centre is you, today.</b> {mood?.name}, in {mood?.pigment}. Its size is how reactive
-                you are: it starts big and settles as the app learns your baseline.
-              </li>
-              <li>
-                <b>The field is your chart.</b>{' '}
+                <b>The field is you, aligned.</b>{' '}
                 {chart
-                  ? `${chart.rising} rising inside, your ${chart.moon} moon around it, your ${sun} sun at the edge.`
-                  : `Your ${sun} sun, for now.`}
+                  ? `Your ${sun} sun at the edge, your ${chart.moon} moon, ${chart.rising} rising closest in: your natural palette.`
+                  : `Your ${sun} sun: the start of your natural palette.`}
               </li>
               <li>
-                <b>Then your days take over.</b> The app reads sleep, movement and how full your day is,
-                and paints over your chart, outward, a little each day. A steady season makes an even
-                field; a shift tilts it.
+                <b>The centre is you, today:</b> {mood.name.toLowerCase()}, in {mood.pigment}.{' '}
+                {aligned
+                  ? 'That’s one of your own colours, so the painting sits flat.'
+                  : `That’s ${howFar} from your own colours, so the painting tilts and the paint churns.`}
+              </li>
+              <li>
+                <b>Aurascope helps you realign.</b> It reads sleep, movement and how full your days are,
+                notices when the noise is pulling you off, and nudges you back, quietly, from your lock
+                screen.
               </li>
             </ul>
             <button className="btn btn--go st-go" type="button" onClick={() => setStep('take')}>
@@ -302,8 +324,8 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
             <p className="st-eyebrow">The app you don’t open</p>
             <h1 className="st-q">Take it with you.</h1>
             <p className="st-hint">
-              Aurascope lives on your lock screen and never sends a notification. It’s in development for
-              iPhone.
+              The world is loud. Aurascope helps you get back to your own colours, from your lock screen,
+              without a single notification. It’s in development for iPhone.
             </p>
             <div className="st-actions">
               <button className="btn btn--go st-go" type="button" disabled aria-describedby="st-soon">

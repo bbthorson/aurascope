@@ -266,10 +266,17 @@ aura, one question at a time**, each step one screen.
 5. **Take it with you** → the app (coming soon) and, today, the painting as a
    phone wallpaper. The Bluesky reading and table are a secondary link here.
 
-The chart is a starting palette, not a claim: signs map onto the mood wheel by
-element (`src/shared/aura/sign-palette.ts`), and the app's own readings replace
-it as history builds. Nothing typed is stored; only the place name leaves the
-page.
+**What the chart is for.** The chart is your natural palette: you, aligned.
+How you are right now is compared with it, and the gap is how far the world
+(feeds, news, full days) has pulled you off it. The page draws that gap as tilt:
+close to one of your own colours and the painting sits flat; far from them and
+it tips and churns. The pitch follows: the world is loud, and Aurascope helps you
+get back to your own colours. The comparison is `drift()` in
+`src/shared/aura/sign-palette.ts`.
+
+Signs map onto the mood wheel by element (same file); it is a starting palette
+for the comparison, not an astrological standard. Nothing typed is stored; only
+the place name leaves the page.
 
 ## What it means for this repo
 
