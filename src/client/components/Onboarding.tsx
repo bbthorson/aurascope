@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { OAuthSession } from '@atproto/oauth-client-browser';
 import { Sheet } from './Sheet';
 import { HandleField } from './HandleField';
 import { Dial } from './Dial';
@@ -14,13 +13,15 @@ import { PLANET_LABEL } from '../../shared/aura/supply-demand';
 import { auraBands } from '../../shared/aura/figure';
 import { SERVICE_DID } from '../../shared/bluesky/feeds';
 import {
-  initOAuth,
+  getUser,
   signIn,
   signOut,
+  takeAuthError,
   publishNeedRecord,
   deleteNeedRecord,
   type PublishedRecordMeta,
-} from '../atp-oauth';
+  type User,
+} from '../lib/auth';
 
 /**
  * The first ten minutes.
@@ -66,21 +67,16 @@ export function Onboarding({
   const [copied, setCopied] = useState<string | null>(null);
 
   // ATProto OAuth state
-  const [session, setSession] = useState<OAuthSession | null>(null);
+  const [session, setSession] = useState<User | null>(null);
   const [publishing, setPublishing] = useState(false);
   const [publishedMeta, setPublishedMeta] = useState<PublishedRecordMeta | null>(null);
   const [publishStatus, setPublishStatus] = useState<string | null>(null);
   const [publishError, setPublishError] = useState<string | null>(null);
 
   useEffect(() => {
-    initOAuth().then((activeSession) => {
-      if (activeSession) {
-        setSession(activeSession);
-      }
-      if (window.location.pathname.startsWith('/oauth/callback')) {
-        window.history.replaceState(null, '', '/read');
-      }
-    });
+    const failed = takeAuthError();
+    if (failed) setPublishError(failed.message);
+    getUser().then(setSession);
   }, []);
 
   const run = useCallback(
@@ -167,7 +163,7 @@ export function Onboarding({
     setPublishing(true);
     setPublishError(null);
     try {
-      const meta = await publishNeedRecord(record, session);
+      const meta = await publishNeedRecord(record);
       setPublishedMeta(meta);
       setPublishStatus('Record active on your personal repo');
     } catch (err: unknown) {
@@ -182,7 +178,7 @@ export function Onboarding({
     setPublishing(true);
     setPublishError(null);
     try {
-      await deleteNeedRecord(session);
+      await deleteNeedRecord();
       setPublishedMeta(null);
       setPublishStatus('Need record removed from your repository.');
     } catch (err: unknown) {
@@ -520,7 +516,7 @@ export function Onboarding({
                       <div className="publish__status">
                         <div className="publish__status-line">
                           <span>
-                            Connected as <b>@{session.sub}</b>
+                            Connected as <b>@{session.handle ?? session.did}</b>
                           </span>
                           <button className="linkish spec" onClick={handleSignOut}>
                             Disconnect

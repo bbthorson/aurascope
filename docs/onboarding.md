@@ -241,7 +241,7 @@ find that out.
    person **needs** is not ours to publish about anyone who has not opted in.
 6. **The OAuth round trip will eat the tuning if we let it.** The redirect leaves
    our origin; the tuned aura has to be persisted before the jump and restored on
-   return, alongside the PKCE state in `atp-oauth.ts`. If this breaks, the flow
+   return, alongside the sign-in redirect (`lib/auth.ts`). If this breaks, the flow
    destroys its own value at the last step.
 7. **The creator side is a second onboarding** and is not designed. It is
    probably much smaller — a page and a query — but it should not be assumed into

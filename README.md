@@ -50,18 +50,20 @@ identity, and reachable from the front page's last step.
 src/
   client/              the SPA
     components/        one file per surface or piece of one (Home, Onboarding, Table, …)
-    hooks/  lib/       routing, feed loading, the reading, the OAuth session
+    hooks/  lib/       routing, feed loading, the reading, sign-in, birthplaces, wallpaper
     styles/            arrangement only — app.css (layout, the table),
                        controls.css, home.css (/), flow.css (/read)
-  worker/              Hono: XRPC, did:web, OAuth client metadata, image relay
-    routes/  lib/
+  worker/              Hono: XRPC, did:web, sign-in (@bbthorson/atproto-cf-auth,
+    routes/  lib/      D1 sessions), image relay
   shared/              code both sides use
-    aura/              the aura model — need, observe, figure, saturation, ask
+    aura/              the aura model — need, observe, figure, saturation, ask,
+                       and the sign palette the front page paints from
     bluesky/           appview types, mapping, the sign feeds
     feed-builder.ts    astrology-utils.ts, zodiac-vectors.ts, constants.ts, …
 packages/
-  brand/               @aurascope/brand — tokens, paper primitives, controls,
-                       deckle, halftone, the aura halo
+  brand/               @aurascope/brand — tokens (paper and the canvas surface),
+                       primitives, controls, the mood palette, and the cards
+                       that paint an aura (Classical, Ambient wave)
 lexicons/              cards.scope.aura.* — our AT Protocol record schemas
 docs/                  the design record (table above)
 ```
@@ -124,8 +126,16 @@ namespace, since the id in that file is a resource in this one:
 wrangler kv namespace create RATE_LIMIT
 ```
 
-There are still no secrets and no build-time environment. The two `vars` and
-that one binding are the whole configuration surface.
+Sign-in adds a D1 database (`DB`, provisioned on deploy) and one secret, the
+key that seals sessions — 32 or more random characters, and changing it signs
+everyone out:
+
+```bash
+wrangler secret put SESSION_SECRET
+```
+
+For local development put the same in `.dev.vars` (`SESSION_SECRET=…`), or the
+session endpoints throw. There is still no build-time environment.
 
 ### What is live, and what is not
 
@@ -145,7 +155,7 @@ that one binding are the whole configuration surface.
 | `did:web` document, OAuth client metadata | ✅ |
 | Image relay for halftoning | ✅ allowlisted to the Bluesky CDNs |
 | Reading real Bluesky data | ✅ unauthenticated, public appview |
-| Signing in, and publishing the tuned `need` | ✅ OAuth wired with browser client, writing `cards.scope.aura.need` to user PDS |
+| Signing in, and publishing the tuned `need` | ✅ server-side sign-in (`SESSION_SECRET` + D1), writing `cards.scope.aura.need` to user PDS |
 | Pinning `my-aura` and broadcasting asks to mutuals | ✅ 1-click deep links to Bluesky feed generator and compose intent |
 | Sign feeds visible **inside Bluesky** | ❌ needs the `app.bsky.feed.generator` records published |
 | Sorting a finite hand of real cards | ❌ the calibration step; `docs/onboarding.md` open #3 |

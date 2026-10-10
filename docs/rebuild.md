@@ -92,7 +92,7 @@ client-only and lives in `src/client/`.)
   already `cards.scope.aura.*`, matching the domain. User data lives in the
   user's own PDS. This is the most valuable thing in the repo.
 - `src/lib/astrology-utils.ts` — real ephemeris via `astronomy-engine`, tested.
-- `src/lib/atp-oauth.ts` + the OAuth callback and `client-metadata.json` route.
+- the OAuth callback and `client-metadata.json` route (now `/auth/*` via @bbthorson/atproto-cf-auth).
 - `src/app/xrpc/*` and `feed-builder.ts` — port to Hono nearly verbatim.
 - `src/lib/zodiac-vectors.ts`, `vibe.ts`, `constants.ts` — the vibe vector model.
 - The `heuristicScore` single-pass regex work in `feed-manager.ts`.
