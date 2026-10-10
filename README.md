@@ -39,20 +39,53 @@ Three surfaces, three paths — `/` explains the product and takes the one field
 
 ```
 src/
-  client/     the SPA
-  worker/     Hono: XRPC, did:web, OAuth client metadata
-  shared/     code both sides use — feed builder, astrology, the aura model
+  client/              the SPA
+    components/        one file per surface or piece of one (Home, Onboarding, Table, …)
+    hooks/  lib/       routing, feed loading, the reading, the OAuth session
+    styles/            arrangement only — app.css (layout, the table),
+                       controls.css, home.css (/), flow.css (/read)
+  worker/              Hono: XRPC, did:web, OAuth client metadata, image relay
+    routes/  lib/
+  shared/              code both sides use
+    aura/              the aura model — need, observe, figure, saturation, ask
+    bluesky/           appview types, mapping, the sign feeds
+    feed-builder.ts    astrology-utils.ts, zodiac-vectors.ts, constants.ts, …
 packages/
-  brand/      stock, inks, type, paper primitives, halftone
-lexicons/     cards.scope.aura.* — our AT Protocol record schemas
+  brand/               @aurascope/brand — tokens, paper primitives, controls,
+                       deckle, halftone, the aura halo
+lexicons/              cards.scope.aura.* — our AT Protocol record schemas
+docs/                  the design record (table above)
 ```
+
+Kept on purpose but not yet wired in: `src/shared/lexicon-client.ts` (read and
+write helpers for the `vibeVector`, `horoscope`, `grimoire`, `vocabulary` and
+`classification` records) and `src/shared/vibe.ts` (the old five-planet vibe
+vector). They survived the teardown deliberately — see
+[`docs/rebuild.md`](docs/rebuild.md) — and `docs/aura-schema.md` covers how
+`vibeVector` gives way to `need`.
+
+## The design system
+
+Every visual value comes from **`@aurascope/brand`** — colours, the type and
+spacing scales, the controls. The app's stylesheets only arrange what the brand
+provides. Two rules are worth knowing before touching CSS:
+
+- **No literal values in app CSS.** Colours are tokens; font sizes are
+  `var(--text-*)`; on-grid spacing is `var(--space-*)`. If the size you need
+  isn't on the scale, add a step to `packages/brand/src/css/tokens.css`.
+- **Controls are material, so they live in the brand.** A new button or field
+  variant that isn't specific to one surface goes in `paper.css`.
+
+Both are enforced by tests (`npm test`), not review. The reasoning is in
+[`docs/brand.md`](docs/brand.md); the API is in
+[`packages/brand/README.md`](packages/brand/README.md).
 
 ## Run it
 
 ```bash
 npm install
 npm run dev        # SPA + worker on one origin
-npm test           # 122 tests
+npm test           # 132 tests, including the design-system checks
 npm run typecheck
 npm run preview    # build, then serve through wrangler
 ```

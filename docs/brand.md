@@ -50,11 +50,41 @@ from SVG turbulence and canvas. Nothing is downloaded. This is the rule from
 [`texture.md`](texture.md), and enforcing it at the package boundary is what
 keeps it true: there is nowhere to put a JPEG.
 
-**Layout.** `paper.css` gives you `.sheet`, `.grain`, `.printed` and the
-controls. It does not give you `.rail` or `.card__foot` — those are the app's,
-in `src/client/styles/app.css`. The brand describes *material*; the app
-describes *arrangement*. Keeping the line there is what lets a marketing page
-use the identity without inheriting a client's IA.
+**Layout.** `paper.css` gives you `.sheet`, `.grain`, `.printed`, the sheet
+primitives (`.broadsheet`, `.card-sheet`, `.callout`, `.badge`, `.folio`) and
+the controls (`.btn`, `.btn--go`, `.linkish`, `.field`). It does not give you
+`.rail` or `.card__foot` — those are the app's, in `src/client/styles/`. The
+brand describes *material*; the app describes *arrangement*. Keeping the line
+there is what lets a marketing page use the identity without inheriting a
+client's IA.
+
+A control is material, not arrangement: a button looks the same wherever it is
+put. So when the app grows a control that is not specific to one surface — the
+inked primary button, the link-button, the text field all started in the app —
+it moves into `paper.css`, and the app keeps only where it sits.
+
+## The scale, and what holds it
+
+Type and spacing are scales, not suggestions. `--space-1` … `--space-16` is a
+4px grid; the type scale runs `--text-2xs` (9px, stamps) to `--text-display`
+(the masthead), with semantic in-between steps — `--text-caption`,
+`--text-note`, `--text-lead`, `--text-figure`, `--text-title` — where the
+design genuinely uses a size the plain steps miss. A size that is not on the
+scale is a size the system does not have: add a step, don't write a pixel value.
+
+Spacing that is optical rather than rhythmic — `12px 16px 11px` on a button, which
+sits the caps on the visual centre — stays a literal. It is not a step anyone
+should reuse.
+
+The rules are enforced by tests rather than by review:
+
+| Test | Holds |
+|---|---|
+| `packages/brand/src/tokens.test.ts` | `tokens.ts` names exactly the tokens `tokens.css` defines; the night stock, which CSS forces us to write twice, is written identically both times |
+| `src/client/styles/design-system.test.ts` | app CSS has no hex colours, no colour functions outside shadows, no off-scale font sizes, no typefaces but the brand's; every `var(--x)` read is defined somewhere; the web manifest's colours equal `--ground` |
+
+The manifest is the one place a colour is copied — JSON cannot read a token —
+and the test is what makes that copy safe.
 
 ## The aura mark
 
