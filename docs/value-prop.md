@@ -1,163 +1,183 @@
 # The value proposition
 
-**Status: draft for decision.** This sets out what Aurascope is for, what that
-asks of the record and the reading, and the decisions that have to be made
-before the home page, the calibration step and the lexicon change. The home
-page rebuild waits on the decisions at the end.
+**Status: draft.** This sets out what Aurascope is for, what that asks of the
+record and the reading, and the decisions still open. Decided so far: asks are
+**public**.
 
 ## The thesis
 
-Feed algorithms optimise **revealed preference**: what you click, linger on and
-scroll past. Aurascope captures **stated preference**: what you say you actually
-want sent to you.
+Engagement platforms read millions of signals about each person and use them to
+show whatever keeps people on the platform. Creators then chase those
+signals, which is how a network ends up rewarding rage bait: it is what the
+platform's numbers say people want, whether or not it leaves them better off.
 
-> Tell Bluesky what you actually want, not what keeps you scrolling.
+Aurascope gives the signals back to the people they describe. Each person says
+what would actually do them good to see (calmer, warmer, stranger, harder), and
+those asks **blend into one public signal for the network**, broadcast for
+everyone to read.
 
-The stated preference is written down once, as a record in the person's own
-repository (`cards.scope.aura.need`, "the ask"). Everything else reads it.
+> The network is asking for calm today.
 
-## Two consumers of one record
+Anyone can act on that: a person deciding what to post, a creator deciding what
+to make, a feed deciding what to rank. Instead of an algorithm inferring that
+outrage performs, the network says out loud that it would rather have puppy
+videos, and people can choose to answer.
 
-### 1. The reader's own feed
+The signal is optimised for **outcomes for the people asking**, not for time on
+the platform. That is the whole difference, and the reason the product exists.
 
-A custom feed reads the ask and uses it to **filter** posts, not just re-rank
-them.
+The name says this: a scope for reading the aura of the network. The tagline,
+"a quieter way to read the atmosphere", was always about the network, not the
+individual.
 
-What exists: the `my-aura` feed reads the requester's ask and ranks posts by it
-through the table in `src/shared/aura/supply-demand.ts`
-(`src/worker/routes/xrpc.ts`).
+## The ask
 
-The gap is the **candidate pool**. Today the feed re-sorts Bluesky's *What's Hot*
-(`src/shared/feed-builder.ts`), so asking for calm, thoughtful writing returns
-the calmest of what is loud. Filtering needs a pool worth filtering:
+One record per person, in their own repository: `cards.scope.aura.need`. It says
+what they want the network to send them, never how they feel
+(`docs/aura-schema.md`). It is public, like a bio: a statement made on purpose,
+for others to act on.
 
-- the reader's follows, and
-- an index of posts we have already classified, fed by the Jetstream consumer
-  already on the roadmap (`docs/rebuild.md`).
+It is read in three ways.
 
-### 2. A signal for creators
+### 1. Blended into the network's ask (the broadcast)
 
-An app helping a creator decide what to post can show them what their followers
-are **asking for**, instead of what an algorithm predicts will keep those
-followers on the app.
+The core of the product. Every current ask is aggregated into a public signal:
+what the network as a whole is asking for right now, and how that is changing.
 
-This is the half nothing else offers, and it is the AT Protocol doing real work:
-the ask lives in each person's repository, so any app can read it, not only
-ours (`docs/atproto.md`). We publish the lexicon; others can build on it.
+- **The settling.** The 06:00 settling cron already planned in
+  `docs/rebuild.md` is the natural cadence: one network reading a day, like a
+  forecast.
+- **Where it is broadcast.** On the Aurascope home page, as a record in
+  Aurascope's own repository that any app can read, and as a daily post from an
+  Aurascope Bluesky account so the signal reaches people where they already are.
+- **Slices.** The same blend can be cut by audience: everyone who follows a
+  given account ("your followers are asking for…"), or members of a community.
+  The network-wide view comes first; slices are how it becomes useful to a
+  particular creator.
 
-Nothing on this side exists yet.
+### 2. The reader's own feed
+
+A custom feed reads the person's own ask and filters posts by it, so asking for
+calm also *gets* you calm.
+
+What exists: the `my-aura` feed reads the requester's ask and ranks by it
+(`src/worker/routes/xrpc.ts`). The gap is the candidate pool. It re-sorts
+Bluesky's *What's Hot* today (`src/shared/feed-builder.ts`), so it can only
+return the calmest of what is loud. Filtering properly needs the reader's
+follows and an index of posts we have already classified, fed by the planned
+Jetstream consumer.
+
+The feed is also why asking is worth doing before the broadcast has any reach:
+you get something back immediately.
+
+### 3. Other apps
+
+Because asks and the network blend are public records, any app can read them:
+creator tools, other feed generators, clients. We publish the lexicon and the
+blend; we do not have to build every consumer (`docs/atproto.md`).
 
 ### What this removes
 
-**Posting about your ask.** The record is the signal. A person should not have to
-broadcast what they need for it to count, and asking them to was the part of the
-flow that never made sense. The "share your ask" step (`AskCard`, the compose
-deep link) comes out of the flow. The deep link to pin the feed stays.
+**Each person posting their own ask.** The broadcast does that job, aggregated
+and at the right scale. The "share your ask" step (`AskCard`, the compose deep
+link) comes out of the flow; pinning the feed stays.
+
+## The signal has to be trustworthy
+
+A public signal that tells people what to post will be gamed, the same way
+engagement metrics are. It is only worth reading if it is hard to fake.
+
+- **One account, one ask.** The record is replaced, never appended
+  (`lexicons/cards/scope/aura/need.json`), so each account counts once.
+- **Weight real accounts.** Accounts created to stuff the blend can be
+  discounted by age, activity and the baseline's own resolution. A fresh account
+  with no history should barely move the network.
+- **Show the arithmetic.** Publish how many asks went into a reading, and the
+  method. A signal people can audit is harder to argue with and harder to fake
+  quietly.
+- **Asks expire.** A stale ask is misinformation (`src/shared/aura/need.ts`), so
+  the blend only counts current ones. That also means the network reading moves
+  with how people actually feel this week, not last year.
 
 ## The baseline
 
-The reading currently compares the newer half of someone's own posts with the
-older half (`src/shared/aura/observe.ts`). That is a weak signal:
+Each person's ask is a better vote if it starts from a decent reading. The
+reading currently compares the newer half of someone's own posts with the older
+half (`src/shared/aura/observe.ts`), which is weak: people who mostly read barely
+post, and what someone posts is not what they want to read.
 
-- people who mostly read barely post, so there is little to read;
-- what someone posts is not what they want to read.
-
-A better baseline separates **what you have been getting** from **what you
-want**, and the ask is the gap between them. That is also a clearer story to tell
-someone than "you have drifted from your average".
+A better reading separates **what you have been getting** from **what you want**,
+and the ask is the gap between them.
 
 ### What you have been getting: activity
 
-Ordered from cheapest to richest:
-
 | Source | Access | Notes |
 |---|---|---|
-| Likes | Public: `app.bsky.feed.like` records via `com.atproto.repo.listRecords` | The best cheap proxy for what someone consumes. Needs the liked posts fetched and classified. |
+| Likes | Public: `app.bsky.feed.like` via `com.atproto.repo.listRecords` | The best cheap proxy for what someone consumes. Needs the liked posts fetched and classified. |
 | Reposts | Public: `app.bsky.feed.repost` | What someone endorses enough to pass on. |
 | Replies | Public: their posts with a `reply` | What pulls them into conversation. |
-| Follows | Public: `app.bsky.graph.follow` | Slow-moving; better for the candidate pool than for the reading. |
+| Follows | Public: `app.bsky.graph.follow` | Slow-moving; more use for the feed's candidate pool. |
 | Their own posts | Public | What the reading uses today. Keep as one input among several. |
 
-All of these work without signing in, so the first reading stays free of any
-gate.
+All of these work without signing in, so the first reading stays ungated.
 
 ### What you want: calibration
 
-- **A calibration hand at onboarding.** About ten real posts drawn from across
-  the five planets, each answered "more like this" or "less like this". This was
-  already planned as open #3 in `docs/onboarding.md`. Together with the two dials,
-  it is the first stated preference.
+- **A calibration hand at onboarding.** About ten real posts across the five
+  planets, each answered "more like this" or "less like this" (open #3 in
+  `docs/onboarding.md`). With the two dials, the first stated preference.
 - **Ongoing, inside Bluesky.** A feed generator can opt into Bluesky's "Show more
-  like this / Show less like this" menu. Bluesky then sends those taps to the
-  feed's server (`app.bsky.feed.sendInteractions`). Every tap is a stated
-  preference captured where the person already reads, with no extra app and no
-  prompt.
-- **The ask expiring.** An expiry is a natural moment to recalibrate without
-  notifying anyone, in keeping with the "no pings" rule.
+  like this / Show less like this" menu, and Bluesky sends those taps to the
+  feed's server (`app.bsky.feed.sendInteractions`). Every tap updates the ask
+  where the person already reads, with no prompt.
+- **The ask expiring.** A natural moment to recalibrate without notifying anyone.
 
 ## Decisions
 
-These block the home page copy, the lexicon change and the calibration work.
+### Decided
 
-### 1. Are individual asks public?
+- **Asks are public.** A deliberate statement, like a bio, so the network signal
+  can be built and checked by anyone.
 
-Records in a repository are readable by anyone, so anyone can look up one
-person's ask today. A creator tool should only show aggregates above a minimum
-group size ("40% of your followers who have set an ask want something calmer"),
-but the raw records stay public either way.
+### Open
 
-- **A. Public, and said plainly.** Keep the current model. The ask is a public
-  statement, like a bio. Simplest, and the most open to other apps. Aggregates
-  are a presentation rule, not a protection.
-- **B. Private, with an aggregation service.** Asks are held privately and only
-  aggregates are exposed. Real protection, but it needs a user store, which
-  breaks "no user store" (`docs/rebuild.md`) and closes the record to other apps.
-
-### 2. Is tone enough?
-
-The ask is five tone axes today (`src/shared/aura/need.ts`). A reader can use
-that; a creator mostly cannot, because what they decide is *what to write about*.
-**Proposed:** add a topics field beside the axes ("more cooking, less
-politics"). This is a lexicon change, so it is cheapest before anyone else reads
-the record.
-
-### 3. How long does an ask live?
-
-It expires after 36 hours today, which is right for a feed (stale is
-misinformation) and too short to aggregate. Options: a longer expiry, or a short
-expiry with aggregation counting the latest ask per person within a window.
-
-### 4. Where does calibration data live?
-
-The ask can be public. Raw calibration data ("said less-like-this to this post")
-should not be. Either it stays on the device and only its effect reaches the
-ask, or it needs a private store (see decision 1).
-
-### 5. Do we build the creator app?
-
-- **Publish the lexicon and an aggregate endpoint**, and let creator tools come
-  to it, or
-- **build a minimal creator view** ourselves to prove the signal is useful.
+1. **Is tone enough?** The ask is five tone axes (`src/shared/aura/need.ts`).
+   For the broadcast, tone is the point: "more calm", "less heat" is exactly the
+   signal. Topics ("more cooking") would make slices more useful to creators.
+   Proposed: ship the broadcast on tone alone; add topics later if creators ask.
+2. **How long does an ask live?** 36 hours today. Right for the feed; the daily
+   blend can count everyone's latest current ask. Longer only if the blend is
+   too thin.
+3. **Where does raw calibration data live?** The ask is public; which posts
+   someone said "less like this" to should not be. Proposed: on the device, with
+   only its effect reaching the ask.
+4. **What does the broadcast look like?** A daily record, a daily post from an
+   Aurascope account, a section on the home page, or all three. Proposed: all
+   three, the home page first.
+5. **How is the blend weighted?** Equal votes among accounts that pass a floor
+   (age, activity), or weighted by resolution. Needs a written method before the
+   first public reading.
 
 ## Sequencing
 
-1. **Home page**: lead with the reader feed, which works today. Mention the
-   creator side as what the record makes possible, not as a product.
-2. **Calibration hand** at onboarding, and **likes** in the reading.
-3. **Feed pool**: follows plus the Jetstream index, so the feed filters rather
-   than re-sorts.
-4. **Show more / less** interactions on the feed generators.
-5. **Lexicon**: topics and expiry, per decisions 2 and 3.
-6. **Creator signal**: per decisions 1 and 5.
+1. **Home page**, leading with the idea: your ask, blended with everyone's, tells
+   the network what would do it good. Show what is real (the reading, the
+   dials, the feed) and present the network reading as what it is building.
+2. **The blend**: index current asks (Jetstream), settle a daily network reading,
+   publish it as a record and on the home page.
+3. **Calibration hand** at onboarding, and **likes** in the reading.
+4. **Feed pool**: follows plus the classified index, so the feed filters.
+5. **Show more / less** interactions on the feed generators.
+6. **Slices** by follower graph, and the daily Bluesky post.
 
 ## What the home page may claim today
 
 - Reads your public posts and stores nothing: **yes**.
 - Two dials, and what you set beats what we guessed: **yes**.
-- A Bluesky feed you can pin, ranked by your ask, that ends: **yes**, though
-  re-ranked from What's Hot until step 3 lands.
+- Your ask is published, publicly, to your own Bluesky account: **yes**.
+- A Bluesky feed you can pin, ranked by your ask, that ends: **yes**, re-ranked
+  from What's Hot until the feed pool lands.
 - No new account; sign in with Bluesky only to publish: **yes**.
-- Your ask lives on your Bluesky account: **yes**, and it is public (decision 1).
-- Creators see what their followers want: **not yet**.
-- "Mood": **no**. The ask is a request, never a statement about how someone
-  feels (`docs/aura-schema.md`).
+- "The network is asking for…" as a live reading: **not yet**. Can be shown as
+  what your ask contributes to, not as a number we already have.
+- "Mood": **no**. The ask is a request, never a statement about how someone feels.
