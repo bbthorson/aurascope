@@ -32,12 +32,13 @@ still take everything else.
 
 | | |
 |---|---|
-| `css/tokens.css` | Two stocks (day warm rag, night black cotton), inks, the aura's five plates, relief, ply, lift, focus ring, type stacks, the type and spacing scales |
+| `css/tokens.css` | Two stocks (day warm rag, night black cotton), inks, the aura's five plates, the mood palette, relief, ply, lift, focus ring, type stacks, the type and spacing scales, and the `.surface-canvas` remap |
 | `css/paper.css`  | Material: `.sheet`, `.grain`, `.mottle`, `.printed`, `.letterpress`, `.spec`, the table ground. Sheet primitives: `.broadsheet`, `.card-sheet`, `.callout`, `.badge`, `.folio`. Controls: `.btn` (+ `--go`, `--mark`, `.is-on`), `.linkish`, `.field` |
 | `tokens.ts`      | `token()`, `currentStock()`, `onStockChange()` |
 | `deckle.ts`      | `mountDeckleFilters()`, `deckleFilter(i)`, `fibreOffsets(i)` |
 | `halftone.ts`    | `halftone(canvas, source)` — real variable-radius screening, one plate at a time |
 | `aura.ts`        | `auraHalo(canvas, bands)` — the aura as overprinted screens, not a glow |
+| `orb.ts`         | `paintOrb(canvas, opts)` — the app's aura as an oil painting; plus the pure colour maths (`moodColor`, `moodAt`, `reactivity`) and `MOODS` |
 
 ## Rules this package enforces
 

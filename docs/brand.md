@@ -63,6 +63,25 @@ put. So when the app grows a control that is not specific to one surface — the
 inked primary button, the link-button, the text field all started in the app —
 it moves into `paper.css`, and the app keeps only where it sits.
 
+## Two identities, one package
+
+The product is moving from paper to **canvas** ([`app.md`](app.md)): primed
+canvas, oil paint, Instrument Serif and Geist. Rather than fork the package, the
+canvas identity is a **surface**: `.surface-canvas` remaps the same tokens
+(ground, stock, inks, rules, shadows, the three type roles) on whatever element
+carries it. Everything inside — `.btn`, `.field`, `.linkish`, `.spec`, the
+painter — restyles without knowing about it, and its night version follows the
+stock exactly as paper's does.
+
+The landing page sits on it; the reading flow and the table are still on paper.
+When they move, the surface's values become `:root`'s and the paper values can
+go. The tests hold the surface to the same rules as the stocks: its two night
+blocks must be identical, and it may only remap tokens the brand already has.
+
+**The mood palette** (`--mood-*`) is the canvas identity's meaning-carrying ink,
+as the aura plates are paper's: eight pigments around the circumplex of affect,
+read by `paintOrb()` at paint time. Like the plates, they are not for decoration.
+
 ## The scale, and what holds it
 
 Type and spacing are scales, not suggestions. `--space-1` … `--space-16` is a
