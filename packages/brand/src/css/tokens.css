@@ -57,6 +57,9 @@
   --rule: rgba(43, 32, 26, 0.17);
   --rule-strong: rgba(43, 32, 26, 0.32);
 
+  /* Keyboard focus. Riso blue because focus is the ink that acts. */
+  --focus-ring: 2px solid var(--riso-blue);
+
   /* --- letterpress relief --- */
   --deboss: inset 0 1px 0 rgba(0, 0, 0, 0.1), inset 0 -1px 0 rgba(255, 255, 255, 0.55);
   --relief: 0 1px 0 rgba(255, 252, 246, 0.66);
@@ -82,17 +85,26 @@
   --type-body: 'Newsreader', Georgia, 'Times New Roman', serif;
   --type-spec: 'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  /* --- typography scale --- */
-  --text-2xs: 9px;
-  --text-xs: 10.5px;
-  --text-sm: 13px;
-  --text-base: 15.5px;
-  --text-md: 17px;
+  /* --- typography scale ---
+     The named steps, smallest to largest. Mono spec labels live in
+     2xs–caption; reading text in note–lead; display type above that.
+     A size that is not here is a size the system does not have —
+     add a step rather than writing a one-off pixel value. */
+  --text-2xs: 9px; /* stamps, tallies, figcaptions */
+  --text-xs: 10.5px; /* spec labels */
+  --text-caption: 12px; /* controls, inline code */
+  --text-sm: 13px; /* footnotes */
+  --text-note: 14.5px; /* italic asides, hints, verdicts */
+  --text-base: 15.5px; /* body on a card */
+  --text-md: 17px; /* body on the page */
+  --text-lead: 18px; /* ledes and card text */
   --text-lg: 19px;
   --text-xl: 22px;
   --text-2xl: 26px;
+  --text-figure: 28px; /* a number or a state, set large */
   --text-3xl: 32px;
-  --text-display: clamp(36px, 9.6vw, 72px);
+  --text-title: clamp(30px, 8.4vw, 52px); /* a surface's title */
+  --text-display: clamp(36px, 9.6vw, 72px); /* the masthead */
 
   /* --- spacing scale --- */
   --space-1: 4px;

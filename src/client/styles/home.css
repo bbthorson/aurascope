@@ -87,19 +87,14 @@
   border-radius: var(--radius-sm);
   overflow-wrap: anywhere;
 }
+/* The sheet itself is the brand's .broadsheet; this only spaces what is on it. */
 .hero-sheet {
   display: grid;
   gap: var(--space-4);
-  background: var(--stock);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-md);
-  box-shadow: var(--contact-shadow);
-  padding: var(--space-6) var(--space-5);
 }
 @media (min-width: 720px) {
   .hero-sheet {
     gap: var(--space-5);
-    padding: var(--space-8) var(--space-8);
   }
 }
 
@@ -157,12 +152,6 @@
   min-height: 32px;
   border-radius: var(--radius-sm);
   background: var(--stock-lit);
-}
-.btn--preset.is-on {
-  background: var(--riso-blue);
-  border-color: var(--riso-blue);
-  color: var(--stock);
-  text-shadow: none;
 }
 
 .sandbox__dials {
@@ -234,7 +223,7 @@
 }
 .sandbox__note {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--ink-soft);
   font-style: italic;
 }
@@ -268,7 +257,7 @@
 .marks {
   list-style: none;
   margin: 0;
-  padding: 0 0 8px;
+  padding: 0 0 var(--space-2);
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: min(74vw, 300px);
@@ -300,7 +289,7 @@
 }
 .mark__note {
   margin: 0;
-  font-size: 14.5px;
+  font-size: var(--text-note);
   line-height: 1.45;
   color: var(--ink);
   font-style: italic;
@@ -373,7 +362,7 @@
 @media (min-width: 640px) {
   .steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 26px 40px;
+    gap: 26px var(--space-10);
   }
 }
 .step {
@@ -435,7 +424,7 @@
   text-transform: capitalize;
 }
 .planets span {
-  font-size: 14.5px;
+  font-size: var(--text-note);
   color: var(--ink);
   font-style: italic;
 }
@@ -520,14 +509,14 @@
 }
 .arch-item p {
   margin: 0;
-  font-size: 14.5px;
+  font-size: var(--text-note);
   line-height: 1.5;
   color: var(--ink-mid);
 }
 .arch-item code {
   font-family: var(--type-spec);
-  font-size: 12px;
+  font-size: var(--text-caption);
   background: var(--riso-blue-wash);
-  padding: 1px 4px;
+  padding: 1px var(--space-1);
   border-radius: var(--radius-sm);
 }

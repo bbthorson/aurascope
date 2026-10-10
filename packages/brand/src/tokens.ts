@@ -24,6 +24,8 @@ export const INK_TOKENS = [
   '--ink-faint',
   '--riso-blue',
   '--riso-pink',
+  '--riso-blue-wash',
+  '--riso-pink-wash',
 ] as const;
 
 /**
@@ -46,13 +48,18 @@ export const TYPE_TOKENS = ['--type-display', '--type-body', '--type-spec'] as c
 export const TYPE_SCALE_TOKENS = [
   '--text-2xs',
   '--text-xs',
+  '--text-caption',
   '--text-sm',
+  '--text-note',
   '--text-base',
   '--text-md',
+  '--text-lead',
   '--text-lg',
   '--text-xl',
   '--text-2xl',
+  '--text-figure',
   '--text-3xl',
+  '--text-title',
   '--text-display',
 ] as const;
 
@@ -72,8 +79,12 @@ export const SPACING_TOKENS = [
 export const MATERIAL_TOKENS = [
   '--rule',
   '--rule-strong',
+  '--focus-ring',
   '--deboss',
   '--relief',
+  '--grain-blend',
+  '--grain-alpha',
+  '--mottle-alpha',
   '--contact-shadow',
   '--ply',
   '--lift',

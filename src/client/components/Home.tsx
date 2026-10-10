@@ -51,7 +51,7 @@ export function Home({
   onTable: () => void;
 }) {
   const focusHandle = useCallback(() => {
-    const input = document.querySelector<HTMLInputElement>('.hero-sheet .handle__input');
+    const input = document.querySelector<HTMLInputElement>('.hero-sheet .field');
     if (input) {
       input.scrollIntoView({ behavior: 'smooth', block: 'center' });
       input.focus();

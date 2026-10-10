@@ -55,7 +55,7 @@ export function HandleField({
       <div className="handle__row">
         <input
           id={`${id}-handle`}
-          className="handle__input"
+          className="field"
           type="text"
           inputMode="url"
           autoCapitalize="none"

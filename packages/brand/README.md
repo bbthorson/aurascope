@@ -32,8 +32,8 @@ still take everything else.
 
 | | |
 |---|---|
-| `css/tokens.css` | Two stocks (day warm rag, night black cotton), inks, the aura's five plates, relief, ply, lift, type stacks |
-| `css/paper.css`  | `.sheet`, `.grain`, `.mottle`, `.printed`, `.letterpress`, `.btn`, the table ground |
+| `css/tokens.css` | Two stocks (day warm rag, night black cotton), inks, the aura's five plates, relief, ply, lift, focus ring, type stacks, the type and spacing scales |
+| `css/paper.css`  | Material: `.sheet`, `.grain`, `.mottle`, `.printed`, `.letterpress`, `.spec`, the table ground. Sheet primitives: `.broadsheet`, `.card-sheet`, `.callout`, `.badge`, `.folio`. Controls: `.btn` (+ `--go`, `--mark`, `.is-on`), `.linkish`, `.field` |
 | `tokens.ts`      | `token()`, `currentStock()`, `onStockChange()` |
 | `deckle.ts`      | `mountDeckleFilters()`, `deckleFilter(i)`, `fibreOffsets(i)` |
 | `halftone.ts`    | `halftone(canvas, source)` — real variable-radius screening, one plate at a time |
@@ -65,9 +65,15 @@ rag rather than a tea-stained prop are in `docs/texture.md`.
   prose and typographic hierarchy.
 
 **Scales and primitives are shared.** Spacing (`--space-1` to `--space-16`) and
-type scales (`--text-2xs` to `--text-display`) belong to the brand tokens. Layouts
-must compose with paper primitives (`.sheet`, `.card-sheet`, `.broadsheet`, `.folio`,
-`.callout`, `.badge`) instead of ad-hoc CSS.
+type (`--text-2xs` to `--text-display`) belong to the brand tokens; a size that
+is not on the scale gets a new step here, not a pixel value in the app. Layouts
+compose with the paper primitives and controls instead of re-declaring them.
+The brand owns *material*; the app owns *arrangement*.
+
+**The rules are tests.** `src/tokens.test.ts` keeps `tokens.ts` and
+`tokens.css` in step and the two copies of the night stock identical. The app's
+`src/client/styles/design-system.test.ts` fails on hex colours, off-scale type,
+foreign typefaces and undefined `var()`s. See [`docs/brand.md`](../../docs/brand.md).
 
 **No two sheets are the same paper.** `fibreOffsets(i)` and `deckleFilter(i)`
 give each card its own place in the noise and its own torn edge.
