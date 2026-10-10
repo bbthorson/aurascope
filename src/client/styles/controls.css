@@ -1,43 +1,12 @@
 /* ============================================================
-   AURASCOPE — CONTROLS SHARED BY THE FRONT PAGE AND THE FLOW
-   The one field, and the two kinds of button that go with it.
+   AURASCOPE — CONTROLS, ARRANGED
+   The controls themselves (.btn, .btn--go, .linkish, .field) are
+   material and live in @aurascope/brand. This file only says where
+   they sit on the front page and in the flow.
 
    Written phone-first: the base rules are the small screen, and
-   the breakpoints add back what a wider one can afford. Every
-   target here clears 44px, which is not decoration — it is the
-   difference between a field you can fill on a bus and one you
-   cannot.
+   the breakpoints add back what a wider one can afford.
    ============================================================ */
-
-/* A button that is a link. Used for the ways out of a surface —
-   never for the thing the page is actually for. */
-.linkish {
-  font: inherit;
-  color: var(--riso-blue);
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
-  text-decoration-color: var(--rule-strong);
-}
-.linkish:hover {
-  text-decoration-color: currentColor;
-}
-.linkish:focus-visible {
-  outline: 2px solid var(--riso-blue);
-  outline-offset: 3px;
-  border-radius: 2px;
-}
-.linkish.spec {
-  color: var(--ink-soft);
-  text-decoration-color: transparent;
-}
-.linkish.spec:hover {
-  color: var(--ink);
-}
 
 /* A link-button standing alone is a tap target, so it gets the
    height of one rather than the height of its text. */
@@ -48,25 +17,8 @@
   align-items: center;
 }
 
-/* The one button on a surface that carries it forward. Inked. */
-.btn--go {
-  background: var(--riso-blue);
-  border-color: var(--riso-blue);
-  color: var(--stock);
-  text-shadow: none;
-}
-.btn--go:hover:not([disabled]) {
-  background: var(--riso-blue);
-  filter: brightness(1.12);
-}
-
 /* Full-bleed and thumb-sized on a phone; only as wide as its
    words once there is room for a row of them. */
-.btn {
-  min-height: 46px;
-  padding: 12px 16px 11px;
-  font-size: 11.5px;
-}
 .flow__go .btn,
 .flow__actions .btn {
   width: 100%;
@@ -98,42 +50,16 @@
     grid-template-columns: 1fr auto;
   }
 }
-.handle__input {
-  min-width: 0;
-  font-family: var(--type-spec);
-  /* 16px is a functional minimum, not a taste call: iOS zooms the
-     viewport on focus for anything smaller, and the page never
-     zooms back out. */
-  font-size: 16px;
-  min-height: 48px;
-  letter-spacing: 0.01em;
-  color: var(--ink);
-  background: var(--stock);
-  border: 1px solid var(--rule-strong);
-  border-radius: 2px;
-  padding: 12px 14px 11px;
-  box-shadow: var(--deboss);
-}
-.handle__input::placeholder {
-  color: var(--ink-faint);
-}
-.handle__input:focus-visible {
-  outline: 2px solid var(--riso-blue);
-  outline-offset: 2px;
-}
-.handle__input[aria-invalid='true'] {
-  border-color: var(--riso-pink);
-}
 .handle__note {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-note);
   line-height: 1.5;
   color: var(--ink-mid);
-  max-width: 62ch;
+  max-width: var(--max-width-prose);
 }
 .handle__note code {
   font-family: var(--type-spec);
-  font-size: 12px;
+  font-size: var(--text-caption);
 }
 .handle__error {
   color: var(--riso-pink);

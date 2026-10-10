@@ -15,6 +15,7 @@
 # env & secrets
 .env*
 !.env.example
+.dev.vars*
 
 # misc
 .DS_Store

@@ -1,401 +1,397 @@
-import { useCallback } from 'react';
-import { Sheet } from './Sheet';
-import { HandleField } from './HandleField';
-import { AuraMark } from './AuraMark';
-import { AuraSandbox } from './AuraSandbox';
-import { PLANET_LABEL, PLANET_OFFER, PLANETS } from '../../shared/aura/supply-demand';
-import { AXES, zeroAxes, type Axes } from '../../shared/aura/need';
-import { POLES } from '../../shared/aura/ask';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { CARDS, MOODS, pigmentName, token, type CardId, type Mood } from '@aurascope/brand';
+import { moonAndRising, sunSign } from '../../shared/astrology-utils';
+import { chartWeeks, drift, SIGN_MOOD, tiltFor } from '../../shared/aura/sign-palette';
+import { searchPlaces, type Place } from '../lib/places';
+import { saveWallpaper } from '../lib/wallpaper';
+import { Orb } from './Orb';
+
+type Step = 'sun' | 'chart' | 'now' | 'explain' | 'card' | 'take';
+const QUESTIONS: Step[] = ['sun', 'chart', 'now'];
+
+/** A blank self, before anything is known: a large, faint centre. */
+const BLANK: Mood = { angle: 0, strength: 0 };
+
+const colourName = (m: Mood) => pigmentName(m.angle);
 
 /**
- * Three requests, printed, so the mark is legible before anyone has one of
- * their own. Real axis values run through the real ranking — these are what
- * those asks would actually produce, not drawings of them.
+ * The front page: paint your aura, one question at a time.
+ *
+ * Each step is one screen (100dvh, no scrolling) and adds a colour to the orb,
+ * the way a horoscope is built up. The chart (sun, then moon and rising) is
+ * your natural palette: you, aligned. How you are right now is the centre, and
+ * the distance between the two is how far the world has pulled you off it,
+ * drawn as tilt. Then the page explains that, and offers the app as the way
+ * back. The Bluesky side is a secondary link at the end. See docs/app.md.
+ *
+ * Nothing typed here is stored or sent anywhere, except a place name, to look
+ * up its coordinates and timezone.
  */
-const EXAMPLES: { axes: Axes; caption: string; note: string }[] = [
-  {
-    axes: { ...zeroAxes(), arousal: -72, demand: -34, valence: 18 },
-    caption: 'Calmer, more restful things',
-    note: 'Moon laid on full, Mars barely inked at the edge.',
-  },
-  {
-    axes: { ...zeroAxes(), novelty: 64, demand: 52, arousal: -18 },
-    caption: 'Stranger, more demanding things',
-    note: 'Venus and Saturn heavy, Moon almost off the sheet. Hard but quiet — the ask nothing else serves.',
-  },
-  {
-    axes: zeroAxes(),
-    caption: 'Nothing in particular',
-    note: 'Five plates, level. The unfiltered ordering is still an ordering.',
-  },
-];
+export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => void }) {
+  const surface = useRef<HTMLDivElement>(null);
+  const [step, setStep] = useState<Step>('sun');
 
-/**
- * The front page.
- *
- * It has one job and one link out of it: say what this is, and hand the person
- * to the handle field. Everything on it obeys the same rules the flow does —
- * docs/onboarding.md principle 1 says every step returns something before it
- * asks for anything, and a front page is a step. So the arithmetic is printed
- * here in full, before anyone types anything, rather than promised.
- *
- * What it deliberately is not: a feature tour, a carousel, or a wall. The table
- * is reachable from here without a handle, because a client that hides real
- * content behind a form is the thing we are arguing against.
- */
-export function Home({
-  onStart,
-  onTable,
-}: {
-  onStart: (raw: string) => void;
-  onTable: () => void;
-}) {
-  const focusHandle = useCallback(() => {
-    const input = document.querySelector<HTMLInputElement>('.hero-sheet .handle__input');
-    if (input) {
-      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      input.focus();
-    }
+  const [birthday, setBirthday] = useState('');
+  const [sun, setSun] = useState<string>();
+
+  const [time, setTime] = useState('');
+  const [placeQuery, setPlaceQuery] = useState('');
+  const [places, setPlaces] = useState<Place[]>([]);
+  const [place, setPlace] = useState<Place>();
+  const [placeError, setPlaceError] = useState(false);
+  const [chart, setChart] = useState<{ moon: string; rising: string }>();
+
+  const [mood, setMood] = useState<(typeof MOODS)[number]>();
+  const [card, setCard] = useState<CardId>('classical');
+  const [saving, setSaving] = useState(false);
+
+  // The browser chrome takes this page's ground while it is up.
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const el = surface.current;
+    if (!meta || !el) return;
+    const previous = meta.content;
+    meta.content = token('--ground', el);
+    return () => {
+      meta.content = previous;
+    };
   }, []);
 
+  // Look the birthplace up as it is typed, cancelling the previous lookup.
+  useEffect(() => {
+    if (place && placeQuery === place.name) return;
+    const ctl = new AbortController();
+    const t = setTimeout(() => {
+      searchPlaces(placeQuery, ctl.signal)
+        .then((found) => {
+          setPlaces(found.slice(0, 4));
+          setPlaceError(false);
+        })
+        .catch((err) => {
+          if ((err as Error).name !== 'AbortError') setPlaceError(true);
+        });
+    }, 300);
+    return () => {
+      clearTimeout(t);
+      ctl.abort();
+    };
+  }, [placeQuery, place]);
+
+  // Your natural palette: the signs you have given so far.
+  const palette = useMemo(
+    () => (sun ? [SIGN_MOOD[sun], ...(chart ? [SIGN_MOOD[chart.moon], SIGN_MOOD[chart.rising]] : [])] : []),
+    [sun, chart],
+  );
+  // How far how you are now sits from that palette.
+  const offset = mood ? drift({ angle: mood.angle, strength: 1 }, palette) : 0;
+
+  // What the orb paints so far. The world's pull is drawn as tilt.
+  const painting = useMemo(() => {
+    if (!sun) return { history: 0, tilt: 0, weeks: [] as Mood[], now: BLANK };
+    const weeks = chartWeeks(sun, chart?.moon, chart?.rising);
+    const now = mood ? { angle: mood.angle, strength: 0.85 } : SIGN_MOOD[sun];
+    return { history: chart ? 63 : 28, tilt: tiltFor(offset), weeks, now };
+  }, [sun, chart, mood, offset]);
+
+  const aligned = offset < 0.12;
+  const howFar = offset < 0.3 ? 'a little away from' : offset < 0.6 ? 'well away from' : 'a long way from';
+
+  const submitSun = (e: FormEvent) => {
+    e.preventDefault();
+    if (!birthday) return;
+    setSun(sunSign(birthday));
+    setStep('chart');
+  };
+
+  const submitChart = (e: FormEvent) => {
+    e.preventDefault();
+    if (!time || !place) return;
+    setChart(moonAndRising(birthday, time, place));
+    setStep('now');
+  };
+
+  const skipChart = () => {
+    setChart(undefined);
+    setStep('now');
+  };
+
+  const back = () => {
+    const order: Step[] = ['sun', 'chart', 'now', 'explain', 'card', 'take'];
+    setStep(order[Math.max(0, order.indexOf(step) - 1)]);
+  };
+
+  const save = async () => {
+    if (!surface.current) return;
+    setSaving(true);
+    try {
+      await saveWallpaper(surface.current, painting, card);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const restart = () => {
+    setBirthday('');
+    setSun(undefined);
+    setTime('');
+    setPlaceQuery('');
+    setPlace(undefined);
+    setChart(undefined);
+    setMood(undefined);
+    setStep('sun');
+  };
+
+  const qIndex = QUESTIONS.indexOf(step);
+
   return (
-    <div className="home">
-      <header className="masthead wrap">
-        <div className="broadsheet hero-sheet">
-          <div className="folio">
-            <span className="spec">aura.scope.cards</span>
-            <span className="spec">A companion, not a replacement</span>
-          </div>
-
-          <h1 className="letterpress">
-            Signal what you need. <em>Let feeds and friends respond.</em>
-          </h1>
-
-          <p className="masthead__lede">
-            Aurascope turns your posting history into an intentional demand signal. Read where you
-            are against your own baseline, tune what you want more or less of, and broadcast an open
-            request — so custom feeds deliver the right writing, and friends in your network know
-            what to create.
-          </p>
-
-          <div className="opening">
-            <HandleField onSubmit={onStart} />
-          </div>
-
-          <p className="masthead__aside">
-            Or <button className="linkish" onClick={onTable}>look at the table first</button> — the
-            reading room is open to anyone, unauthenticated, no handle required.
-          </p>
-        </div>
+    <div className="surface-canvas st" ref={surface}>
+      <header className="st-head">
+        <span className="st-wordmark">Aurascope</span>
+        {step !== 'sun' ? (
+          <button type="button" className="linkish st-back" onClick={back}>
+            Back
+          </button>
+        ) : (
+          <span className="st-tag">The app you don’t open</span>
+        )}
+        <ol className="st-dots" aria-label="Progress">
+          {QUESTIONS.map((q, i) => (
+            <li
+              key={q}
+              className={i < qIndex || qIndex < 0 ? 'is-done' : i === qIndex ? 'is-on' : ''}
+              aria-current={i === qIndex ? 'step' : undefined}
+            >
+              <span className="st-sr">Step {i + 1}</span>
+            </li>
+          ))}
+        </ol>
       </header>
 
-      <main className="wrap home__body">
-        {/* ---- interactive sandbox ---- */}
-        <AuraSandbox onFocusHandle={focusHandle} />
+      <div className="st-canvas">
+        <Orb
+          className="st-orb"
+          history={painting.history}
+          tilt={painting.tilt}
+          weeks={painting.weeks}
+          now={painting.now}
+          card={card}
+        />
+      </div>
 
-        {/* ---- what a reading looks like ---- */}
-        <section className="band" aria-labelledby="marks">
-          <h2 className="band__title" id="marks">
-            What comes out
-          </h2>
-          <p className="band__lede">
-            One mark, five plates — a ring for each category of writing the network offers, laid
-            down as heavy as you are asking for it. It is the ranking itself, printed in real ink,
-            not a picture drawn beside it.
-          </p>
+      <section className="st-panel" aria-live="polite">
+        {step === 'sun' && (
+          <form className="st-step" onSubmit={submitSun}>
+            <p className="st-eyebrow">1 of 3 · Your sun</p>
+            <h1 className="st-q">When’s your birthday?</h1>
+            <p className="st-hint">Your chart is your natural palette: you, when you’re aligned. Your sun is its first colour.</p>
+            <label className="st-label">
+              <span className="st-sr">Birthday</span>
+              <input
+                className="field"
+                type="date"
+                required
+                max={new Date().toISOString().slice(0, 10)}
+                value={birthday}
+                onChange={(e) => setBirthday(e.target.value)}
+              />
+            </label>
+            <button className="btn btn--go st-go" type="submit" disabled={!birthday}>
+              Paint it
+            </button>
+            <p className="st-fine">Nothing you enter here is stored.</p>
+          </form>
+        )}
 
-          <ul className="marks">
-            {EXAMPLES.map((example, i) => (
-              <li className="mark" key={example.caption}>
-                <AuraMark axes={example.axes} seed={i + 2} className="aura--mark" />
-                <h3 className="mark__caption">{example.caption}</h3>
-                <p className="mark__note">{example.note}</p>
+        {step === 'chart' && sun && (
+          <form className="st-step" onSubmit={submitChart}>
+            <p className="st-result">
+              Sun in {sun}: <b>{colourName(SIGN_MOOD[sun])}</b>, at the edge.
+            </p>
+            <p className="st-eyebrow">2 of 3 · Your moon and rising</p>
+            <h1 className="st-q">Where and when were you born?</h1>
+            <p className="st-hint">Your moon and rising fill in the rest of your palette.</p>
+            <div className="st-row">
+              <label className="st-label st-label--time">
+                <span>Time</span>
+                <input className="field" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+              </label>
+              <label className="st-label st-label--place">
+                <span>Place</span>
+                <input
+                  className="field"
+                  type="text"
+                  placeholder="City"
+                  autoComplete="off"
+                  value={placeQuery}
+                  onChange={(e) => {
+                    setPlaceQuery(e.target.value);
+                    setPlace(undefined);
+                  }}
+                />
+              </label>
+            </div>
+            {!place && places.length > 0 && (
+              <ul className="st-places" aria-label="Matching places">
+                {places.map((p) => (
+                  <li key={`${p.lat},${p.lon}`}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPlace(p);
+                        setPlaceQuery(p.name);
+                        setPlaces([]);
+                      }}
+                    >
+                      {p.name} <span>{p.detail}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {placeError && <p className="st-fine">Couldn’t look places up just now. You can skip this step.</p>}
+            <button className="btn btn--go st-go" type="submit" disabled={!time || !place}>
+              Add them
+            </button>
+            <button type="button" className="linkish st-skip" onClick={skipChart}>
+              Don’t know your birth time? Skip this
+            </button>
+          </form>
+        )}
+
+        {step === 'now' && sun && (
+          <div className="st-step">
+            {chart ? (
+              <p className="st-result">
+                Moon in {chart.moon}: <b>{colourName(SIGN_MOOD[chart.moon])}</b>. {chart.rising} rising:{' '}
+                <b>{colourName(SIGN_MOOD[chart.rising])}</b>, closest to you.
+              </p>
+            ) : (
+              <p className="st-result">Your sun paints the whole field for now.</p>
+            )}
+            <p className="st-eyebrow">3 of 3 · Your centre</p>
+            <h1 className="st-q">And how are you, right now?</h1>
+            <p className="st-hint">Feeds, news and full days pull everyone off-centre. Let’s see how far.</p>
+            <ul className="st-moods">
+              {MOODS.map((m) => (
+                <li key={m.name}>
+                  <button
+                    type="button"
+                    aria-pressed={mood?.name === m.name}
+                    className={mood?.name === m.name ? 'is-on' : ''}
+                    onClick={() => setMood(m)}
+                  >
+                    <span className="st-swatch" style={{ background: `var(--mood-${m.name.toLowerCase()})` }} />
+                    {m.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button className="btn btn--go st-go" type="button" disabled={!mood} onClick={() => setStep('explain')}>
+              Finish the painting
+            </button>
+          </div>
+        )}
+
+        {step === 'explain' && sun && mood && (
+          <div className="st-step">
+            <p className="st-eyebrow">Your aura</p>
+            <h1 className="st-q">{aligned ? 'You’re close to aligned.' : 'The world has pulled you off-centre.'}</h1>
+            <ul className="st-legend">
+              <li>
+                <b>The field is you, aligned.</b>{' '}
+                {chart
+                  ? `Your ${sun} sun at the edge, your ${chart.moon} moon, ${chart.rising} rising closest in: your natural palette.`
+                  : `Your ${sun} sun: the start of your natural palette.`}
               </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* ---- the network loop ---- */}
-        <section className="band" aria-labelledby="loop">
-          <h2 className="band__title" id="loop">
-            How the network responds
-          </h2>
-          <p className="band__lede">
-            Feeds supply algorithms. People supply each other. Aurascope connects both.
-          </p>
-
-          <div className="pair trio">
-            <Sheet index={2} className="card--job">
-              <div className="job">
-                <span className="spec">01 &middot; Read</span>
-                <h3>The mirror</h3>
-                <p>
-                  Your recent posts are measured against your own historical baseline — never a
-                  population norm. Sustained deviation produces an honest starting observation of
-                  what you appear to be needing right now.
-                </p>
-              </div>
-            </Sheet>
-
-            <Sheet index={5} className="card--job">
-              <div className="job">
-                <span className="spec">02 &middot; Ask</span>
-                <h3>The signal</h3>
-                <p>
-                  Tune your dials and publish an open, perishable need record (<code>cards.scope.aura.need</code>).
-                  It parameterizes a custom Bluesky feed you can pin, and creates a shareable ask
-                  card so friends can see what you are craving.
-                </p>
-              </div>
-            </Sheet>
-
-            <Sheet index={8} className="card--job">
-              <div className="job">
-                <span className="spec">03 &middot; Answer</span>
-                <h3>What to create</h3>
-                <p>
-                  When your connections use Aurascope, the system aggregates the collective appetite
-                  of your circle. Creators get a real signal of what their audience needs — quieter
-                  thoughts, harder problems, or stranger links.
-                </p>
-              </div>
-            </Sheet>
+              <li>
+                <b>The centre is you, today:</b> {mood.name.toLowerCase()}, in {mood.pigment}.{' '}
+                {aligned
+                  ? 'That’s one of your own colours, so the painting sits flat.'
+                  : `That’s ${howFar} from your own colours, so the painting tilts and the paint churns.`}
+              </li>
+              <li>
+                <b>Aurascope helps you realign.</b> It reads sleep, movement and how full your days are,
+                notices when the noise is pulling you off, and nudges you back, quietly, from your lock
+                screen.
+              </li>
+            </ul>
+            <button className="btn btn--go st-go" type="button" onClick={() => setStep('card')}>
+              Choose your card
+            </button>
           </div>
-        </section>
+        )}
 
-        {/* ---- the flow ---- */}
-        <section className="band" aria-labelledby="minutes">
-          <h2 className="band__title" id="minutes">
-            The first ten minutes
-          </h2>
-          <p className="band__lede">
-            Four cards, visible before you begin. Every step returns something real before it asks
-            you for anything.
-          </p>
-
-          <ol className="steps">
-            <li className="step">
-              <span className="step__no spec">01</span>
-              <h3>Your handle</h3>
-              <p>
-                The only input required. Resolving it is also the start of signing in with ATProto OAuth,
-                so it is never asked for twice — and it belongs to you, never an ad profile.
-              </p>
-            </li>
-            <li className="step">
-              <span className="step__no spec">02</span>
-              <h3>A provisional reading</h3>
-              <p>
-                Computed from your public posts alone, so it prints <em>faint</em> — a first reading is
-                genuinely provisional, and the ink density reflects that honesty. A plain sentence
-                explains where it came from, with post counts shown so you can audit the calculation.
-              </p>
-            </li>
-            <li className="step">
-              <span className="step__no spec">03</span>
-              <h3>Two dials</h3>
-              <p>
-                <strong>{POLES.arousal.title}</strong> and <strong>{POLES.demand.title}</strong>.
-                Deliberately separated: this allows you to request hard-but-calm writing, which
-                conventional algorithms collapse. Your explicit choice visibly overrides our initial
-                estimate — we never silently average it back.
-              </p>
-            </li>
-            <li className="step">
-              <span className="step__no spec">04</span>
-              <h3>Publish, pin, and leave</h3>
-              <p>
-                The request is written to your own repository and serves a custom feed. Success is an
-                artifact you enjoy tomorrow morning in the client you already use. The reason to return
-                is that your request expires — not that an app pinged you.
-              </p>
-            </li>
-          </ol>
-        </section>
-
-        {/* ---- the arithmetic ---- */}
-        <section className="band" aria-labelledby="arithmetic">
-          <h2 className="band__title" id="arithmetic">
-            The arithmetic, in public
-          </h2>
-          <p className="band__lede">
-            Two vocabularies meet in exactly one table: what posts offer, and what you ask for.
-            No black-box recommendation models run here — scoring is deterministic, inspectable,
-            and governed by open keyword sets with a hard ceiling on what can be inferred.
-          </p>
-
-          <div className="join">
-            <div className="join__side">
-              <span className="spec">Supply &middot; what a card offers</span>
-              <ul className="planets">
-                {PLANETS.map((p) => (
-                  <li key={p}>
-                    <b>{PLANET_LABEL[p]}</b>
-                    <span>
-                      {AXES.filter((a) => Math.abs(PLANET_OFFER[p][a]) >= 40)
-                        .map((a) =>
-                          PLANET_OFFER[p][a] > 0
-                            ? POLES[a].more.toLowerCase()
-                            : POLES[a].less.toLowerCase(),
-                        )
-                        .join(', ') || 'nothing strongly'}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="join__sign" aria-hidden="true">
-              &times;
-            </div>
-
-            <div className="join__side">
-              <span className="spec">Demand &middot; what you asked for</span>
-              <ul className="planets">
-                {AXES.map((a) => (
-                  <li key={a}>
-                    <b>{a}</b>
-                    <span>
-                      {POLES[a].less.toLowerCase()} &harr; {POLES[a].more.toLowerCase()}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+        {step === 'card' && sun && (
+          <div className="st-step">
+            <p className="st-eyebrow">Your card</p>
+            <h1 className="st-q">Choose your card.</h1>
+            <p className="st-hint">Same reading, different paint. Change it whenever you like.</p>
+            <ul className="st-cards">
+              {CARDS.map((c) => (
+                <li key={c.id}>
+                  <button
+                    type="button"
+                    aria-pressed={card === c.id}
+                    className={card === c.id ? 'is-on' : ''}
+                    onClick={() => setCard(c.id)}
+                  >
+                    <Orb
+                      className="st-card__preview"
+                      history={painting.history}
+                      tilt={painting.tilt}
+                      weeks={painting.weeks}
+                      now={painting.now}
+                      card={c.id}
+                    />
+                    <span className="st-card__name">{c.name}</span>
+                    <span className="st-card__note">{c.note}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="st-fine">More cards are coming.</p>
+            <button className="btn btn--go st-go" type="button" onClick={() => setStep('take')}>
+              Take it with you
+            </button>
           </div>
+        )}
 
-          <p className="band__foot">
-            <code>need = &minus;(recent &minus; baseline) &times; gain</code>. Multiply the offer by the ask across
-            each axis, sum the scores, and that is the entire ranking. Anyone can fetch the public
-            posts and verify the math.
-          </p>
-        </section>
-
-        {/* ---- the refusals ---- */}
-        <section className="band" aria-labelledby="wont">
-          <h2 className="band__title" id="wont">
-            What it will not do
-          </h2>
-          <p className="band__lede">
-            Every refusal is an architectural choice that protects your attention.
-          </p>
-
-          <ul className="refusals">
-            <li>
-              <b>It will not diagnose you.</b> We report what you appear to be{' '}
-              <em>asking for</em> — never who you are or how you feel. We deliberately forfeit
-              the viral lure of personality typing: the shareable artifact is the ask, not a verdict.
-            </li>
-            <li>
-              <b>It will not chase you.</b> No push notifications, no email digests, no streaks. Being
-              away simply allows your reading resolution to gently settle until you return.
-            </li>
-            <li>
-              <b>It will not supply an endless stream.</b> Every view is a finite hand with a visible
-              bottom. Feeds end. Nothing here rewards lingering longer than necessary.
-            </li>
-            <li>
-              <b>It will not fake certainty.</b> A preliminary reading from public posts is floored low
-              and printed faint, honoring how little is genuinely known. Every shift in the aura mark
-              is accompanied by a sentence explaining it.
-            </li>
-            <li>
-              <b>It will not trap your data.</b> There is no central user database. The calculation is
-              a pure function over public data, run and discarded; what persists lives directly in your
-              own ATProto personal data server, where you can modify or remove it at any time.
-            </li>
-          </ul>
-        </section>
-
-        {/* ---- protocol-native architecture ---- */}
-        <section className="band" aria-labelledby="architecture">
-          <h2 className="band__title" id="architecture">
-            Protocol-native architecture
-          </h2>
-          <p className="band__lede">
-            Built on open AT Protocol standards. Every component is decentralized,
-            verifiable, and designed to preserve user sovereignty.
-          </p>
-
-          <ul className="architecture-grid">
-            <li className="arch-item">
-              <div className="arch-item__top">
-                <span className="badge">Active</span>
-                <span className="spec">Observation</span>
-              </div>
-              <h3>Baseline Reading</h3>
-              <p>
-                Calculates sustained deviations from your recent public posts in real time.
-                Runs unauthenticated and persists nothing to remote servers.
-              </p>
-            </li>
-            <li className="arch-item">
-              <div className="arch-item__top">
-                <span className="badge">Active</span>
-                <span className="spec">Control</span>
-              </div>
-              <h3>Declared Overrides</h3>
-              <p>
-                Two physical dials put you in control. Your stated intent directly overrides
-                algorithmic inference, visibly and permanently.
-              </p>
-            </li>
-            <li className="arch-item">
-              <div className="arch-item__top">
-                <span className="badge">Active</span>
-                <span className="spec">Surface</span>
-              </div>
-              <h3>The Reading Room</h3>
-              <p>
-                A tactile table of real Bluesky posts, screened on paper with real halftone dot
-                geometry and individual deckle edges.
-              </p>
-            </li>
-            <li className="arch-item">
-              <div className="arch-item__top">
-                <span className="badge">Standard</span>
-                <span className="spec">Distribution</span>
-              </div>
-              <h3>Custom Feeds</h3>
-              <p>
-                Published as standard <code>app.bsky.feed.generator</code> endpoints that integrate
-                natively into official and third-party Bluesky clients.
-              </p>
-            </li>
-            <li className="arch-item">
-              <div className="arch-item__top">
-                <span className="badge">Standard</span>
-                <span className="spec">Ownership</span>
-              </div>
-              <h3>Sovereign Storage</h3>
-              <p>
-                Need records are saved into your personal repository under <code>cards.scope.aura.need</code>,
-                keeping data ownership entirely in your hands.
-              </p>
-            </li>
-          </ul>
-        </section>
-
-        {/* ---- the field again ---- */}
-        <section className="band band--close" aria-labelledby="begin">
-          <h2 className="band__title" id="begin">
-            Begin
-          </h2>
-          <p className="band__lede">
-            It takes one field and about ten minutes, and it ends with you somewhere else.
-          </p>
-          <div className="opening opening--close">
-            <HandleField onSubmit={onStart} cta="Print the reading" />
+        {step === 'take' && (
+          <div className="st-step">
+            <p className="st-eyebrow">The app you don’t open</p>
+            <h1 className="st-q">Take it with you.</h1>
+            <p className="st-hint">
+              The world is loud. Aurascope helps you get back to your own colours, from your lock screen,
+              without a single notification. It’s in development for iPhone.
+            </p>
+            <div className="st-actions">
+              <button className="btn btn--go st-go" type="button" disabled aria-describedby="st-soon">
+                Download for iPhone
+              </button>
+              <span id="st-soon" className="st-fine">
+                Coming soon
+              </span>
+              <button className="btn st-go" type="button" onClick={save} disabled={saving}>
+                {saving ? 'Painting…' : 'Save this as a wallpaper'}
+              </button>
+            </div>
+            <p className="st-fine">
+              It’s also a calmer way to read Bluesky.{' '}
+              <button type="button" className="linkish" onClick={onRead}>
+                Read your Bluesky aura
+              </button>{' '}
+              or{' '}
+              <button type="button" className="linkish" onClick={onTable}>
+                browse the table
+              </button>
+              .
+            </p>
+            <button type="button" className="linkish st-skip" onClick={restart}>
+              Start again
+            </button>
           </div>
-        </section>
-      </main>
-
-      <footer className="wrap foot">
-        <div className="folio">
-          <span className="spec">Aurascope &middot; cards.scope.aura</span>
-          <span className="spec">Grain, deckle, ply &amp; halftone rendered live</span>
-        </div>
-      </footer>
+        )}
+      </section>
     </div>
   );
 }

@@ -57,6 +57,9 @@
   --rule: rgba(43, 32, 26, 0.17);
   --rule-strong: rgba(43, 32, 26, 0.32);
 
+  /* Keyboard focus. Riso blue because focus is the ink that acts. */
+  --focus-ring: 2px solid var(--riso-blue);
+
   /* --- letterpress relief --- */
   --deboss: inset 0 1px 0 rgba(0, 0, 0, 0.1), inset 0 -1px 0 rgba(255, 255, 255, 0.55);
   --relief: 0 1px 0 rgba(255, 252, 246, 0.66);
@@ -82,17 +85,26 @@
   --type-body: 'Newsreader', Georgia, 'Times New Roman', serif;
   --type-spec: 'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  /* --- typography scale --- */
-  --text-2xs: 9px;
-  --text-xs: 10.5px;
-  --text-sm: 13px;
-  --text-base: 15.5px;
-  --text-md: 17px;
+  /* --- typography scale ---
+     The named steps, smallest to largest. Mono spec labels live in
+     2xs–caption; reading text in note–lead; display type above that.
+     A size that is not here is a size the system does not have —
+     add a step rather than writing a one-off pixel value. */
+  --text-2xs: 9px; /* stamps, tallies, figcaptions */
+  --text-xs: 10.5px; /* spec labels */
+  --text-caption: 12px; /* controls, inline code */
+  --text-sm: 13px; /* footnotes */
+  --text-note: 14.5px; /* italic asides, hints, verdicts */
+  --text-base: 15.5px; /* body on a card */
+  --text-md: 17px; /* body on the page */
+  --text-lead: 18px; /* ledes and card text */
   --text-lg: 19px;
   --text-xl: 22px;
   --text-2xl: 26px;
+  --text-figure: 28px; /* a number or a state, set large */
   --text-3xl: 32px;
-  --text-display: clamp(36px, 9.6vw, 72px);
+  --text-title: clamp(30px, 8.4vw, 52px); /* a surface's title */
+  --text-display: clamp(36px, 9.6vw, 72px); /* the masthead */
 
   /* --- spacing scale --- */
   --space-1: 4px;
@@ -118,6 +130,26 @@
   /* Set by the app from saturation(): how wet the plate is, 0.15–1.
      Everything printed multiplies its opacity by it. */
   --ink-density: 1;
+
+  /* --- the mood palette ---
+     The circumplex of affect, one pigment every 45°: 0° pleasant, 90°
+     energetic, 180° unpleasant, 270° low energy. The orb painter reads
+     these and interpolates between neighbours, so adjacent moods are
+     adjacent pigments. Like the aura plates, they carry meaning and are
+     not for decoration. Same values on both stocks: the painter lifts
+     them itself on a dark ground. */
+  --mood-content: #6fa65a;
+  --mood-joyful: #f2c230;
+  --mood-energised: #f08a2e;
+  --mood-tense: #e0452b;
+  --mood-upset: #b5345a;
+  --mood-low: #3b4fa0;
+  --mood-tired: #6f6890;
+  --mood-calm: #4fa3c7;
+
+  /* Large display sizes for a landing page. */
+  --text-headline: clamp(34px, 6.4vw, 64px);
+  --text-hero: clamp(48px, 11vw, 112px);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -200,4 +232,90 @@
     0 16px 30px rgba(0, 0, 0, 0.4);
 
   --lift: 0 1px 0 var(--stock-deep), 0 2px 0 var(--stock-edge), 0 3px 6px rgba(0, 0, 0, 0.5);
+}
+
+/* ============================================================
+   THE CANVAS SURFACE
+   The app's identity: primed canvas, not cotton rag. Scoped to a
+   wrapper rather than :root so a page can take it while the rest
+   of the product is still on paper. It remaps the same tokens, so
+   every primitive and control restyles without knowing about it.
+   ============================================================ */
+.surface-canvas {
+  --ground: #f3efe6;
+  --ground-deep: #e9e3d7;
+  --stock: #faf8f3;
+  --stock-lit: #ffffff;
+  --stock-deep: #ece6da;
+  --stock-edge: #ddd5c6;
+
+  --ink: #1f2330;
+  --ink-mid: #444a5e;
+  --ink-soft: #5f6477;
+  --ink-faint: #8b90a0;
+
+  --riso-blue: #2f4fa8;
+  --riso-blue-wash: rgba(47, 79, 168, 0.1);
+
+  --rule: rgba(31, 35, 48, 0.14);
+  --rule-strong: rgba(31, 35, 48, 0.3);
+
+  --relief: none;
+  --deboss: inset 0 1px 2px rgba(31, 35, 48, 0.08);
+  --contact-shadow: 0 1px 2px rgba(31, 35, 48, 0.06), 0 10px 30px rgba(31, 35, 48, 0.08);
+  --lift: 0 1px 2px rgba(31, 35, 48, 0.12);
+
+  --type-display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --type-body: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --type-spec: 'Geist', ui-sans-serif, system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .surface-canvas {
+    --ground: #0b0e2a;
+    --ground-deep: #070920;
+    --stock: #161a44;
+    --stock-lit: #1d2252;
+    --stock-deep: #10133a;
+    --stock-edge: #262b66;
+
+    --ink: #f4f2ff;
+    --ink-mid: #c9c8e6;
+    --ink-soft: #a9a8cc;
+    --ink-faint: #7c7ba3;
+
+    --riso-blue: #9cb4ff;
+    --riso-blue-wash: rgba(156, 180, 255, 0.14);
+
+    --rule: rgba(244, 242, 255, 0.14);
+    --rule-strong: rgba(244, 242, 255, 0.3);
+
+    --deboss: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+    --contact-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.35);
+    --lift: 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+}
+
+:root[data-theme='dark'] .surface-canvas {
+  --ground: #0b0e2a;
+  --ground-deep: #070920;
+  --stock: #161a44;
+  --stock-lit: #1d2252;
+  --stock-deep: #10133a;
+  --stock-edge: #262b66;
+
+  --ink: #f4f2ff;
+  --ink-mid: #c9c8e6;
+  --ink-soft: #a9a8cc;
+  --ink-faint: #7c7ba3;
+
+  --riso-blue: #9cb4ff;
+  --riso-blue-wash: rgba(156, 180, 255, 0.14);
+
+  --rule: rgba(244, 242, 255, 0.14);
+  --rule-strong: rgba(244, 242, 255, 0.3);
+
+  --deboss: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+  --contact-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.35);
+  --lift: 0 1px 2px rgba(0, 0, 0, 0.45);
 }

@@ -24,6 +24,8 @@ export const INK_TOKENS = [
   '--ink-faint',
   '--riso-blue',
   '--riso-pink',
+  '--riso-blue-wash',
+  '--riso-pink-wash',
 ] as const;
 
 /**
@@ -41,19 +43,41 @@ export const AURA_TOKENS = [
   '--ink-ochre',
 ] as const;
 
+/**
+ * The mood palette: the circumplex of affect, one pigment every 45°, in
+ * angle order from 0° (pleasant). The orb painter reads them in this order.
+ */
+export const MOOD_TOKENS = [
+  '--mood-content',
+  '--mood-joyful',
+  '--mood-energised',
+  '--mood-tense',
+  '--mood-upset',
+  '--mood-low',
+  '--mood-tired',
+  '--mood-calm',
+] as const;
+
 export const TYPE_TOKENS = ['--type-display', '--type-body', '--type-spec'] as const;
 
 export const TYPE_SCALE_TOKENS = [
   '--text-2xs',
   '--text-xs',
+  '--text-caption',
   '--text-sm',
+  '--text-note',
   '--text-base',
   '--text-md',
+  '--text-lead',
   '--text-lg',
   '--text-xl',
   '--text-2xl',
+  '--text-figure',
   '--text-3xl',
+  '--text-title',
+  '--text-headline',
   '--text-display',
+  '--text-hero',
 ] as const;
 
 export const SPACING_TOKENS = [
@@ -72,8 +96,12 @@ export const SPACING_TOKENS = [
 export const MATERIAL_TOKENS = [
   '--rule',
   '--rule-strong',
+  '--focus-ring',
   '--deboss',
   '--relief',
+  '--grain-blend',
+  '--grain-alpha',
+  '--mottle-alpha',
   '--contact-shadow',
   '--ply',
   '--lift',
@@ -89,6 +117,7 @@ export type BrandToken =
   | (typeof STOCK_TOKENS)[number]
   | (typeof INK_TOKENS)[number]
   | (typeof AURA_TOKENS)[number]
+  | (typeof MOOD_TOKENS)[number]
   | (typeof TYPE_TOKENS)[number]
   | (typeof TYPE_SCALE_TOKENS)[number]
   | (typeof SPACING_TOKENS)[number]

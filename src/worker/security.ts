@@ -5,7 +5,8 @@ import type { MiddlewareHandler } from 'hono';
  *
  * The old Next config carried a CSP and it should not have been lost in the
  * teardown. The policy is written against what the app genuinely loads — the
- * font host, the public appview, the Bluesky image CDNs — so anything else
+ * font host, the public appview, the Bluesky image CDNs, the birthplace
+ * geocoder — so anything else
  * being pulled in is a mistake we want to hear about rather than tolerate.
  *
  * `style-src` needs 'unsafe-inline' because the design leans on inline style
@@ -19,8 +20,9 @@ const CSP = [
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob: https://cdn.bsky.app https://av-cdn.bsky.app",
   // Sign-in runs on the worker now, so the browser only talks to us (and the
-  // appview for reads). `https:` stays for the handle field's resolution.
-  "connect-src 'self' https://public.api.bsky.app",
+  // appview for reads). The geocoder looks up a birthplace on the front page
+  // (src/client/lib/places.ts); only the typed place name is sent.
+  "connect-src 'self' https://public.api.bsky.app https://geocoding-api.open-meteo.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

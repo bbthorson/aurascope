@@ -470,7 +470,7 @@ export function Onboarding({
                     href={bskyComposeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn btn--bsky"
+                    className="btn btn--go btn--bsky"
                   >
                     Broadcast Ask to Bluesky &nearr;
                   </a>
@@ -555,7 +555,7 @@ export function Onboarding({
                     ) : (
                       <div className="publish__actions">
                         <button
-                          className="btn btn--bsky"
+                          className="btn btn--go btn--bsky"
                           disabled={publishing}
                           onClick={handlePublish}
                         >

@@ -17,7 +17,7 @@
 }
 
 .wrap {
-  max-width: 1080px;
+  max-width: var(--max-width-sheet);
   margin: 0 auto;
   padding: 0 var(--gutter);
   /* Stated after the shorthand, with fallbacks, so a browser that drops the
@@ -49,9 +49,6 @@
 .aura--ask {
   width: min(132px, 36vw);
 }
-.aura--sandbox {
-  width: min(176px, 46vw);
-}
 
 /* ---------- masthead ---------- */
 /* Block padding only. A shorthand here would reset the inline padding
@@ -59,28 +56,28 @@
    max-width and on a phone puts the masthead against the glass. */
 .masthead {
   padding-top: 26px;
-  padding-bottom: 20px;
+  padding-bottom: var(--space-5);
   display: grid;
-  gap: 16px;
+  gap: var(--space-4);
 }
 @media (min-width: 720px) {
   .masthead {
     padding-top: 52px;
     padding-bottom: 26px;
-    gap: 20px;
+    gap: var(--space-5);
   }
 }
 .masthead__rule {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4);
   border-bottom: 1px solid var(--rule-strong);
   padding-bottom: 10px;
   flex-wrap: wrap;
 }
 .masthead h1 {
-  font-size: clamp(36px, 9.6vw, 72px);
+  font-size: var(--text-display);
   line-height: 0.98;
   font-variation-settings: 'SOFT' 65, 'WONK' 1, 'opsz' 144;
   letter-spacing: -0.022em;
@@ -92,9 +89,9 @@
   font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 144;
 }
 .masthead__lede {
-  font-size: 17px;
+  font-size: var(--text-md);
   color: var(--ink-mid);
-  max-width: 62ch;
+  max-width: var(--max-width-prose);
   line-height: 1.55;
   margin: 0;
 }
@@ -103,20 +100,20 @@
 .ledger {
   position: relative;
   background: var(--stock);
-  border-radius: 3px;
+  border-radius: var(--radius-md);
   box-shadow: 0 1px 0 var(--stock-deep), 0 2px 0 var(--stock-edge), var(--contact-shadow);
   max-width: 420px;
 }
 .ledger__body {
   position: relative;
   z-index: 2;
-  padding: 20px 22px;
+  padding: var(--space-5) 22px;
   display: grid;
   gap: 18px;
 }
 .ledger__title {
   font-family: var(--type-spec);
-  font-size: 10px;
+  font-size: var(--text-xs);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--ink-faint);
@@ -129,25 +126,25 @@
 }
 .metric__label {
   font-family: var(--type-spec);
-  font-size: 9.5px;
+  font-size: var(--text-2xs);
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
 .metric__value {
   font-family: var(--type-display);
-  font-size: 28px;
+  font-size: var(--text-figure);
   line-height: 1;
   font-variation-settings: 'SOFT' 20, 'opsz' 60;
   font-variant-numeric: tabular-nums;
   text-shadow: var(--relief);
 }
 .metric__value small {
-  font-size: 14px;
+  font-size: var(--text-note);
   color: var(--ink-soft);
 }
 .metric__note {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--ink-mid);
   line-height: 1.4;
   font-style: italic;
@@ -156,7 +153,7 @@
 
 @media (min-width: 720px) {
   .masthead__lede {
-    font-size: 18.5px;
+    font-size: var(--text-lead);
   }
 }
 
@@ -180,12 +177,12 @@
   align-items: baseline;
   gap: 14px;
   border-bottom: 1px solid var(--rule);
-  padding-bottom: 8px;
+  padding-bottom: var(--space-2);
   margin: 36px auto 22px;
 }
 .railhead h2 {
   font-family: var(--type-spec);
-  font-size: 14px;
+  font-size: var(--text-note);
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -193,17 +190,17 @@
 .railnav {
   margin-left: auto;
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: center;
 }
 .railnav .btn {
   min-width: 44px;
   min-height: 44px;
-  padding: 8px 14px;
+  padding: var(--space-2) 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: var(--text-base);
 }
 
 .rail {
@@ -212,17 +209,17 @@
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
-  padding: 4px 0 24px;
-  padding-inline: max(var(--gutter), calc(50vw - 540px + var(--gutter)));
+  padding: var(--space-1) 0 var(--space-6);
+  padding-inline: max(var(--gutter), calc(50vw - var(--max-width-sheet) / 2 + var(--gutter)));
   /* As on the front page: without this the snap parks the first card
      against the edge of the screen and eats the gutter. */
-  scroll-padding-inline: max(var(--gutter), calc(50vw - 540px + var(--gutter)));
+  scroll-padding-inline: max(var(--gutter), calc(50vw - var(--max-width-sheet) / 2 + var(--gutter)));
   align-items: start;
   scrollbar-width: thin;
   scrollbar-color: var(--stock-edge) transparent;
 }
 .rail:focus-visible {
-  outline: 2px solid var(--riso-blue);
+  outline: var(--focus-ring);
   outline-offset: -2px;
 }
 .rail::-webkit-scrollbar {
@@ -247,7 +244,7 @@
   transform: translateY(-4px);
 }
 .card__body {
-  padding: 20px 22px 18px;
+  padding: var(--space-5) 22px 18px;
   display: grid;
   gap: 13px;
 }
@@ -267,7 +264,7 @@
   display: grid;
   place-items: center;
   font-family: var(--type-display);
-  font-size: 15px;
+  font-size: var(--text-base);
   font-variation-settings: 'WONK' 1, 'SOFT' 30;
   color: var(--ink-mid);
   text-shadow: var(--relief);
@@ -280,13 +277,13 @@
 }
 .card__name {
   font-family: var(--type-display);
-  font-size: 15px;
+  font-size: var(--text-base);
   font-variation-settings: 'SOFT' 30, 'opsz' 20;
   letter-spacing: -0.01em;
 }
 .card__handle {
   font-family: var(--type-spec);
-  font-size: 10px;
+  font-size: var(--text-xs);
   letter-spacing: 0.05em;
   color: var(--ink-faint);
   overflow: hidden;
@@ -297,19 +294,19 @@
   margin-left: auto;
   flex: 0 0 auto;
   font-family: var(--type-spec);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--riso-blue);
   border: 1.5px solid var(--riso-blue);
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   padding: 3px 6px 2px;
   transform: rotate(-3deg);
   opacity: 0.8;
   background: var(--riso-blue-wash);
 }
 .card__text {
-  font-size: 18px;
+  font-size: var(--text-lead);
   line-height: 1.44;
   margin: 0;
 }
@@ -329,12 +326,12 @@
 .tally b {
   font-family: var(--type-spec);
   font-weight: 500;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
 .tally span {
   font-family: var(--type-spec);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-faint);
@@ -342,7 +339,7 @@
 .settled {
   margin-left: auto;
   font-family: var(--type-spec);
-  font-size: 8.5px;
+  font-size: var(--text-2xs);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-faint);
@@ -377,7 +374,7 @@
 .edges__hint {
   display: block;
   font-family: var(--type-spec);
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--ink-mid);
@@ -389,13 +386,13 @@
   color: var(--ink);
 }
 .edges:focus-visible {
-  outline: 2px solid var(--riso-blue);
+  outline: var(--focus-ring);
   outline-offset: 4px;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
 }
 .edges--none {
   font-family: var(--type-spec);
-  font-size: 10px;
+  font-size: var(--text-xs);
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -416,10 +413,10 @@
 .reply {
   position: relative;
   background: var(--stock-lit);
-  border-radius: 2px;
-  padding: 14px 16px 13px;
+  border-radius: var(--radius-sm);
+  padding: 14px var(--space-4) 13px;
   display: grid;
-  gap: 8px;
+  gap: var(--space-2);
   box-shadow: 0 1px 0 var(--stock-deep), 0 2px 0 var(--stock-edge), 0 3px 8px rgba(0, 0, 0, 0.1);
   animation: settle 340ms cubic-bezier(0.22, 0.9, 0.3, 1) backwards;
 }
@@ -443,36 +440,36 @@
 .reply__who {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 .reply__name {
   font-family: var(--type-display);
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   font-variation-settings: 'SOFT' 30;
 }
 .reply__handle {
   font-family: var(--type-spec);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   letter-spacing: 0.05em;
   color: var(--ink-faint);
 }
 .reply__text {
-  font-size: 15.5px;
+  font-size: var(--text-base);
   line-height: 1.45;
   margin: 0;
 }
 
 .closer {
   font-family: var(--type-spec);
-  font-size: 11px;
+  font-size: var(--text-xs);
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--ink-soft);
   background: none;
   border: 0;
   border-top: 1px solid var(--rule);
-  padding: 12px 16px;
+  padding: var(--space-3) var(--space-4);
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -484,59 +481,53 @@
   color: var(--ink);
 }
 .closer:focus-visible {
-  outline: 2px solid var(--riso-blue);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
 .foot {
   border-top: 1px solid var(--rule);
-  padding-top: 16px;
-  margin-top: 32px;
+  padding-top: var(--space-4);
+  margin-top: var(--space-8);
   padding-bottom: max(40px, calc(env(safe-area-inset-bottom, 0px) + 28px));
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4);
   flex-wrap: wrap;
 }
 
 /* ---------- lanes, states, plates ---------- */
 .table-head {
   display: grid;
-  gap: 20px;
+  gap: var(--space-5);
   justify-items: start;
 }
 
 .lanes {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
-}
-.btn.is-on {
-  background: var(--riso-blue);
-  border-color: var(--riso-blue);
-  color: var(--stock);
-  text-shadow: none;
 }
 
 /* Loading and empty states speak the same language as everything else. No
    spinners: a press does not spin, it waits. */
 .state {
-  padding-top: 40px;
+  padding-top: var(--space-10);
   padding-bottom: 56px;
   display: grid;
-  gap: 8px;
+  gap: var(--space-2);
   justify-items: start;
 }
 .state__line {
   font-family: var(--type-display);
-  font-size: 28px;
+  font-size: var(--text-figure);
   font-variation-settings: 'SOFT' 50, 'WONK' 1, 'opsz' 60;
   margin: 0;
   text-shadow: var(--relief);
 }
 .state__note {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-base);
   color: var(--ink-mid);
   font-style: italic;
   max-width: 52ch;
@@ -558,25 +549,25 @@
 }
 .plate figcaption {
   font-family: var(--type-spec);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-faint);
 }
 .plate--absent {
   border: 1px dashed var(--rule);
-  padding: 12px;
+  padding: var(--space-3);
 }
 .plate--absent figcaption {
   text-transform: none;
   letter-spacing: 0.02em;
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--ink-soft);
 }
 
 .replies__note {
   font-family: var(--type-spec);
-  font-size: 10px;
+  font-size: var(--text-xs);
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--ink-soft);

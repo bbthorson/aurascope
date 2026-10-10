@@ -12,7 +12,9 @@
     "./css/fonts.css": "./src/css/fonts.css",
     "./deckle": "./src/deckle.ts",
     "./halftone": "./src/halftone.ts",
-    "./aura": "./src/aura.ts"
+    "./aura": "./src/aura.ts",
+    "./orb": "./src/orb.ts",
+    "./cards": "./src/cards.ts"
   },
   "files": ["src"]
 }

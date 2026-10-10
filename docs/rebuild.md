@@ -84,7 +84,9 @@ spend is classification, and the settling rule means it runs on a batch schedule
 
 ## What survives the teardown
 
-Genuinely good work, keep it:
+Genuinely good work, keep it. (Paths are as they were before the teardown. The
+`src/lib/*` modules now live in `src/shared/`, except `atp-oauth.ts`, which is
+client-only and lives in `src/client/`.)
 
 - `src/lib/lexicon-client.ts` + `lexicons/cards/scope/aura/*` — the NSIDs are
   already `cards.scope.aura.*`, matching the domain. User data lives in the
@@ -145,25 +147,26 @@ which is the posture already settled on for unfollow suggestions in `social.md`.
 ## Still to build
 
 - ~~Bluesky data fetch~~ — done, unauthenticated against the public appview
-- OAuth session (upgrade only: your timeline, keeping, inscribing — never a gate
-  on looking)
+- ~~OAuth session~~ — done: the browser OAuth client in
+  `src/client/atp-oauth.ts` signs in and writes `cards.scope.aura.need` to the
+  reader's own PDS. Still an upgrade only, never a gate on looking.
 - Publishing the `app.bsky.feed.generator` records so the sign feeds go live
-- KV / D1 / Queues and the 06:00 settling cron, added as each is actually needed
+- D1, Queues, and the 06:00 settling cron — commented in `wrangler.jsonc`,
+  added as each lands rather than speculatively. (KV is bound, for
+  `RATE_LIMIT` only.)
+- Jetstream consumer on `cards.scope.aura.*`
+- The labeler
 
 Deployment readiness was audited rather than assumed. Two real problems came out
 of it and are fixed: the image relay treated an absent `content-length` as zero,
 which passed the size ceiling and then streamed an unbounded body; and the CSP
 the old Next config carried had been lost in the teardown and is now back, in
 `src/worker/security.ts`, written against what the app genuinely loads.
-- KV, D1, Queues, and the 06:00 settling cron — commented in `wrangler.jsonc`,
-  added as each lands rather than speculatively
-- Jetstream consumer on `cards.scope.aura.*`
-- The labeler
 
 ## Open, in order
 
-1. **The five-card cadence.** Five a day is asserted, not tested. Does the deck
-   refill? What happens at 21:00 when someone wants a sixth?
+1. ~~**The five-card cadence.**~~ Superseded: the cap is gone, replaced by
+   saturation (above, and `src/shared/aura/saturation.ts`).
 2. ~~**Return needs a surface.**~~ Addressed in `docs/social.md`: aura
    resolution decays, so returning re-inks the plate.
 3. ~~**Inscriptions and ATProto.**~~ Settled in `docs/atproto.md`: write both,

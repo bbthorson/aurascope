@@ -23,6 +23,7 @@ export {
   STOCK_TOKENS,
   INK_TOKENS,
   AURA_TOKENS,
+  MOOD_TOKENS,
   TYPE_TOKENS,
   TYPE_SCALE_TOKENS,
   SPACING_TOKENS,
@@ -41,3 +42,19 @@ export {
 } from './halftone';
 
 export { auraHalo, type AuraBand, type AuraOptions } from './aura';
+
+export {
+  paintOrb,
+  moodColor,
+  moodAt,
+  nearestMood,
+  pigmentName,
+  reactivity,
+  MOODS,
+  SAMPLE_WEEKS,
+  type Mood,
+  type OrbOptions,
+} from './orb';
+
+export { paintWaves, waveRadius } from './waves';
+export { CARDS, cardById, type Card, type CardId } from './cards';

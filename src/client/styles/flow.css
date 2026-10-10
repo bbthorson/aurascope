@@ -12,7 +12,7 @@
 
 .flow__body {
   display: grid;
-  gap: 32px;
+  gap: var(--space-8);
   /* The last of a card has to be able to clear the action strip. */
   padding-bottom: 96px;
 }
@@ -27,10 +27,10 @@
 .hand-nav__item {
   display: inline-flex;
   align-items: baseline;
-  gap: 4px;
+  gap: var(--space-1);
   background: none;
   border: 0;
-  padding: 4px 8px 3px;
+  padding: var(--space-1) var(--space-2) 3px;
   border-radius: var(--radius-sm);
   color: var(--ink-faint);
   font-family: var(--type-spec);
@@ -65,7 +65,7 @@
 }
 .hand-nav__divider {
   color: var(--rule-strong);
-  font-size: 10px;
+  font-size: var(--text-xs);
 }
 
 .flow__step {
@@ -177,7 +177,7 @@
   line-height: 1.5;
 }
 .flow__title {
-  font-size: clamp(30px, 8.4vw, 52px);
+  font-size: var(--text-title);
   line-height: 1.02;
   font-variation-settings: 'SOFT' 60, 'WONK' 1, 'opsz' 100;
   letter-spacing: -0.02em;
@@ -185,7 +185,7 @@
 }
 .flow__lede {
   margin: 0;
-  font-size: 17px;
+  font-size: var(--text-md);
   line-height: 1.55;
   color: var(--ink-mid);
   max-width: 60ch;
@@ -194,15 +194,15 @@
    action strip, which stays one button — the thing that moves the hand on. */
 .flow__aside {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-base);
 }
 
 .flow__error {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-base);
   color: var(--riso-pink);
   border-left: 2px solid var(--riso-pink);
-  padding-left: 12px;
+  padding-left: var(--space-3);
 }
 
 /* The action stays in reach. On a phone it rides the bottom of the
@@ -253,24 +253,24 @@
     border-top: 0;
     box-shadow: none;
     margin-inline: 0;
-    padding: 4px 0 0;
+    padding: var(--space-1) 0 0;
   }
 }
 @media (min-width: 560px) {
   .flow__body {
-    padding-bottom: 32px;
+    padding-bottom: var(--space-8);
   }
 }
 @media (min-width: 720px) {
   .flow__body {
-    gap: 40px;
-    padding-bottom: 40px;
+    gap: var(--space-10);
+    padding-bottom: var(--space-10);
   }
   .flow__step {
     gap: 22px;
   }
   .flow__lede {
-    font-size: 18px;
+    font-size: var(--text-lead);
   }
 }
 
@@ -281,7 +281,7 @@
   border-top: 0;
   box-shadow: none;
   margin-inline: 0;
-  padding: 4px 0 0;
+  padding: var(--space-1) 0 0;
   justify-items: stretch;
 }
 
@@ -290,14 +290,14 @@
   width: 100%;
 }
 .reading__body {
-  padding: 20px 18px 22px;
+  padding: var(--space-5) 18px 22px;
   display: grid;
   gap: 14px;
 }
 .reading__rule {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   border-bottom: 1px solid var(--rule);
   padding-bottom: 9px;
   flex-wrap: wrap;
@@ -313,7 +313,7 @@
 }
 .reading__figures {
   display: grid;
-  gap: 8px;
+  gap: var(--space-2);
 }
 @media (min-width: 480px) {
   .reading__mark {
@@ -334,7 +334,7 @@
 }
 .reading__ask {
   margin: 0;
-  font-size: 17px;
+  font-size: var(--text-md);
   color: var(--ink);
 }
 .reading__ask b {
@@ -343,7 +343,7 @@
 }
 .reading__note {
   margin: 0;
-  font-size: 14.5px;
+  font-size: var(--text-note);
   line-height: 1.5;
   font-style: italic;
   color: var(--ink-mid);
@@ -352,10 +352,10 @@
 .basis {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
   margin: 0;
   border-top: 1px solid var(--rule);
-  padding-top: 12px;
+  padding-top: var(--space-3);
 }
 @media (min-width: 480px) {
   .basis {
@@ -372,7 +372,7 @@
 .basis dd {
   margin: 0;
   font-family: var(--type-spec);
-  font-size: 16px;
+  font-size: var(--text-base);
   font-variant-numeric: tabular-nums;
 }
 
@@ -396,7 +396,7 @@
   }
 }
 .tune {
-  padding: 20px 18px 22px;
+  padding: var(--space-5) 18px 22px;
   display: grid;
   gap: 26px;
 }
@@ -406,7 +406,7 @@
 }
 .dial {
   display: grid;
-  gap: 8px;
+  gap: var(--space-2);
   border-top: 2px solid var(--rule-strong);
   padding-top: 14px;
 }
@@ -417,19 +417,19 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 .dial__title {
   font-family: var(--type-display);
-  font-size: 20px;
+  font-size: var(--text-lg);
   font-variation-settings: 'SOFT' 40, 'opsz' 30;
   text-shadow: var(--relief);
 }
 /* Small type, full-size target: this is a control on a card someone is
    dragging dials on with a thumb. */
 .dial__revert {
-  font-size: 9.5px;
+  font-size: var(--text-2xs);
   background: none;
   border: 0;
   padding: 0;
@@ -445,12 +445,12 @@
   color: var(--ink);
 }
 .dial__revert:focus-visible {
-  outline: 2px solid var(--riso-blue);
+  outline: var(--focus-ring);
   outline-offset: 3px;
 }
 .dial__hint {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-note);
   color: var(--ink-soft);
   font-style: italic;
 }
@@ -505,7 +505,7 @@
   appearance: none;
   width: 28px;
   height: 28px;
-  margin-top: 8px;
+  margin-top: var(--space-2);
   border-radius: 50%;
   background: var(--stock-lit);
   border: 1.5px solid var(--rule-strong);
@@ -530,19 +530,19 @@
   background: var(--riso-blue);
 }
 .dial__input:focus-visible {
-  outline: 2px solid var(--riso-blue);
+  outline: var(--focus-ring);
   outline-offset: 2px;
-  border-radius: 3px;
+  border-radius: var(--radius-md);
 }
 
 .dial__poles {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
 }
 .dial__verdict {
   margin: 0;
-  font-size: 14.5px;
+  font-size: var(--text-note);
   line-height: 1.5;
   color: var(--ink-mid);
 }
@@ -568,7 +568,7 @@
 .preview__ask {
   margin: 0;
   font-family: var(--type-display);
-  font-size: 21px;
+  font-size: var(--text-xl);
   font-variation-settings: 'SOFT' 40, 'opsz' 30;
   display: flex;
   align-items: baseline;
@@ -589,7 +589,7 @@
 }
 .preview__note {
   margin: 0;
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   font-style: italic;
   color: var(--ink-soft);
   max-width: 60ch;
@@ -598,7 +598,7 @@
    beside the plate list once the row will hold both. */
 .preview__plates {
   display: grid;
-  gap: 16px;
+  gap: var(--space-4);
   justify-items: center;
   align-items: center;
 }
@@ -657,14 +657,14 @@
 
 /* ---------- the ask, and the honest last step ---------- */
 .ask {
-  padding: 20px 18px 20px;
+  padding: var(--space-5) 18px var(--space-5);
   display: grid;
-  gap: 16px;
+  gap: var(--space-4);
 }
 .ask__rule {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   border-bottom: 1px solid var(--rule);
   padding-bottom: 9px;
   flex-wrap: wrap;
@@ -681,7 +681,7 @@
     align-items: center;
     justify-items: start;
     text-align: left;
-    gap: 16px;
+    gap: var(--space-4);
   }
 }
 .ask__line {
@@ -702,22 +702,22 @@
 }
 
 .publish {
-  padding: 20px 18px 20px;
+  padding: var(--space-5) 18px var(--space-5);
   display: grid;
   gap: 14px;
 }
 .publish p {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-base);
   line-height: 1.55;
   color: var(--ink-mid);
 }
 .publish code {
   font-family: var(--type-spec);
-  font-size: 12.5px;
+  font-size: var(--text-caption);
   background: var(--riso-blue-wash);
   padding: 1px 5px;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
 }
 .publish__uri {
   overflow-wrap: anywhere;
@@ -755,7 +755,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   color: var(--riso-blue);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -763,10 +763,9 @@
 .publish__link-item:hover {
   color: var(--ink);
 }
+/* An inked .btn--go that leaves for Bluesky, so it is an <a> and darkens
+   rather than brightens: it is the way out, not the way on. */
 .btn--bsky {
-  background: var(--riso-blue);
-  color: var(--stock);
-  border-color: var(--riso-blue);
   font-weight: 500;
   display: inline-flex;
   align-items: center;
@@ -774,10 +773,11 @@
   gap: var(--space-2);
   text-decoration: none;
 }
-.btn--bsky:hover {
+.btn--bsky:hover:not([disabled]) {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--stock-lit);
+  filter: none;
 }
 
 @media (min-width: 720px) {

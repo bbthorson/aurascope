@@ -20,7 +20,7 @@ body {
   background: var(--ground);
   color: var(--ink);
   font-family: var(--type-body);
-  font-size: 17px;
+  font-size: var(--text-md);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -76,7 +76,7 @@ body::after {
 .sheet {
   position: relative;
   background: var(--stock);
-  border-radius: 3px;
+  border-radius: var(--radius-md);
   box-shadow: var(--ply), var(--contact-shadow);
 }
 /* The torn edge. Displaced by turbulence, so it is never die-cut.
@@ -84,7 +84,7 @@ body::after {
 .sheet__deckle {
   position: absolute;
   inset: -3px;
-  border-radius: 3px;
+  border-radius: var(--radius-md);
   background: var(--stock);
   z-index: 0;
 }
@@ -109,7 +109,7 @@ body::after {
 /* ---------- type ---------- */
 .spec {
   font-family: var(--type-spec);
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -125,14 +125,18 @@ h3 {
   margin: 0;
 }
 
-/* ---------- controls ---------- */
+/* ---------- controls ----------
+   Every target here clears 44px. That is not decoration — it is the
+   difference between a control you can use on a bus and one you
+   cannot. */
 .btn {
   font-family: var(--type-spec);
-  font-size: 11px;
+  font-size: var(--text-caption);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  padding: 9px 13px 8px;
-  border-radius: 2px;
+  min-height: 46px;
+  padding: 12px 16px 11px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--rule-strong);
   background: var(--stock);
   color: var(--ink);
@@ -149,19 +153,91 @@ h3 {
   box-shadow: 0 1px 0 var(--stock-edge), 0 1px 3px rgba(0, 0, 0, 0.18);
 }
 .btn:focus-visible {
-  outline: 2px solid var(--riso-blue);
+  outline: var(--focus-ring);
   outline-offset: 3px;
 }
 .btn[disabled] {
   opacity: 0.35;
   cursor: not-allowed;
 }
+
+/* Inked: the one button on a surface that carries it forward, and a
+   toggle that is currently on. Same ink, because both say "this one". */
+.btn--go,
+.btn.is-on {
+  background: var(--riso-blue);
+  border-color: var(--riso-blue);
+  color: var(--stock);
+  text-shadow: none;
+}
+.btn--go:hover:not([disabled]) {
+  background: var(--riso-blue);
+  filter: brightness(1.12);
+}
+
 .btn--mark {
   border-color: var(--riso-pink);
   color: var(--riso-pink);
 }
 .btn--mark:hover {
   background: var(--riso-pink-wash);
+}
+
+/* A button that is a link. For the ways out of a surface — never for
+   the thing the page is actually for. With .spec it recedes further. */
+.linkish {
+  font: inherit;
+  color: var(--riso-blue);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--rule-strong);
+}
+.linkish:hover {
+  text-decoration-color: currentColor;
+}
+.linkish:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+.linkish.spec {
+  color: var(--ink-soft);
+  text-decoration-color: transparent;
+}
+.linkish.spec:hover {
+  color: var(--ink);
+}
+
+/* A text field, debossed into the sheet. */
+.field {
+  min-width: 0;
+  font-family: var(--type-spec);
+  /* 16px is a functional minimum, not a taste call: iOS zooms the
+     viewport on focus for anything smaller, and never zooms back. */
+  font-size: 16px;
+  min-height: 48px;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  background: var(--stock);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px 11px;
+  box-shadow: var(--deboss);
+}
+.field::placeholder {
+  color: var(--ink-faint);
+}
+.field:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.field[aria-invalid='true'] {
+  border-color: var(--riso-pink);
 }
 
 /* ---------- primitives ---------- */
