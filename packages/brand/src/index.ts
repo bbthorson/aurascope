@@ -55,3 +55,6 @@ export {
   type Mood,
   type OrbOptions,
 } from './orb';
+
+export { paintWaves, waveRadius } from './waves';
+export { CARDS, cardById, type Card, type CardId } from './cards';

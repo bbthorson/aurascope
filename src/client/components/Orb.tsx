@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react';
-import { onStockChange, paintOrb, type Mood } from '@aurascope/brand';
+import { cardById, onStockChange, type CardId, type Mood } from '@aurascope/brand';
 
 /**
- * The painted orb, sized by CSS.
+ * The painted aura, sized by CSS, in whichever card (background style) is
+ * chosen.
  *
- * The component only owns the canvas; the painting is the brand's
- * (`paintOrb`), so the landing page, a postcard render and the app paint the
- * same picture from the same reading. It repaints when its box changes size or
+ * The component only owns the canvas; the painting is the brand's card, so
+ * the front page, a postcard render and the app paint the same picture from
+ * the same reading. It repaints when its box changes size or
  * the stock flips between day and night, and coalesces bursts of prop changes
  * (a slider being dragged) into one paint per frame.
  */
@@ -15,6 +16,7 @@ export function Orb({
   tilt = 0,
   weeks,
   now,
+  card = 'classical',
   weave = false,
   className,
 }: {
@@ -22,23 +24,25 @@ export function Orb({
   tilt?: number;
   weeks: readonly Mood[];
   now?: Mood;
+  /** Which card paints it. */
+  card?: CardId;
   /** The canvas weave under the paint; off where the page ground already shows. */
   weave?: boolean;
   className?: string;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const frame = useRef(0);
-  const latest = useRef({ history, tilt, weeks, now, weave });
-  latest.current = { history, tilt, weeks, now, weave };
+  const latest = useRef({ history, tilt, weeks, now, weave, card });
+  latest.current = { history, tilt, weeks, now, weave, card };
 
   const schedule = () => {
     cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(() => {
-      if (ref.current) paintOrb(ref.current, latest.current);
+      if (ref.current) cardById(latest.current.card).paint(ref.current, latest.current);
     });
   };
 
-  useEffect(schedule, [history, tilt, weeks, now, weave]);
+  useEffect(schedule, [history, tilt, weeks, now, weave, card]);
 
   useEffect(() => {
     const canvas = ref.current;

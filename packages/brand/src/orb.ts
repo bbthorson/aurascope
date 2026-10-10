@@ -62,7 +62,7 @@ export function mix(a: RGB, b: RGB, t: number): RGB {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
 
-const css = (c: RGB) => `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
+export const css = (c: RGB) => `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
 
 /**
  * The colour of a mood: interpolated between the two nearest anchors, then
@@ -134,20 +134,32 @@ export type OrbOptions = {
   centerY?: number;
 };
 
+/** What every card needs before it paints: a sized context, the palette in scope, and seeded randomness. */
+export type Prepared = {
+  ctx: CanvasRenderingContext2D;
+  W: number;
+  H: number;
+  night: boolean;
+  ground: RGB;
+  palette: RGB[];
+  rand: () => number;
+  gauss: () => number;
+};
+
 /**
- * Paint the orb into a canvas, filling it. The canvas's CSS size is used; the
- * backing store is scaled for the device. Tokens are read against the canvas
- * element, so a scoped surface (`.surface-canvas`) is honoured.
+ * Size a canvas for painting and read the palette in scope. Shared by every
+ * card, so they all agree on size, stock and colour, and the same reading with
+ * the same seed always paints the same picture.
  */
-export function paintOrb(canvas: HTMLCanvasElement, opts: OrbOptions): void {
+export function prepareCanvas(canvas: HTMLCanvasElement, opts: OrbOptions): Prepared | null {
   const W = opts.size?.width ?? canvas.clientWidth;
   const H = opts.size?.height ?? canvas.clientHeight;
-  if (!W || !H) return;
+  if (!W || !H) return null;
   const dpr = opts.size ? 1 : Math.min(2, window.devicePixelRatio || 1);
   canvas.width = Math.round(W * dpr);
   canvas.height = Math.round(H * dpr);
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!ctx) return null;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -158,10 +170,6 @@ export function paintOrb(canvas: HTMLCanvasElement, opts: OrbOptions): void {
   // On a dark ground, pigment is lifted rather than inverted.
   if (night) palette = palette.map((c) => mix(c, [255, 255, 255], 0.22));
 
-  const { history, weeks } = opts;
-  const tilt = Math.min(1, Math.max(0, opts.tilt));
-  const now = opts.now ?? moodAt(weeks, 0);
-
   let seed = opts.seed ?? 7;
   const rand = () => {
     seed |= 0;
@@ -171,6 +179,24 @@ export function paintOrb(canvas: HTMLCanvasElement, opts: OrbOptions): void {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
   const gauss = () => Math.sqrt(-2 * Math.log(rand() + 1e-9)) * Math.cos(2 * Math.PI * rand());
+  return { ctx, W, H, night, ground, palette, rand, gauss };
+}
+
+/**
+ * The Classical card: the aura as an oil painting, radial strokes on primed
+ * canvas. Paints into a canvas, filling it. The canvas's CSS size is used; the
+ * backing store is scaled for the device. Tokens are read against the canvas
+ * element, so a scoped surface (`.surface-canvas`) is honoured.
+ */
+export function paintOrb(canvas: HTMLCanvasElement, opts: OrbOptions): void {
+  const prep = prepareCanvas(canvas, opts);
+  if (!prep) return;
+  const { ctx, W, H, night, ground, palette, rand, gauss } = prep;
+
+  const { history, weeks } = opts;
+  const tilt = Math.min(1, Math.max(0, opts.tilt));
+  const now = opts.now ?? moodAt(weeks, 0);
+
   const shade = (c: RGB, amt: number) => css(mix(c, amt > 0 ? [255, 255, 255] : [0, 0, 0], Math.abs(amt)));
 
   // The ground: primed canvas with a visible weave.

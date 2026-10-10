@@ -38,7 +38,9 @@ still take everything else.
 | `deckle.ts`      | `mountDeckleFilters()`, `deckleFilter(i)`, `fibreOffsets(i)` |
 | `halftone.ts`    | `halftone(canvas, source)` — real variable-radius screening, one plate at a time |
 | `aura.ts`        | `auraHalo(canvas, bands)` — the aura as overprinted screens, not a glow |
-| `orb.ts`         | `paintOrb(canvas, opts)` — the app's aura as an oil painting; plus the pure colour maths (`moodColor`, `moodAt`, `reactivity`) and `MOODS` |
+| `orb.ts`         | `paintOrb(canvas, opts)` — the Classical card, the aura as an oil painting; `prepareCanvas()` shared by every card; the pure colour maths (`moodColor`, `moodAt`, `reactivity`, `pigmentName`) and `MOODS` |
+| `waves.ts`       | `paintWaves(canvas, opts)` — the Ambient wave card |
+| `cards.ts`       | `CARDS`, `cardById()` — the background styles a reading can be painted in |
 
 ## Rules this package enforces
 

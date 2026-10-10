@@ -160,6 +160,29 @@ The trade-off: accumulated layers are no longer reproducible from the reading
 alone, so the "same reading, same painting" rule becomes "same history, same
 painting", and the stored canvas becomes part of the private on-device state.
 
+## Cards
+
+The **cards** in aura.scope.cards are the background styles. A reading is data
+(a history of moods, how you are now, how far you have drifted); a card is how
+that reading is drawn, chosen the way someone would choose a watch face.
+
+**Every card encodes the same things**: the centre is you now, sized by
+reactivity; the field is your history, read outward; a shift tilts and churns
+it. Changing card never changes what the painting says, only its medium.
+
+| Card | Medium | Code |
+|---|---|---|
+| **Classical** | Oil: radial strokes laid on with a knife, on primed canvas | `paintOrb` in `packages/brand/src/orb.ts` |
+| **Ambient wave** | Light: soft, undulating bands layered from the outside in | `paintWaves` in `packages/brand/src/waves.ts` |
+
+Cards are registered in `packages/brand/src/cards.ts`; each takes the same
+options and shares `prepareCanvas()` for size, stock, palette and seeding. A new
+card is one painter and one line in the registry. Candidates: watercolour,
+halftone print (the original paper identity), ink, stained glass.
+
+The front page asks for a card after it explains the painting, and the saved
+wallpaper is painted in it.
+
 ## What it changes
 
 Suggestions, offered on the ambient surfaces and taken with a tap:
@@ -263,7 +286,8 @@ aura, one question at a time**, each step one screen.
 3. **How are you, right now?** → one of the eight moods, painted as the centre.
 4. **This is you, painted** → how to read it, and that real days will paint
    over the chart, outward.
-5. **Take it with you** → the app (coming soon) and, today, the painting as a
+5. **Choose your card** → the same reading in each background style.
+6. **Take it with you** → the app (coming soon) and, today, the painting as a
    phone wallpaper. The Bluesky reading and table are a secondary link here.
 
 **What the chart is for.** The chart is your natural palette: you, aligned.

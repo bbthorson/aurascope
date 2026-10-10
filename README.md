@@ -1,6 +1,7 @@
 # Aurascope
 
-**aura.scope.cards** — the app you don't open.
+**aura.scope.cards** — the app you don't open. The *cards* are the background
+styles your aura can be painted in.
 
 Aurascope is becoming a native mood app that reads how you are from what is
 already on your phone and paints it as your wallpaper: no notifications, nothing
@@ -133,7 +134,8 @@ that one binding are the whole configuration surface.
 | SPA on Workers Assets | ✅ |
 | The front page — paint your aura from your chart and your mood, then the app | ✅ at `/`, on the canvas surface |
 | Sun, moon and rising from a birth date, time and place | ✅ real ephemeris; birthplace timezone from Open-Meteo's geocoder |
-| Saving your painted aura as a phone wallpaper | ✅ a 1179×2556 PNG, painted in the browser |
+| Choosing a card (background style): Classical or Ambient wave | ✅ the same reading in each |
+| Saving your painted aura as a phone wallpaper | ✅ a 1179×2556 PNG, painted in the browser, in your card |
 | Onboarding: handle → reading → two dials → the ask | ✅ at `/read`, declared beats observed |
 | The aura mark — the ranking printed as overprinted halftone plates | ✅ on the reading, the dials and the ask |
 | `app.bsky.feed.describeFeedGenerator` | ✅ |

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { MOODS, pigmentName, token, type Mood } from '@aurascope/brand';
+import { CARDS, MOODS, pigmentName, token, type CardId, type Mood } from '@aurascope/brand';
 import { moonAndRising, sunSign } from '../../shared/astrology-utils';
 import { chartWeeks, drift, SIGN_MOOD, tiltFor } from '../../shared/aura/sign-palette';
 import { searchPlaces, type Place } from '../lib/places';
 import { saveWallpaper } from '../lib/wallpaper';
 import { Orb } from './Orb';
 
-type Step = 'sun' | 'chart' | 'now' | 'explain' | 'take';
+type Step = 'sun' | 'chart' | 'now' | 'explain' | 'card' | 'take';
 const QUESTIONS: Step[] = ['sun', 'chart', 'now'];
 
 /** A blank self, before anything is known: a large, faint centre. */
@@ -42,6 +42,7 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
   const [chart, setChart] = useState<{ moon: string; rising: string }>();
 
   const [mood, setMood] = useState<(typeof MOODS)[number]>();
+  const [card, setCard] = useState<CardId>('classical');
   const [saving, setSaving] = useState(false);
 
   // The browser chrome takes this page's ground while it is up.
@@ -115,7 +116,7 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
   };
 
   const back = () => {
-    const order: Step[] = ['sun', 'chart', 'now', 'explain', 'take'];
+    const order: Step[] = ['sun', 'chart', 'now', 'explain', 'card', 'take'];
     setStep(order[Math.max(0, order.indexOf(step) - 1)]);
   };
 
@@ -123,7 +124,7 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
     if (!surface.current) return;
     setSaving(true);
     try {
-      await saveWallpaper(surface.current, painting);
+      await saveWallpaper(surface.current, painting, card);
     } finally {
       setSaving(false);
     }
@@ -173,6 +174,7 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
           tilt={painting.tilt}
           weeks={painting.weeks}
           now={painting.now}
+          card={card}
         />
       </div>
 
@@ -313,6 +315,41 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
                 screen.
               </li>
             </ul>
+            <button className="btn btn--go st-go" type="button" onClick={() => setStep('card')}>
+              Choose your card
+            </button>
+          </div>
+        )}
+
+        {step === 'card' && sun && (
+          <div className="st-step">
+            <p className="st-eyebrow">Your card</p>
+            <h1 className="st-q">Choose your card.</h1>
+            <p className="st-hint">Same reading, different paint. Change it whenever you like.</p>
+            <ul className="st-cards">
+              {CARDS.map((c) => (
+                <li key={c.id}>
+                  <button
+                    type="button"
+                    aria-pressed={card === c.id}
+                    className={card === c.id ? 'is-on' : ''}
+                    onClick={() => setCard(c.id)}
+                  >
+                    <Orb
+                      className="st-card__preview"
+                      history={painting.history}
+                      tilt={painting.tilt}
+                      weeks={painting.weeks}
+                      now={painting.now}
+                      card={c.id}
+                    />
+                    <span className="st-card__name">{c.name}</span>
+                    <span className="st-card__note">{c.note}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="st-fine">More cards are coming.</p>
             <button className="btn btn--go st-go" type="button" onClick={() => setStep('take')}>
               Take it with you
             </button>
