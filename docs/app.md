@@ -49,16 +49,16 @@ with your own usual", never with anyone else.
 This week fills in over a few days. This season says "still learning you" until
 it has enough history.
 
+The cards are the in-app, readable version. The wallpaper shows the same three
+horizons without words: Now is the centre of the orb, and the weeks and season
+are its field, read outward (see [The orb](#the-orb)).
+
 ## Ambient only
 
 **No notifications.** Everything reaches the person through surfaces they
 already look at:
 
-- **The wallpaper is the aura.** The three horizons as one image:
-  - **Season:** the background halo. Changes slowly.
-  - **This week:** the ring. Thin and broken when stretched; full and even when
-    steady.
-  - **Now:** the centre. Small and cool when low; large and warm when bright.
+- **The wallpaper is the aura:** the orb, painted (see [The orb](#the-orb)).
 - **The lock screen widget carries one suggestion.** "Quiet hour at 12:45."
   This replaces a notification: you see it when you pick up the phone anyway.
 - **StandBy and the Watch** for night and wrist.
@@ -74,7 +74,91 @@ Design rules for these surfaces:
   be noise.
 
 Mockups: the "Aurascope home page directions" canvas, row "The app you don't
-open".
+open". The wallpaper in those frames predates the orb below.
+
+## The orb
+
+The aura is a painting: a burst of paint from a centre, on primed canvas. It is
+the whole reading in one image, readable at a glance once learned and
+meaningless to a bystander.
+
+### What it encodes
+
+| Part | Means |
+|---|---|
+| **The centre** | You, now. Its colour is the current mood. Its **size is reactivity**: with little history every small change swings the reading, so a new user has a big centre; it settles small as history builds. |
+| **The field** | Your history. **Distance from the centre is time**: recent days paint close in, older days further out, the oldest thinner and paler. The field grows outward as history accumulates. |
+| **Tilt** | A **mood shift** tips the whole disc into an ellipse, as if seeing a 3D field at an angle, and **churns** the paint: strokes from other days land out of place, so colours mix across the field and into the centre. Aligning settles it again. |
+
+There are no discrete rings. Consistency shows as an even colour across the
+outside; a changeable stretch shows as mixed or banded colour exactly where in
+time it happened.
+
+**The ideal is a small, solid centre and an even outside.** Small means a settled
+baseline; solid means nothing has recently shifted. A big centre means new or
+reactive; a centre flecked with other colours means something has moved, which
+is the cue to align.
+
+### The mood palette
+
+Built on the **circumplex model of affect** (Russell, 1980): two axes, energy and
+pleasantness, which the app already models as `arousal` and `valence`
+(`src/shared/aura/need.ts`). Where a mood sits on the wheel picks the pigment;
+how far it is from the centre sets the strength, so a mild mood is mostly bare
+canvas and a strong one is full pigment.
+
+| Angle | Mood | Pigment | Planet |
+|---|---|---|---|
+| 0° | Content | Sap green `#6FA65A` | Venus (copper, green in alchemy) |
+| 45° | Joyful | Cadmium yellow `#F2C230` | Venus / Mercury |
+| 90° | Energised | Cadmium orange `#F08A2E` | Mercury |
+| 135° | Tense | Vermilion `#E0452B` | Mars |
+| 180° | Upset | Crimson `#B5345A` | Mars |
+| 225° | Low | Ultramarine `#3B4FA0` | Saturn |
+| 270° | Tired | Grey-violet `#6F6890` | Saturn |
+| 315° | Calm | Cerulean `#4FA3C7` | Moon |
+
+0° is pleasant, 90° energetic. Colours between anchors are interpolated, so
+neighbouring moods are neighbouring pigments and mix the way the moods do. The
+planets name regions of the wheel rather than being a separate system.
+
+The other three axes (novelty, effort, sociability) are candidates for
+**texture** rather than colour: effort as paint thickness, novelty as knife
+lines. That keeps colour simple and still draws on the whole model.
+
+### How it is painted
+
+- **Primed canvas,** light, with a visible weave. A night version lifts the
+  pigments onto a dark ground.
+- **Radial strokes,** flicked outward from the centre: heavy where the brush
+  lands, tapering as it leaves.
+- **Impasto, faked for now:** each stroke has a shadow edge, a body, a lit ridge
+  and bristle drag.
+- **Knife rays:** long thin scratches from the centre through the field.
+- **Deterministic:** the same reading always paints the same picture.
+
+References: gestural abstract painting (sweeping strokes, warm against cool,
+white showing through) and palette-knife landscape impasto (thick ridges,
+layered paint). The live prototype is the "Painted orb" row of the canvas, with
+sliders for history, tilt and pattern.
+
+### Later: heavy, layered paint
+
+Real impasto is achievable, and worth coming back to:
+
+- **Paint thickness as data.** Each stroke deposits colour *and* height into a
+  height map. Lighting that height map with a normal-mapping shader gives real
+  ridges, troughs and catch-light, not drawn-on highlights. iOS can do this with
+  Core Image or Metal; Android with `RuntimeShader`.
+- **Layers that accumulate.** Instead of repainting from scratch, each day paints
+  on top of the day before, so the canvas literally thickens over time, and old
+  paint is covered or pushed outward. The state lives on the device.
+- **Cost is not a problem.** The wallpaper re-renders every few hours, not every
+  frame, so a heavy render is affordable.
+
+The trade-off: accumulated layers are no longer reproducible from the reading
+alone, so the "same reading, same painting" rule becomes "same history, same
+painting", and the stored canvas becomes part of the private on-device state.
 
 ## What it changes
 
@@ -144,6 +228,23 @@ phone, and never automatically.
 **No medical claims.** Sensor-based mood is a noisy estimate. The reading says
 what it thinks and why, and must never read as a diagnosis.
 
+## The monthly postcard
+
+A paid extra: each month, your orb printed on a postcard and mailed to you, or
+to someone you choose. It is the physical twin of the app you don't open, and it
+costs real money to make, so paying for it makes sense to people.
+
+- **Front:** the month's painting, edge to edge, with the month's name.
+- **Back:** the month's aurascope in the person's chosen voice, a small facts
+  line (shifts, how settled the centre is), and the address.
+- **Privacy:** the painting and text are made on the phone and uploaded only when
+  a card is ordered; the address goes only to the print partner. The card never
+  carries health details, so the back stays impressionistic.
+- **Production:** print-and-mail services with APIs (for example Lob or Prodigi)
+  mean no print operation of our own.
+
+Mockup: the "monthly postcard" row of the canvas.
+
 ## Measuring it
 
 An app that works will be opened rarely, so opens are the wrong number. Measure
@@ -167,16 +268,19 @@ an ads model and points to a subscription.
 1. **iOS first, or both?** The surfaces differ a lot; Android allows more.
 2. **React Native or native Swift and Kotlin?** Shared code against the best
    widget and wallpaper support.
-3. **The visual system for the aura.** The mockups prove the encoding; the look
-   needs work.
-4. **The planets.** Where the planet layer appears: the ring's colour, the
-   season card, the aurascope's language, or all three.
-5. **The declared-state record.** Its fields, coarseness and decay (see
+3. **Tuning the orb.** Pace of growth and drift, stroke density, and how much
+   a shift churns. The canvas prototype has sliders for this.
+4. **Palette accessibility.** Content (green) and tense (vermilion) must also
+   differ in lightness, not only hue, for colour-blind users; the strength
+   encoding helps but needs checking.
+5. **Texture from the other axes.** Whether effort and novelty drive paint
+   thickness and knife lines.
+6. **The declared-state record.** Its fields, coarseness and decay (see
    "Sharing with the network").
-6. **Business model.** Subscription, and what is free.
+7. **Business model.** Subscription, what is free, and the postcard's price.
 
 ## First build step
 
 A small technical spike: an iOS app that reads HealthKit sleep and today's
-calendar, renders a real Now card, and draws it as a wallpaper image. It tests
-the hardest assumption early, which is whether the reading feels right.
+calendar, renders a real Now card, and paints the orb as a wallpaper image. It
+tests the hardest assumption early, which is whether the reading feels right.
