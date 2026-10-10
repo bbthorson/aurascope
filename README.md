@@ -1,11 +1,14 @@
 # Aurascope
 
-**aura.scope.cards** — a quieter way to read the atmosphere. Printed on paper.
+**aura.scope.cards** — the app you don't open.
 
-A Bluesky client where every post is a physical card on cotton rag. Conversations
-run *across* the table; threads run *down* into it. Nothing counts up while you
-watch it, and the engagement metrics are priced by what they cost the person
-giving them.
+Aurascope is becoming a native mood app that reads how you are from what is
+already on your phone and paints it as your wallpaper: no notifications, nothing
+uploaded. See [`docs/app.md`](docs/app.md). That app is in development.
+
+What runs in this repo today is the web side: the landing page, a reading built
+from public Bluesky posts, a custom feed ranked by what you ask for, and a
+reading room where every post is a card on cotton rag.
 
 ## Where the thinking lives
 
@@ -36,8 +39,10 @@ and [study 02 — the table](docs/interface-study-02.html). Open them in a brows
 - **AT Protocol** — the user's own PDS is the database; no app-owned user store
 - **`@aurascope/brand`** — the visual identity as an importable package
 
-Three surfaces, three paths — `/` explains the product and takes the one field,
-`/read` runs the flow, `/table` is the reading room and needs no handle.
+Three surfaces, three paths — `/` is the landing page for the app (on the new
+canvas identity, with a live painted orb) and takes the one field, `/read` runs
+the flow, `/table` is the reading room and needs no handle. The flow and the
+table are still on the paper identity.
 
 ```
 src/
@@ -87,7 +92,7 @@ Both are enforced by tests (`npm test`), not review. The reasoning is in
 ```bash
 npm install
 npm run dev        # SPA + worker on one origin
-npm test           # 132 tests, including the design-system checks
+npm test           # 144 tests, including the design-system checks
 npm run typecheck
 npm run preview    # build, then serve through wrangler
 ```
@@ -125,9 +130,9 @@ that one binding are the whole configuration surface.
 | | |
 |---|---|
 | SPA on Workers Assets | ✅ |
-| The front page — what this is, and the handle field | ✅ at `/` |
+| The landing page — the app, a live painted orb, and the handle field | ✅ at `/`, on the canvas surface |
 | Onboarding: handle → reading → two dials → the ask | ✅ at `/read`, declared beats observed |
-| The aura mark — the ranking printed as overprinted halftone plates | ✅ on the front page, the reading, the dials and the ask |
+| The aura mark — the ranking printed as overprinted halftone plates | ✅ on the reading, the dials and the ask |
 | `app.bsky.feed.describeFeedGenerator` | ✅ |
 | `app.bsky.feed.getFeedSkeleton` | ✅ serves the 12 sign feeds, and they end |
 | `GET /api/reading?actor=` | ✅ unauthenticated, heuristics only, stores nothing |

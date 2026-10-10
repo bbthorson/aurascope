@@ -49,9 +49,6 @@
 .aura--ask {
   width: min(132px, 36vw);
 }
-.aura--sandbox {
-  width: min(176px, 46vw);
-}
 
 /* ---------- masthead ---------- */
 /* Block padding only. A shorthand here would reset the inline padding

@@ -1,47 +1,28 @@
-import { useCallback } from 'react';
-import { Sheet } from './Sheet';
+import { useEffect, useRef, useState } from 'react';
+import { MOODS, SAMPLE_WEEKS, token, type Mood } from '@aurascope/brand';
 import { HandleField } from './HandleField';
-import { AuraMark } from './AuraMark';
-import { AuraSandbox } from './AuraSandbox';
-import { PLANET_LABEL, PLANET_OFFER, PLANETS } from '../../shared/aura/supply-demand';
-import { AXES, zeroAxes, type Axes } from '../../shared/aura/need';
-import { POLES } from '../../shared/aura/ask';
+import { Orb } from './Orb';
+
+const TENSE: Mood = { angle: 135, strength: 0.85 };
+
+/** How much history the slider is showing, in words. */
+function historyLabel(days: number): string {
+  if (days < 2) return 'Day 1';
+  if (days < 14) return `${days} days`;
+  if (days < 60) return `${Math.round(days / 7)} weeks`;
+  return `${Math.round(days / 30)} months`;
+}
 
 /**
- * Three requests, printed, so the mark is legible before anyone has one of
- * their own. Real axis values run through the real ranking — these are what
- * those asks would actually produce, not drawings of them.
- */
-const EXAMPLES: { axes: Axes; caption: string; note: string }[] = [
-  {
-    axes: { ...zeroAxes(), arousal: -72, demand: -34, valence: 18 },
-    caption: 'Calmer, more restful things',
-    note: 'Moon laid on full, Mars barely inked at the edge.',
-  },
-  {
-    axes: { ...zeroAxes(), novelty: 64, demand: 52, arousal: -18 },
-    caption: 'Stranger, more demanding things',
-    note: 'Venus and Saturn heavy, Moon almost off the sheet. Hard but quiet — the ask nothing else serves.',
-  },
-  {
-    axes: zeroAxes(),
-    caption: 'Nothing in particular',
-    note: 'Five plates, level. The unfiltered ordering is still an ordering.',
-  },
-];
-
-/**
- * The front page.
+ * The front page: the landing page for the app.
  *
- * It has one job and one link out of it: say what this is, and hand the person
- * to the handle field. Everything on it obeys the same rules the flow does —
- * docs/onboarding.md principle 1 says every step returns something before it
- * asks for anything, and a front page is a step. So the arithmetic is printed
- * here in full, before anyone types anything, rather than promised.
+ * The product is a native app that reads how someone is from signals on their
+ * phone and paints it as their wallpaper (docs/app.md). It is not out yet, so
+ * the page says so, demonstrates the orb live, and keeps the one thing that
+ * works today — a reading from public Bluesky posts — as the way to try it.
  *
- * What it deliberately is not: a feature tour, a carousel, or a wall. The table
- * is reachable from here without a handle, because a client that hides real
- * content behind a form is the thing we are arguing against.
+ * It sits on the canvas surface (`.surface-canvas`), the app's identity, while
+ * the reading flow and the table are still on paper.
  */
 export function Home({
   onStart,
@@ -50,351 +31,280 @@ export function Home({
   onStart: (raw: string) => void;
   onTable: () => void;
 }) {
-  const focusHandle = useCallback(() => {
-    const input = document.querySelector<HTMLInputElement>('.hero-sheet .field');
-    if (input) {
-      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      input.focus();
-    }
+  const surface = useRef<HTMLDivElement>(null);
+  const [history, setHistory] = useState(90);
+  const [shifted, setShifted] = useState(false);
+  const [consistent, setConsistent] = useState(false);
+
+  // The browser chrome takes this page's ground while it is up, and gives the
+  // paper ground back when it goes.
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const el = surface.current;
+    if (!meta || !el) return;
+    const previous = meta.content;
+    meta.content = token('--ground', el);
+    return () => {
+      meta.content = previous;
+    };
   }, []);
 
+  const weeks = consistent ? SAMPLE_WEEKS.consistent : SAMPLE_WEEKS.variable;
+
   return (
-    <div className="home">
-      <header className="masthead wrap">
-        <div className="broadsheet hero-sheet">
-          <div className="folio">
-            <span className="spec">aura.scope.cards</span>
-            <span className="spec">A companion, not a replacement</span>
-          </div>
-
-          <h1 className="letterpress">
-            Signal what you need. <em>Let feeds and friends respond.</em>
-          </h1>
-
-          <p className="masthead__lede">
-            Aurascope turns your posting history into an intentional demand signal. Read where you
-            are against your own baseline, tune what you want more or less of, and broadcast an open
-            request — so custom feeds deliver the right writing, and friends in your network know
-            what to create.
-          </p>
-
-          <div className="opening">
-            <HandleField onSubmit={onStart} />
-          </div>
-
-          <p className="masthead__aside">
-            Or <button className="linkish" onClick={onTable}>look at the table first</button> — the
-            reading room is open to anyone, unauthenticated, no handle required.
-          </p>
-        </div>
+    <div className="surface-canvas lp" ref={surface}>
+      <header className="lp-wrap lp-nav">
+        <span className="lp-wordmark">Aurascope</span>
+        <nav className="lp-nav__links" aria-label="On this page">
+          <a href="#read">How to read it</a>
+          <a href="#how">How it works</a>
+          <a href="#try" className="btn btn--go">
+            Try it now
+          </a>
+        </nav>
       </header>
 
-      <main className="wrap home__body">
-        {/* ---- interactive sandbox ---- */}
-        <AuraSandbox onFocusHandle={focusHandle} />
-
-        {/* ---- what a reading looks like ---- */}
-        <section className="band" aria-labelledby="marks">
-          <h2 className="band__title" id="marks">
-            What comes out
-          </h2>
-          <p className="band__lede">
-            One mark, five plates — a ring for each category of writing the network offers, laid
-            down as heavy as you are asking for it. It is the ranking itself, printed in real ink,
-            not a picture drawn beside it.
-          </p>
-
-          <ul className="marks">
-            {EXAMPLES.map((example, i) => (
-              <li className="mark" key={example.caption}>
-                <AuraMark axes={example.axes} seed={i + 2} className="aura--mark" />
-                <h3 className="mark__caption">{example.caption}</h3>
-                <p className="mark__note">{example.note}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* ---- the network loop ---- */}
-        <section className="band" aria-labelledby="loop">
-          <h2 className="band__title" id="loop">
-            How the network responds
-          </h2>
-          <p className="band__lede">
-            Feeds supply algorithms. People supply each other. Aurascope connects both.
-          </p>
-
-          <div className="pair trio">
-            <Sheet index={2} className="card--job">
-              <div className="job">
-                <span className="spec">01 &middot; Read</span>
-                <h3>The mirror</h3>
-                <p>
-                  Your recent posts are measured against your own historical baseline — never a
-                  population norm. Sustained deviation produces an honest starting observation of
-                  what you appear to be needing right now.
-                </p>
-              </div>
-            </Sheet>
-
-            <Sheet index={5} className="card--job">
-              <div className="job">
-                <span className="spec">02 &middot; Ask</span>
-                <h3>The signal</h3>
-                <p>
-                  Tune your dials and publish an open, perishable need record (<code>cards.scope.aura.need</code>).
-                  It parameterizes a custom Bluesky feed you can pin, and creates a shareable ask
-                  card so friends can see what you are craving.
-                </p>
-              </div>
-            </Sheet>
-
-            <Sheet index={8} className="card--job">
-              <div className="job">
-                <span className="spec">03 &middot; Answer</span>
-                <h3>What to create</h3>
-                <p>
-                  When your connections use Aurascope, the system aggregates the collective appetite
-                  of your circle. Creators get a real signal of what their audience needs — quieter
-                  thoughts, harder problems, or stranger links.
-                </p>
-              </div>
-            </Sheet>
+      <main>
+        {/* ---- hero ---- */}
+        <section className="lp-wrap lp-hero">
+          <div className="lp-hero__text">
+            <span className="badge">In development · iPhone first</span>
+            <h1 className="lp-hero__title">
+              The app you <em>don’t</em> open.
+            </h1>
+            <p className="lp-lede">
+              Aurascope reads how you are from what’s already on your phone (sleep, movement, how
+              full your day is) and paints it as your wallpaper. No notifications. Nothing leaves your
+              phone.
+            </p>
+            <div className="lp-actions">
+              <a href="#try" className="btn btn--go">
+                Try a reading now
+              </a>
+              <a href="#read" className="linkish">
+                How to read the orb
+              </a>
+            </div>
           </div>
+
+          <figure className="lp-hero__orb">
+            <Orb
+              className="lp-orb"
+              history={history}
+              tilt={shifted ? 0.7 : 0}
+              weeks={weeks}
+              now={shifted ? TENSE : undefined}
+            />
+            <figcaption className="lp-controls">
+              <label className="lp-range">
+                <span>
+                  History: <b>{historyLabel(history)}</b>
+                </span>
+                <input
+                  type="range"
+                  min={1}
+                  max={120}
+                  value={history}
+                  onChange={(e) => setHistory(Number(e.target.value))}
+                />
+              </label>
+              <div className="lp-toggles">
+                <button
+                  type="button"
+                  className={`btn${shifted ? ' is-on' : ''}`}
+                  aria-pressed={shifted}
+                  onClick={() => setShifted((v) => !v)}
+                >
+                  A mood shift
+                </button>
+                <button
+                  type="button"
+                  className={`btn${consistent ? ' is-on' : ''}`}
+                  aria-pressed={consistent}
+                  onClick={() => setConsistent((v) => !v)}
+                >
+                  A steady season
+                </button>
+              </div>
+              <span className="lp-note">A demo orb. Drag through a season.</span>
+            </figcaption>
+          </figure>
         </section>
 
-        {/* ---- the flow ---- */}
-        <section className="band" aria-labelledby="minutes">
-          <h2 className="band__title" id="minutes">
-            The first ten minutes
-          </h2>
-          <p className="band__lede">
-            Four cards, visible before you begin. Every step returns something real before it asks
-            you for anything.
+        {/* ---- how to read it ---- */}
+        <section id="read" className="lp-wrap lp-section">
+          <h2 className="lp-h2">How to read it</h2>
+          <ul className="lp-read">
+            <li>
+              <Orb className="lp-orb lp-orb--mini" history={2} weeks={SAMPLE_WEEKS.consistent} />
+              <h3>The centre is you, now.</h3>
+              <p>
+                Its colour is your mood. Its size is how reactive you are: big when you’re new or
+                unsettled, small once you have a steady baseline.
+              </p>
+            </li>
+            <li>
+              <Orb className="lp-orb lp-orb--mini" history={90} weeks={SAMPLE_WEEKS.variable} />
+              <h3>The field is your history.</h3>
+              <p>
+                Further out is further back. An even colour means a consistent season; mixed colour
+                shows when things changed.
+              </p>
+            </li>
+            <li>
+              <Orb
+                className="lp-orb lp-orb--mini"
+                history={90}
+                tilt={0.7}
+                weeks={SAMPLE_WEEKS.consistent}
+                now={TENSE}
+              />
+              <h3>A tilt means something shifted.</h3>
+              <p>
+                When your mood moves, the disc tips and the paint churns. That’s your cue to align:
+                tell it how you actually are.
+              </p>
+            </li>
+          </ul>
+          <p className="lp-goal">
+            What you’re aiming for: <b>a small, solid centre and an even field.</b>
           </p>
+        </section>
 
-          <ol className="steps">
-            <li className="step">
-              <span className="step__no spec">01</span>
-              <h3>Your handle</h3>
+        {/* ---- how it works ---- */}
+        <section id="how" className="lp-wrap lp-section">
+          <h2 className="lp-h2">It works in the background</h2>
+          <ol className="lp-steps">
+            <li>
+              <span className="lp-steps__no">1</span>
+              <h3>It reads</h3>
               <p>
-                The only input required. Resolving it is also the start of signing in with ATProto OAuth,
-                so it is never asked for twice — and it belongs to you, never an ad profile.
+                Sleep, heart rate, movement and your calendar, with your permission, on the phone.
+                Nothing is uploaded.
               </p>
             </li>
-            <li className="step">
-              <span className="step__no spec">02</span>
-              <h3>A provisional reading</h3>
+            <li>
+              <span className="lp-steps__no">2</span>
+              <h3>It paints</h3>
               <p>
-                Computed from your public posts alone, so it prints <em>faint</em> — a first reading is
-                genuinely provisional, and the ink density reflects that honesty. A plain sentence
-                explains where it came from, with post counts shown so you can audit the calculation.
+                Your wallpaper and widgets update every few hours, so you see your aura whenever you
+                pick up your phone.
               </p>
             </li>
-            <li className="step">
-              <span className="step__no spec">03</span>
-              <h3>Two dials</h3>
+            <li>
+              <span className="lp-steps__no">3</span>
+              <h3>It suggests</h3>
               <p>
-                <strong>{POLES.arousal.title}</strong> and <strong>{POLES.demand.title}</strong>.
-                Deliberately separated: this allows you to request hard-but-calm writing, which
-                conventional algorithms collapse. Your explicit choice visibly overrides our initial
-                estimate — we never silently average it back.
-              </p>
-            </li>
-            <li className="step">
-              <span className="step__no spec">04</span>
-              <h3>Publish, pin, and leave</h3>
-              <p>
-                The request is written to your own repository and serves a custom feed. Success is an
-                artifact you enjoy tomorrow morning in the client you already use. The reason to return
-                is that your request expires — not that an app pinged you.
+                One small suggestion on your lock screen when it would help: a quiet hour before a run
+                of meetings, something slow tonight.
               </p>
             </li>
           </ol>
         </section>
 
-        {/* ---- the arithmetic ---- */}
-        <section className="band" aria-labelledby="arithmetic">
-          <h2 className="band__title" id="arithmetic">
-            The arithmetic, in public
-          </h2>
-          <p className="band__lede">
-            Two vocabularies meet in exactly one table: what posts offer, and what you ask for.
-            No black-box recommendation models run here — scoring is deterministic, inspectable,
-            and governed by open keyword sets with a hard ceiling on what can be inferred.
+        {/* ---- the palette ---- */}
+        <section className="lp-wrap lp-section">
+          <h2 className="lp-h2">Every mood has a pigment</h2>
+          <p className="lp-sub">
+            Two measures from the psychology of emotion, energy and pleasantness, choose the colour.
+            Strong moods paint full pigment; mild ones barely mark the canvas.
           </p>
-
-          <div className="join">
-            <div className="join__side">
-              <span className="spec">Supply &middot; what a card offers</span>
-              <ul className="planets">
-                {PLANETS.map((p) => (
-                  <li key={p}>
-                    <b>{PLANET_LABEL[p]}</b>
-                    <span>
-                      {AXES.filter((a) => Math.abs(PLANET_OFFER[p][a]) >= 40)
-                        .map((a) =>
-                          PLANET_OFFER[p][a] > 0
-                            ? POLES[a].more.toLowerCase()
-                            : POLES[a].less.toLowerCase(),
-                        )
-                        .join(', ') || 'nothing strongly'}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="join__sign" aria-hidden="true">
-              &times;
-            </div>
-
-            <div className="join__side">
-              <span className="spec">Demand &middot; what you asked for</span>
-              <ul className="planets">
-                {AXES.map((a) => (
-                  <li key={a}>
-                    <b>{a}</b>
-                    <span>
-                      {POLES[a].less.toLowerCase()} &harr; {POLES[a].more.toLowerCase()}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <p className="band__foot">
-            <code>need = &minus;(recent &minus; baseline) &times; gain</code>. Multiply the offer by the ask across
-            each axis, sum the scores, and that is the entire ranking. Anyone can fetch the public
-            posts and verify the math.
-          </p>
+          <ul className="lp-palette">
+            {MOODS.map((m) => (
+              <li key={m.name}>
+                <span
+                  className="lp-swatch"
+                  style={{ background: `var(--mood-${m.name.toLowerCase()})` }}
+                  aria-hidden="true"
+                />
+                {m.name}
+              </li>
+            ))}
+          </ul>
         </section>
 
-        {/* ---- the refusals ---- */}
-        <section className="band" aria-labelledby="wont">
-          <h2 className="band__title" id="wont">
-            What it will not do
-          </h2>
-          <p className="band__lede">
-            Every refusal is an architectural choice that protects your attention.
-          </p>
+        {/* ---- astrology you can audit ---- */}
+        <section className="lp-wrap lp-section">
+          <h2 className="lp-h2">Astrology you can audit</h2>
+          <p className="lp-sub">Set how witchy the writing is. The numbers never change.</p>
+          <div className="lp-audit">
+            <figure className="lp-card">
+              <span className="spec">Plain</span>
+              <blockquote>You slept badly and today is busy. Go easy before noon.</blockquote>
+            </figure>
+            <figure className="lp-card">
+              <span className="spec">Mystic</span>
+              <blockquote>Saturn presses on a short night. Let the morning stay quiet.</blockquote>
+            </figure>
+            <figure className="lp-card lp-card--plain">
+              <span className="spec">How we know · example</span>
+              <ul>
+                <li>5h 40m sleep, below your usual</li>
+                <li>Resting heart rate up this morning</li>
+                <li>Four meetings after 1pm</li>
+              </ul>
+            </figure>
+          </div>
+        </section>
 
-          <ul className="refusals">
+        {/* ---- what it won't do ---- */}
+        <section className="lp-wrap lp-section">
+          <h2 className="lp-h2">What it won’t do</h2>
+          <ul className="lp-promises">
             <li>
-              <b>It will not diagnose you.</b> We report what you appear to be{' '}
-              <em>asking for</em> — never who you are or how you feel. We deliberately forfeit
-              the viral lure of personality typing: the shareable artifact is the ask, not a verdict.
+              <h3>Notify you</h3>
+              <p>Ever. It lives on your lock screen, not in your face.</p>
             </li>
             <li>
-              <b>It will not chase you.</b> No push notifications, no email digests, no streaks. Being
-              away simply allows your reading resolution to gently settle until you return.
+              <h3>Upload you</h3>
+              <p>
+                Readings are made on the phone. Sharing anything is opt-in, and only what you choose to
+                say.
+              </p>
             </li>
             <li>
-              <b>It will not supply an endless stream.</b> Every view is a finite hand with a visible
-              bottom. Feeds end. Nothing here rewards lingering longer than necessary.
-            </li>
-            <li>
-              <b>It will not fake certainty.</b> A preliminary reading from public posts is floored low
-              and printed faint, honoring how little is genuinely known. Every shift in the aura mark
-              is accompanied by a sentence explaining it.
-            </li>
-            <li>
-              <b>It will not trap your data.</b> There is no central user database. The calculation is
-              a pure function over public data, run and discarded; what persists lives directly in your
-              own ATProto personal data server, where you can modify or remove it at any time.
+              <h3>Diagnose you</h3>
+              <p>It’s a reading, not a medical device. It tells you what it noticed, and why.</p>
             </li>
           </ul>
         </section>
 
-        {/* ---- protocol-native architecture ---- */}
-        <section className="band" aria-labelledby="architecture">
-          <h2 className="band__title" id="architecture">
-            Protocol-native architecture
-          </h2>
-          <p className="band__lede">
-            Built on open AT Protocol standards. Every component is decentralized,
-            verifiable, and designed to preserve user sovereignty.
-          </p>
-
-          <ul className="architecture-grid">
-            <li className="arch-item">
-              <div className="arch-item__top">
-                <span className="badge">Active</span>
-                <span className="spec">Observation</span>
-              </div>
-              <h3>Baseline Reading</h3>
-              <p>
-                Calculates sustained deviations from your recent public posts in real time.
-                Runs unauthenticated and persists nothing to remote servers.
-              </p>
-            </li>
-            <li className="arch-item">
-              <div className="arch-item__top">
-                <span className="badge">Active</span>
-                <span className="spec">Control</span>
-              </div>
-              <h3>Declared Overrides</h3>
-              <p>
-                Two physical dials put you in control. Your stated intent directly overrides
-                algorithmic inference, visibly and permanently.
-              </p>
-            </li>
-            <li className="arch-item">
-              <div className="arch-item__top">
-                <span className="badge">Active</span>
-                <span className="spec">Surface</span>
-              </div>
-              <h3>The Reading Room</h3>
-              <p>
-                A tactile table of real Bluesky posts, screened on paper with real halftone dot
-                geometry and individual deckle edges.
-              </p>
-            </li>
-            <li className="arch-item">
-              <div className="arch-item__top">
-                <span className="badge">Standard</span>
-                <span className="spec">Distribution</span>
-              </div>
-              <h3>Custom Feeds</h3>
-              <p>
-                Published as standard <code>app.bsky.feed.generator</code> endpoints that integrate
-                natively into official and third-party Bluesky clients.
-              </p>
-            </li>
-            <li className="arch-item">
-              <div className="arch-item__top">
-                <span className="badge">Standard</span>
-                <span className="spec">Ownership</span>
-              </div>
-              <h3>Sovereign Storage</h3>
-              <p>
-                Need records are saved into your personal repository under <code>cards.scope.aura.need</code>,
-                keeping data ownership entirely in your hands.
-              </p>
-            </li>
-          </ul>
+        {/* ---- the postcard ---- */}
+        <section className="lp-wrap lp-section lp-postcard">
+          <figure className="lp-postcard__card">
+            <Orb className="lp-orb lp-orb--card" history={35} tilt={0.3} weeks={SAMPLE_WEEKS.variable} weave />
+            <span className="lp-postcard__month">October</span>
+          </figure>
+          <div className="lp-postcard__text">
+            <h2 className="lp-h2">Your month, in the mail</h2>
+            <p>
+              An optional extra: each month, your orb painted onto a postcard and sent to you, or to
+              someone you love.
+            </p>
+          </div>
         </section>
 
-        {/* ---- the field again ---- */}
-        <section className="band band--close" aria-labelledby="begin">
-          <h2 className="band__title" id="begin">
-            Begin
-          </h2>
-          <p className="band__lede">
-            It takes one field and about ten minutes, and it ends with you somewhere else.
+        {/* ---- try it now ---- */}
+        <section id="try" className="lp-wrap lp-section lp-try">
+          <h2 className="lp-h2">Can’t wait? Read your Bluesky aura.</h2>
+          <p className="lp-sub">
+            Until the app is out, Aurascope can read your public Bluesky posts and build you a feed from
+            what you ask for.
           </p>
-          <div className="opening opening--close">
-            <HandleField onSubmit={onStart} cta="Print the reading" />
-          </div>
+          <HandleField onSubmit={onStart} label="Your Bluesky handle" cta="Get my reading" />
+          <p className="lp-note">
+            Or{' '}
+            <button type="button" className="linkish" onClick={onTable}>
+              browse the table
+            </button>
+            , no handle needed.
+          </p>
         </section>
       </main>
 
-      <footer className="wrap foot">
-        <div className="folio">
-          <span className="spec">Aurascope &middot; cards.scope.aura</span>
-          <span className="spec">Grain, deckle, ply &amp; halftone rendered live</span>
-        </div>
+      <footer className="lp-wrap lp-foot">
+        <span>Aurascope · aura.scope.cards</span>
+        <span>Built on Bluesky’s open protocol</span>
       </footer>
     </div>
   );
