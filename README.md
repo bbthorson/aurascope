@@ -13,6 +13,7 @@ The design work is the load-bearing part of this repo. Read in this order:
 
 | | |
 |---|---|
+| [`docs/app.md`](docs/app.md) | The native app: the app you don't open (direction) |
 | [`docs/value-prop.md`](docs/value-prop.md) | What Aurascope is for: everyone's ask, blended into one public signal (draft) |
 | [`docs/rebuild.md`](docs/rebuild.md) | What was torn out and why; the Cloudflare target |
 | [`docs/client-first.md`](docs/client-first.md) | Why a client ships before a network; the two-axis layout |
