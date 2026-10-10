@@ -1,12 +1,11 @@
-
 {
-  "name": "Aurascopes",
-  "short_name": "Aurascopes",
-  "description": "A social feed filtering layer that uses a blend of ancient astrology and modern psychographics to curate a personalized content experience.",
+  "name": "Aurascope",
+  "short_name": "Aurascope",
+  "description": "A quieter way to read the atmosphere. Printed on paper.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#050505",
-  "theme_color": "#050505",
+  "background_color": "#cbba9f",
+  "theme_color": "#cbba9f",
   "icons": [
     {
       "src": "/icon-192x192.png",
