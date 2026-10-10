@@ -18,19 +18,9 @@ const CSP = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob: https://cdn.bsky.app https://av-cdn.bsky.app",
-  // OAuth needs more than the appview, and this line is the one that decides
-  // whether sign-in works at all:
-  //
-  //   plc.directory        — handle/DID resolution, the first half of the flow
-  //   bsky.social          — the handle resolver the client is configured with,
-  //                          and the authorization server for Bluesky accounts
-  //   *.bsky.network       — where Bluesky-hosted PDSes actually live, e.g.
-  //                          morel.us-east.host.bsky.network. The token and
-  //                          DPoP requests go to the PDS, not to bsky.social.
-  //
-  // OAuth connects directly from the browser to arbitrary federated PDS hosts
-  // (PDSes can be self-hosted on any https domain). So connect-src allows https:
-  "connect-src 'self' https:",
+  // Sign-in runs on the worker now, so the browser only talks to us (and the
+  // appview for reads). `https:` stays for the handle field's resolution.
+  "connect-src 'self' https://public.api.bsky.app",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

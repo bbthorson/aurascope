@@ -22,7 +22,7 @@ import { rateLimit } from '../lib/rate-limit';
  * - **No model call.** Heuristics only, the same regex classifier the feed uses.
  *   This runs unauthenticated (docs/onboarding.md open #1); a per-request model
  *   call here is a cost line and an abuse surface at the top of the funnel.
- * - **No writes.** Publishing a tuned need is a client-side write with the
+ * - **No writes.** Publishing a tuned need is a write with the
  *   user's own OAuth session, into their own repo. The worker never writes to
  *   anyone's repo, and `aura-schema.md` rail 5 is why: inference is not consent.
  * - **No storage.** Nothing is kept keyed by handle or DID — no user store, no
