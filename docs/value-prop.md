@@ -45,7 +45,7 @@ The core of the product. Every current ask is aggregated into a public signal:
 what the network as a whole is asking for right now, and how that is changing.
 
 - **The settling.** The 06:00 settling cron already planned in
-  `docs/rebuild.md` is the natural cadence: one network reading a day, like a
+  `docs/archive/rebuild.md` is the natural cadence: one network reading a day, like a
   forecast.
 - **Where it is broadcast.** On the Aurascope home page, as a record in
   Aurascope's own repository that any app can read, and as a daily post from an

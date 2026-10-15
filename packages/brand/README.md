@@ -4,8 +4,8 @@ Aurascope's visual identity, as a package. Stock, inks, type, and the paper
 primitives — importable by any surface so the app, a marketing page and a docs
 site are unmistakably the same object.
 
-The reference renders live in [`docs/interface-study-01.html`](../../docs/interface-study-01.html)
-and [`-02.html`](../../docs/interface-study-02.html). This package is the system
+The reference renders live in [`docs/interface-study-01.html`](../../docs/archive/interface-study-01.html)
+and [`-02.html`](../../docs/archive/interface-study-02.html). This package is the system
 those studies describe.
 
 ## Use it

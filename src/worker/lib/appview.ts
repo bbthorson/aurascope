@@ -2,7 +2,7 @@
  * The public appview, over plain fetch.
  *
  * Deliberately not `@atproto/api`: the SDK is ~2MB in the worker bundle for what
- * are two unauthenticated GETs (docs/rebuild.md, and the same note is on
+ * are two unauthenticated GETs (docs/archive/rebuild.md, and the same note is on
  * `feed-builder.ts`). Its *types* remain the source of truth for the shapes;
  * only the runtime is hand-rolled.
  *

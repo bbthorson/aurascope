@@ -2,7 +2,7 @@
  * Rate limiting for the reading endpoint, in KV.
  *
  * The old in-memory limiter did not survive isolate recycling, which made it
- * decorative (docs/rebuild.md). KV does survive it.
+ * decorative (docs/archive/rebuild.md). KV does survive it.
  *
  * **Keyed by a hash of the caller's IP, and by nothing else.** Not by handle,
  * not by DID, not by what was asked about. `/api/reading` is a pure function of

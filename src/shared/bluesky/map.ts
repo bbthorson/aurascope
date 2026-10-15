@@ -7,7 +7,7 @@ import type { Author, Card, Thread, ThreadReply } from './types';
  * `likeCount`, `repostCount` and `quoteCount` are deliberately not mapped.
  *
  * They are live, unbounded and volume-based, which is a direct violation of
- * "paper doesn't update live" (docs/rebuild.md) — and as a client we would be
+ * "paper doesn't update live" (docs/archive/rebuild.md) — and as a client we would be
  * shipping that violation on day one, in the most visible place on the card.
  * docs/client-first.md settled this: the card carries the post, not its
  * scoreboard.

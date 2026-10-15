@@ -30,7 +30,7 @@ it is the single most likely thing to make the whole brand collapse in practice.
 Halftone is the answer because it is not a filter, it is **how photographs
 actually get onto paper.** Screening a photo does not decorate it; it prints it.
 
-Implemented in `interface-study-02.html`:
+Implemented in `archive/interface-study-02.html`:
 
 - Source sampled for Rec. 601 luma, redrawn as **variable-radius dots**, dot area
   tracking darkness — real halftone, not a fixed dot mask.
