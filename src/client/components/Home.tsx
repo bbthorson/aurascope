@@ -4,7 +4,9 @@ import { moonAndRising, sunSign } from '../../shared/astrology-utils';
 import { chartWeeks, SIGN_MOOD } from '../../shared/aura/sign-palette';
 import { toPainting } from '../../shared/aura/model';
 import { simulate } from '../../shared/aura/simulate';
+import { paintingFromCheckins, record, daysBetween } from '../../shared/aura/checkins';
 import { searchPlaces, type Place } from '../lib/places';
+import { clearSaved, loadSaved, save as persist, today } from '../lib/checkins';
 import { saveWallpaper } from '../lib/wallpaper';
 import { Orb } from './Orb';
 
@@ -38,12 +40,17 @@ type Demo = keyof typeof DEMOS;
  * today. The Bluesky side is a secondary link at the end. See docs/app.md and
  * docs/model.md.
  *
- * Nothing typed here is stored or sent anywhere, except a place name, to look
- * up its coordinates and timezone.
+ * Each tap on how you are is kept on this device, once a day, and the next visit
+ * paints the wallpaper they have built up (`shared/aura/checkins.ts`). Nothing
+ * is sent anywhere, except a place name, to look up its coordinates and
+ * timezone.
  */
 export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => void }) {
   const surface = useRef<HTMLDivElement>(null);
-  const [step, setStep] = useState<Step>('intro');
+  // What this device remembers: earlier check-ins, and the chosen card.
+  const [saved, setSaved] = useState(loadSaved);
+  const [returning, setReturning] = useState(saved.checkins.length > 0);
+  const [step, setStep] = useState<Step>(returning ? 'now' : 'intro');
   const [demo, setDemo] = useState<Demo>('steady');
 
   const [birthday, setBirthday] = useState('');
@@ -57,7 +64,15 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
   const [chart, setChart] = useState<{ moon: string; rising: string }>();
 
   const [mood, setMood] = useState<(typeof MOODS)[number]>();
-  const [card, setCard] = useState<CardId>('classical');
+  const [card, setCardState] = useState<CardId>(saved.card);
+  const setCard = (c: CardId) => {
+    setCardState(c);
+    setSaved((s) => {
+      const next = { ...s, card: c };
+      persist(next);
+      return next;
+    });
+  };
   const [saving, setSaving] = useState(false);
 
   // The browser chrome takes this page's ground while it is up.
@@ -93,15 +108,29 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
   }, [placeQuery, place]);
 
   // The optional starting palette: the signs given so far.
-  // What the orb paints. Before a tap it is the demo; after, a new person: one
-  // tap is the centre, with a big soft centre because nothing is known yet.
+  // What the orb paints. On the first screen it is the demo. After that it is
+  // this person's own check-ins, with today's tap previewed as it is made. A new
+  // person gets a big soft centre because nothing is known yet; a chart, if
+  // they give one, paints a starting field until real days exist.
+  const day = today();
   const painting = useMemo(() => {
     if (step === 'intro') return { ...DEMOS[demo].painting };
-    if (!mood) return { history: 0, tilt: 0, churn: 0, weeks: [] as Mood[], now: BLANK };
-    const now = { angle: mood.angle, strength: 0.85 };
-    if (!sun) return { history: 0, tilt: 0, churn: 0, weeks: [] as Mood[], now };
-    return { history: chart ? 63 : 28, tilt: 0, churn: 0, weeks: chartWeeks(sun, chart?.moon, chart?.rising), now };
-  }, [step, demo, mood, sun, chart]);
+    const list = mood ? record(saved.checkins, day, mood.angle) : saved.checkins;
+    if (!list.length) return { history: 0, tilt: 0, churn: 0, weeks: [] as Mood[], now: BLANK };
+    if (sun && list.length === 1) {
+      const now = { angle: list[0].angle, strength: 0.85 };
+      return { history: chart ? 63 : 28, tilt: 0, churn: 0, weeks: chartWeeks(sun, chart?.moon, chart?.rising), now };
+    }
+    return paintingFromCheckins(list, day);
+  }, [step, demo, mood, sun, chart, saved.checkins, day]);
+
+  /** Keep today's answer on this device. */
+  const commitMood = () => {
+    if (!mood) return;
+    const next = { ...saved, checkins: record(saved.checkins, day, mood.angle) };
+    setSaved(next);
+    persist(next);
+  };
 
   const submitSun = (e: FormEvent) => {
     e.preventDefault();
@@ -140,6 +169,15 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
     }
   };
 
+  const forget = () => {
+    clearSaved();
+    setSaved({ checkins: [], card: 'classical' });
+    setCardState('classical');
+    setReturning(false);
+    restart();
+    setStep('intro');
+  };
+
   const restart = () => {
     setBirthday('');
     setSun(undefined);
@@ -148,7 +186,7 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
     setPlace(undefined);
     setChart(undefined);
     setMood(undefined);
-    setStep('intro');
+    setStep(returning ? 'now' : 'intro');
   };
 
   const qIndex = QUESTIONS.indexOf(step);
@@ -157,14 +195,14 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
     <div className="surface-canvas st" ref={surface}>
       <header className="st-head">
         <span className="st-wordmark">Aurascope</span>
-        {step !== 'intro' ? (
+        {step !== 'intro' && !(returning && step === 'now') ? (
           <button type="button" className="linkish st-back" onClick={back}>
             Back
           </button>
         ) : (
           <span className="st-tag">A wallpaper for how your days are going</span>
         )}
-        {step !== 'intro' && (
+        {step !== 'intro' && !returning && (
           <ol className="st-dots" aria-label="Progress">
             {QUESTIONS.map((q, i) => (
               <li
@@ -216,15 +254,21 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
             <button className="btn btn--go st-go" type="button" onClick={() => setStep('now')}>
               Make mine
             </button>
-            <p className="st-fine">Nothing you enter here is stored.</p>
+            <p className="st-fine">Your check-ins stay on this device. Nothing is sent anywhere.</p>
           </div>
         )}
 
         {step === 'now' && (
           <div className="st-step">
-            <p className="st-eyebrow">1 of 3 · Right now</p>
-            <h1 className="st-q">How are you right now?</h1>
-            <p className="st-hint">One tap. It paints the centre of your wallpaper.</p>
+            <p className="st-eyebrow">
+              {returning ? `Day ${daysBetween(saved.checkins[0].day, day) + 1}` : '1 of 3 · Right now'}
+            </p>
+            <h1 className="st-q">{returning ? 'How are you today?' : 'How are you right now?'}</h1>
+            <p className="st-hint">
+              {returning
+                ? 'One tap a day. Your wallpaper builds up with every check-in.'
+                : 'One tap. It paints the centre of your wallpaper.'}
+            </p>
             <ul className="st-moods">
               {MOODS.map((m) => (
                 <li key={m.name}>
@@ -240,8 +284,16 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
                 </li>
               ))}
             </ul>
-            <button className="btn btn--go st-go" type="button" disabled={!mood} onClick={() => setStep('sun')}>
-              Next
+            <button
+              className="btn btn--go st-go"
+              type="button"
+              disabled={!mood}
+              onClick={() => {
+                commitMood();
+                setStep(returning ? 'take' : 'sun');
+              }}
+            >
+              {returning ? 'Update my wallpaper' : 'Next'}
             </button>
           </div>
         )}
@@ -319,6 +371,7 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
                 ))}
               </ul>
             )}
+            <p className="st-fine">Only the city name is sent, to find its coordinates.</p>
             {placeError && <p className="st-fine">Couldn’t look places up just now. You can skip this step.</p>}
             <button className="btn btn--go st-go" type="submit" disabled={!time || !place}>
               Add them
@@ -395,8 +448,11 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
               </button>
               .
             </p>
-            <button type="button" className="linkish st-skip" onClick={restart}>
-              Start again
+            <button type="button" className="linkish st-skip" onClick={() => setStep('card')}>
+              Change style
+            </button>
+            <button type="button" className="linkish st-skip" onClick={forget}>
+              Clear my check-ins
             </button>
           </div>
         )}

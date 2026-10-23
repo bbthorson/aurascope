@@ -284,13 +284,22 @@ idea first, then makes it the visitor's own.
    days* (colours layered at different depths), both painted by the same model
    the app runs (`docs/model.md`, `src/shared/aura/simulate.ts`).
 2. **How are you right now?** One tap, painted as the centre of a new wallpaper.
-   A new person gets a big, soft centre, because nothing is known yet.
+   A new person gets a big, soft centre, because nothing is known yet. The tap
+   is kept on the device, once a day (a second tap the same day replaces the
+   first), and nowhere else.
 3. **Your birth chart (optional).** Birthday, then birth time and place, give a
    personal starting palette (sun, moon, rising). Both steps skip. Real days
    paint over the chart.
 4. **Choose a style,** the card the wallpaper is painted in.
 5. **Take it with you:** what the app will do, saving the painting as a phone
    wallpaper today, and a secondary link to the Bluesky reading and table.
+
+**Coming back.** A returning visitor skips straight to "How are you today?"
+and sees the wallpaper their check-ins have built: the centre is today, the
+field is the weeks behind it, tilt is how far today sits from their usual, and
+churn is how much their answers jump between visits
+(`src/shared/aura/checkins.ts`). A gap in visits is not a mood: the earlier
+colour carries across it. "Clear my check-ins" wipes it all.
 
 There is no verdict. The page never tells someone they are off-centre or out of
 alignment; the wallpaper's own shape is the message. Signs map onto the mood
