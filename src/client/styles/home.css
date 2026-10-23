@@ -111,6 +111,11 @@
 
 /* ---------- the panel ---------- */
 .st-panel {
+  /* A long last screen scrolls inside itself, so the orb always keeps its share. */
+  max-height: 66vh;
+  max-height: 66dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--space-4) var(--gutter);
   padding-bottom: max(var(--space-6), env(safe-area-inset-bottom, 0px));
 }
@@ -380,4 +385,40 @@
   .st-step {
     gap: var(--space-2);
   }
+}
+
+/* "How we know": the reasoning behind the painting, one tap away */
+.st-how {
+  border: 1px solid var(--rule);
+  border-radius: var(--space-4);
+  background: var(--stock);
+  padding: 0 var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--ink-mid);
+}
+.st-how summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--ink);
+}
+.st-how summary:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.st-how ul {
+  margin: 0;
+  padding: 0 0 var(--space-2) var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+}
+.st-how .st-fine {
+  padding-bottom: var(--space-3);
+}
+
+/* the waiting list */
+.st-waitlist {
+  display: grid;
+  gap: var(--space-2);
 }

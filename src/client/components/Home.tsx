@@ -7,6 +7,8 @@ import { simulate } from '../../shared/aura/simulate';
 import { paintingFromCheckins, record, daysBetween } from '../../shared/aura/checkins';
 import { searchPlaces, type Place } from '../lib/places';
 import { clearSaved, loadSaved, save as persist, today } from '../lib/checkins';
+import { explainCheckins, HOW_WE_KNOW_NOTE } from '../lib/explain';
+import { joinWaitlist } from '../lib/waitlist';
 import { saveWallpaper } from '../lib/wallpaper';
 import { Orb } from './Orb';
 
@@ -82,6 +84,9 @@ export function Home({
     });
   };
   const [saving, setSaving] = useState(false);
+  const [email, setEmail] = useState('');
+  const [waiting, setWaiting] = useState<'idle' | 'sending' | 'done'>('idle');
+  const [waitError, setWaitError] = useState<string>();
 
   // The browser chrome takes this page's ground while it is up.
   useEffect(() => {
@@ -177,6 +182,24 @@ export function Home({
     }
   };
 
+  const submitWaitlist = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setWaiting('sending');
+    setWaitError(undefined);
+    const result = await joinWaitlist(email);
+    if (result.ok) {
+      setEmail('');
+      setWaiting('done');
+    } else {
+      setWaitError(result.message);
+      setWaiting('idle');
+    }
+  };
+
+  /** Plain sentences on why the wallpaper looks the way it does. */
+  const how = useMemo(() => explainCheckins(saved.checkins, day), [saved.checkins, day]);
+
   const forget = () => {
     clearSaved();
     setSaved({ checkins: [], card: 'classical' });
@@ -198,6 +221,18 @@ export function Home({
   };
 
   const qIndex = QUESTIONS.indexOf(step);
+
+  const howWeKnow = how.length > 0 && (
+    <details className="st-how">
+      <summary>How we know</summary>
+      <ul>
+        {how.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+      <p className="st-fine">{HOW_WE_KNOW_NOTE}</p>
+    </details>
+  );
 
   return (
     <div className="surface-canvas st" ref={surface}>
@@ -277,6 +312,7 @@ export function Home({
                 ? 'One tap a day. Your wallpaper builds up with every check-in.'
                 : 'One tap. It paints the centre of your wallpaper.'}
             </p>
+            {returning && howWeKnow}
             <ul className="st-moods">
               {MOODS.map((m) => (
                 <li key={m.name}>
@@ -438,13 +474,31 @@ export function Home({
               <button className="btn btn--go st-go" type="button" onClick={save} disabled={saving}>
                 {saving ? 'Painting…' : 'Save this as a wallpaper'}
               </button>
-              <button className="btn st-go" type="button" disabled aria-describedby="st-soon">
-                Download for iPhone
-              </button>
-              <span id="st-soon" className="st-fine">
-                Coming soon
-              </span>
             </div>
+            {howWeKnow}
+            {waiting === 'done' ? (
+              <p className="st-result">You’re on the list. We’ll email once, when the app is ready.</p>
+            ) : (
+              <form className="st-waitlist" onSubmit={submitWaitlist}>
+                <label className="st-label">
+                  <span>Be first to know when the iPhone app is ready</span>
+                  <input
+                    className="field"
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </label>
+                <button className="btn st-go" type="submit" disabled={!email.trim() || waiting === 'sending'}>
+                  {waiting === 'sending' ? 'Adding you…' : 'Tell me when it’s ready'}
+                </button>
+                {waitError && <p className="st-fine">{waitError}</p>}
+                <p className="st-fine">Only your email is sent, to tell you once. We don’t share it.</p>
+              </form>
+            )}
             <p className="st-fine">
               It’s also a calmer way to read Bluesky.{' '}
               <button type="button" className="linkish" onClick={onWeek}>
