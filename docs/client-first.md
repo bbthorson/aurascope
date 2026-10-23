@@ -1,7 +1,7 @@
 # Ship the client first
 
 On making Aurascope a Bluesky client for now, and on the two-axis layout.
-Study: `docs/interface-study-02.html`.
+Study: `docs/archive/interface-study-02.html`.
 
 > **Amended by [`onboarding.md`](onboarding.md).** The sequencing argued for below
 > is inverted there: companion-first ships the aura and the protocol-native

@@ -14,6 +14,7 @@ import {
   moodAt,
   moodColor,
   prepareCanvas,
+  scatter,
   reactivity,
   type Mood,
   type OrbOptions,
@@ -31,9 +32,10 @@ export function waveRadius(r: number, theta: number, ripple: number, phase: numb
 export function paintWaves(canvas: HTMLCanvasElement, opts: OrbOptions): void {
   const prep = prepareCanvas(canvas, opts);
   if (!prep) return;
-  const { ctx, W, H, night, ground, palette, rand } = prep;
+  const { ctx, W, H, night, ground, palette, rand, gauss } = prep;
   const { history, weeks } = opts;
   const tilt = Math.min(1, Math.max(0, opts.tilt));
+  const churn = Math.min(1, Math.max(0, opts.churn ?? opts.tilt));
   const now = opts.now ?? moodAt(weeks, 0);
   const colourOf = (m: Mood) => moodColor(palette, m, ground);
 
@@ -72,12 +74,12 @@ export function paintWaves(canvas: HTMLCanvasElement, opts: OrbOptions): void {
     for (let i = 0; i < bands; i++) {
       const frac = 1 - i / bands; // 1 at the edge, near 0 by the centre
       const r = R + reach * frac;
-      const days = Math.max(0, frac * history + (rand() - 0.5) * tilt * 40);
+      const days = Math.max(0, frac * history + (rand() - 0.5) * churn * 40);
       ctx.save();
-      ctx.filter = `blur(${Math.round((2 + 7 * frac + 6 * tilt) * k)}px)`;
+      ctx.filter = `blur(${Math.round((2 + 7 * frac + 6 * churn) * k)}px)`;
       ctx.globalAlpha = 0.55 - 0.2 * frac;
-      ctx.fillStyle = css(colourOf(moodAt(weeks, days)));
-      band(r, 0.03 + 0.05 * frac + 0.1 * tilt, i * 0.45 + rand() * 0.3);
+      ctx.fillStyle = css(colourOf(scatter(moodAt(weeks, days), churn, gauss)));
+      band(r, 0.03 + 0.05 * frac + 0.1 * churn, i * 0.45 + rand() * 0.3);
       ctx.fill();
       ctx.restore();
     }
@@ -93,14 +95,14 @@ export function paintWaves(canvas: HTMLCanvasElement, opts: OrbOptions): void {
   ctx.beginPath();
   ctx.arc(cx, cy, Math.max(R * 1.3, 4), 0, Math.PI * 2);
   ctx.fill();
-  if (history >= 7 && tilt > 0) {
+  if (history >= 7 && churn > 0) {
     for (let s = 0; s < 3; s++) {
       const c = colourOf(moodAt(weeks, rand() * history));
       const a = rand() * Math.PI * 2;
       const off = R * 0.5 * rand();
       ctx.save();
       ctx.filter = `blur(${Math.round(R * 0.25 + 2)}px)`;
-      ctx.globalAlpha = 0.45 * tilt;
+      ctx.globalAlpha = 0.45 * churn;
       ctx.fillStyle = css(c);
       ctx.beginPath();
       ctx.arc(cx + off * Math.cos(a), cy + off * Math.sin(a), R * 0.55, 0, Math.PI * 2);

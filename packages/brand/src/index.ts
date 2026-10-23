@@ -50,6 +50,7 @@ export {
   nearestMood,
   pigmentName,
   reactivity,
+  scatter,
   MOODS,
   SAMPLE_WEEKS,
   type Mood,

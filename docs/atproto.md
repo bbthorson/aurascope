@@ -1,6 +1,6 @@
 # Taking the protocol seriously
 
-Companion to `docs/rebuild.md`. The question: given the metrics model in that
+Companion to `docs/archive/rebuild.md`. The question: given the metrics model in that
 doc, what does AT Protocol let us do that a centralized app could not?
 
 ## Correction to `rebuild.md`

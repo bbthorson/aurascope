@@ -16,7 +16,7 @@ const auth = createAuthClient();
 export const getUser = (): Promise<User | null> => auth.getUser().catch(() => null);
 
 /** Navigates to Bluesky; throws an `AuthError` with a displayable message. */
-export const signIn = (handle: string): Promise<void> => auth.signIn(handle, { returnTo: '/read' });
+export const signIn = (handle: string, returnTo = '/read'): Promise<void> => auth.signIn(handle, { returnTo });
 
 export const signOut = (): Promise<void> => auth.signOut();
 

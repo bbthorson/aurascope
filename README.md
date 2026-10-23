@@ -18,8 +18,9 @@ The design work is the load-bearing part of this repo. Read in this order:
 | | |
 |---|---|
 | [`docs/app.md`](docs/app.md) | The native app: the app you don't open (direction) |
+| [`docs/model.md`](docs/model.md) | The maths behind the wallpaper: three timescales, level and disagreement (draft) |
 | [`docs/value-prop.md`](docs/value-prop.md) | What Aurascope is for: everyone's ask, blended into one public signal (draft) |
-| [`docs/rebuild.md`](docs/rebuild.md) | What was torn out and why; the Cloudflare target |
+| [`docs/archive/rebuild.md`](docs/archive/rebuild.md) | Archive: what was torn out and why |
 | [`docs/client-first.md`](docs/client-first.md) | Why a client ships before a network; the two-axis layout |
 | [`docs/onboarding.md`](docs/onboarding.md) | The first ten minutes, and what they may not do |
 | [`docs/aura-schema.md`](docs/aura-schema.md) | The aura as a **demand** signal, not a profile |
@@ -30,8 +31,8 @@ The design work is the load-bearing part of this repo. Read in this order:
 | [`docs/brand.md`](docs/brand.md) | How the identity is packaged |
 | [`docs/feeds.md`](docs/feeds.md) | Columns as feeds, and the tension in that |
 
-Two interactive reference renders: [study 01 — the card stock](docs/interface-study-01.html)
-and [study 02 — the table](docs/interface-study-02.html). Open them in a browser.
+Two interactive reference renders: [study 01 — the card stock](docs/archive/interface-study-01.html)
+and [study 02 — the table](docs/archive/interface-study-02.html). Open them in a browser.
 
 ## Stack
 
@@ -40,11 +41,13 @@ and [study 02 — the table](docs/interface-study-02.html). Open them in a brows
 - **AT Protocol** — the user's own PDS is the database; no app-owned user store
 - **`@aurascope/brand`** — the visual identity as an importable package
 
-Three surfaces, three paths — `/` paints your aura one question at a time
-(birthday, then birth time and place, then how you are now) and ends on the app,
-on the new canvas identity; `/read` is the Bluesky reading; `/table` is the
-reading room and needs no handle. The Bluesky surfaces are still on the paper
-identity, and reachable from the front page's last step.
+Four surfaces, four paths — `/` shows what Aurascope is (a wallpaper that shows
+how your days are going, steady against busy), then paints one for you from a
+single tap on how you are right now, with a birth chart as an optional extra;
+`/week` paints how tense your own Bluesky feed has been (sign-in, read on
+the device); `/read` is the Bluesky reading; `/table` is the reading room and
+needs no handle. The Bluesky surfaces are still on the paper identity, and reachable from
+the front page's last step.
 
 ```
 src/
@@ -57,7 +60,8 @@ src/
     routes/  lib/      D1 sessions), image relay
   shared/              code both sides use
     aura/              the aura model — need, observe, figure, saturation, ask,
-                       and the sign palette the front page paints from
+                       the three-timescale model (model, simulate), and the
+                       sign palette
     bluesky/           appview types, mapping, the sign feeds
     feed-builder.ts    astrology-utils.ts, zodiac-vectors.ts, constants.ts, …
 packages/
@@ -68,12 +72,7 @@ lexicons/              cards.scope.aura.* — our AT Protocol record schemas
 docs/                  the design record (table above)
 ```
 
-Kept on purpose but not yet wired in: `src/shared/lexicon-client.ts` (read and
-write helpers for the `vibeVector`, `horoscope`, `grimoire`, `vocabulary` and
-`classification` records) and `src/shared/vibe.ts` (the old five-planet vibe
-vector). They survived the teardown deliberately — see
-[`docs/rebuild.md`](docs/rebuild.md) — and `docs/aura-schema.md` covers how
-`vibeVector` gives way to `need`.
+The legacy `vibeVector` record is still read by the feed generator until `need` replaces it; `docs/aura-schema.md` covers the move.
 
 ## The design system
 

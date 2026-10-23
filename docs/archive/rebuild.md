@@ -12,7 +12,7 @@ filtering the atmosphere. Everything downstream of it changes.
 Three commitments:
 
 1. **Material.** Thick paper, not a mystic void. Rendered grain, deckle edges,
-   visible ply, letterpress relief. See `docs/interface-study-01.html`.
+   visible ply, letterpress relief. See `docs/archive/interface-study-01.html`.
 2. **Cards.** The card is the atomic unit end to end — a post is a card, a
    reading is a hand, the deck is what you kept. `aura.scope.cards`.
 3. **Metrics priced by cost.** Likes are worthless because they are free.
