@@ -45,7 +45,15 @@ type Demo = keyof typeof DEMOS;
  * is sent anywhere, except a place name, to look up its coordinates and
  * timezone.
  */
-export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => void }) {
+export function Home({
+  onRead,
+  onTable,
+  onWeek,
+}: {
+  onRead: () => void;
+  onTable: () => void;
+  onWeek: () => void;
+}) {
   const surface = useRef<HTMLDivElement>(null);
   // What this device remembers: earlier check-ins, and the chosen card.
   const [saved, setSaved] = useState(loadSaved);
@@ -439,8 +447,12 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
             </div>
             <p className="st-fine">
               It’s also a calmer way to read Bluesky.{' '}
+              <button type="button" className="linkish" onClick={onWeek}>
+                Paint your Bluesky feed
+              </button>
+              ,{' '}
               <button type="button" className="linkish" onClick={onRead}>
-                Read your Bluesky feed
+                read your Bluesky aura
               </button>{' '}
               or{' '}
               <button type="button" className="linkish" onClick={onTable}>

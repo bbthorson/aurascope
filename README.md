@@ -41,11 +41,12 @@ and [study 02 — the table](docs/archive/interface-study-02.html). Open them in
 - **AT Protocol** — the user's own PDS is the database; no app-owned user store
 - **`@aurascope/brand`** — the visual identity as an importable package
 
-Three surfaces, three paths — `/` shows what Aurascope is (a wallpaper that shows
+Four surfaces, four paths — `/` shows what Aurascope is (a wallpaper that shows
 how your days are going, steady against busy), then paints one for you from a
 single tap on how you are right now, with a birth chart as an optional extra;
-`/read` is the Bluesky reading; `/table` is the reading room and needs no
-handle. The Bluesky surfaces are still on the paper identity, and reachable from
+`/week` paints how tense your own Bluesky feed has been (sign-in, read on
+the device); `/read` is the Bluesky reading; `/table` is the reading room and
+needs no handle. The Bluesky surfaces are still on the paper identity, and reachable from
 the front page's last step.
 
 ```

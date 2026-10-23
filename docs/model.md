@@ -142,6 +142,15 @@ never say "uniform is good" on its own.
 - **Consumption, not authorship.** Timestamps and engagement count. The text of
   what the person writes is not analysed (`phenotyping.md`: understand the
   request deeply, not the person).
+- **How consumption is read today** (`src/shared/aura/consumption.ts`, page
+  `/week`). The signed-in person's follows are read from the public appview, and
+  their recent posts are scored in the browser by the existing keyword
+  classifier: a post is tense to the extent its planet offers something loud and
+  heavy (`supply-demand.ts`). A day's tension is the mean of its scored posts,
+  and a day with fewer than four is dropped, never scored as zero. Until there
+  are 90 days to lean on, "usual" is the median of the other days in the window.
+  The page needs a sign-in so the account read is provably the person's own.
+  It is a rough keyword reading, and the page says so.
 - **Likes are not views.** The record shows what was engaged with, not what
   scrolled past. Exposure is an estimate and the card says so.
 - **Nothing inferred leaves the phone.** Inference stays on-device; only what
@@ -209,5 +218,8 @@ If this is accepted, `phenotyping.md` rail 6 is rewritten to match.
    each point.
 5. **A fourth timescale.** Within-day rhythm (the hour of day) may carry signal
    the three scales miss.
-6. **Whether direct Whoop or Oura integration is ever worth it** over the
+6. **A better consumption score.** The keyword classifier is crude (it matches
+   words like "win" and "time"). An on-device model would score tone better,
+   at the cost of weight and a harder explanation on a card.
+7. **Whether direct Whoop or Oura integration is ever worth it** over the
    health store.

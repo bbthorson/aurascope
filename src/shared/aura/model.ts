@@ -134,6 +134,21 @@ export type Reading = {
   because: string;
 };
 
+/**
+ * Split the point along the diagonal (1,1,1)/√3: the level is how far along it,
+ * the disagreement is how far off it.
+ */
+export function levelAndDisagreement(axes: Record<Timescale, number>): { level: number; disagreement: number } {
+  const unit = 1 / Math.sqrt(3);
+  const level = (axes.short + axes.medium + axes.long) * unit;
+  const disagreement = Math.hypot(
+    axes.short - level * unit,
+    axes.medium - level * unit,
+    axes.long - level * unit,
+  );
+  return { level, disagreement };
+}
+
 const windowOf = (scored: readonly Scored[], today: number, span: number) =>
   scored.filter((s) => s.day > today - span && s.day <= today);
 
@@ -152,13 +167,7 @@ export function read(days: readonly Day[], today?: number): Reading {
     instability[k] = rmssd(windowOf(scored, now, INSTABILITY_SPAN[k]).map((s) => s.composite));
   }
 
-  const unit = 1 / Math.sqrt(3);
-  const level = (axes.short + axes.medium + axes.long) * unit;
-  const disagreement = Math.hypot(
-    axes.short - level * unit,
-    axes.medium - level * unit,
-    axes.long - level * unit,
-  );
+  const { level, disagreement } = levelAndDisagreement(axes);
 
   const upto = scored.filter((s) => s.day <= now);
   const recent = windowOf(scored, now, 7).length;
