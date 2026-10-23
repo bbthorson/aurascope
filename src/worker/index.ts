@@ -5,7 +5,6 @@ import { wellKnown } from './routes/well-known';
 import { img } from './routes/img';
 import { api } from './routes/api';
 import { need } from './routes/need';
-import { waitlist } from './routes/waitlist';
 import { getAuth } from './auth';
 import { securityHeaders } from './security';
 
@@ -41,7 +40,6 @@ app.all('/auth/*', async (c) => (await getAuth(c.env).handle(c.req.raw)) ?? c.no
 
 app.route('/xrpc', xrpc);
 app.route('/api', need);
-app.route('/api', waitlist);
 app.route('/api', api);
 app.route('/', wellKnown);
 app.route('/', img);

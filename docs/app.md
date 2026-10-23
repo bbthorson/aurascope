@@ -292,8 +292,9 @@ idea first, then makes it the visitor's own.
    paint over the chart.
 4. **Choose a style,** the card the wallpaper is painted in.
 5. **Take it with you:** what the app will do, saving the painting as a phone
-   wallpaper today, a waiting list for the iPhone app, and secondary links to
-   the Bluesky pages.
+   wallpaper today, and secondary links to the Bluesky pages. A waiting list for
+   the iPhone app is built but held back until there is a privacy page (it is
+   in commit `334bd0a`).
 
 **How we know.** A one-tap panel on the last screen, and on a returning visit,
 says in plain sentences why the wallpaper looks as it does: the middle is
@@ -302,12 +303,6 @@ sits away from your usual, the colours scatter because answers have jumped
 about (`src/client/lib/explain.ts`). It uses the same functions that paint the
 picture, so what is said cannot drift from what is drawn, and it ends by
 saying it only repeats what you told it and is never a diagnosis.
-
-**The waiting list** (`src/worker/routes/waitlist.ts`) is the first thing the
-worker keeps about a person, so it keeps an email address and the day it was
-added, and nothing else: not the IP, not a handle. A repeat signup gets the same
-answer as a first, so the endpoint cannot be used to look people up. The table
-is created on first use in the same D1 database as sign-in.
 
 **Coming back.** A returning visitor skips straight to "How are you today?"
 and sees the wallpaper their check-ins have built: the centre is today, the
