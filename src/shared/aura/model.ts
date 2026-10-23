@@ -223,12 +223,14 @@ export const levelUnit = (level: number) => Math.tanh(level / 2);
 
 /**
  * Where strain sits on the display palette: calm cerulean (315°) when rested,
- * through green, yellow and orange, to vermilion (135°) when strained. The mood
- * wheel is a display palette here, not a detected state (docs/model.md).
+ * content green (0°) at your own usual, then yellow and orange to vermilion
+ * (135°) when strained. The mood wheel is a display palette here, not a
+ * detected state (docs/model.md).
  */
 export function moodFor(unitLevel: number): Mood {
   const l = clamp(unitLevel, -1, 1);
-  return { angle: (315 + ((l + 1) / 2) * 180) % 360, strength: 0.35 + 0.6 * Math.abs(l) };
+  const angle = l < 0 ? 360 + l * 45 : l * 135;
+  return { angle: angle % 360, strength: 0.35 + 0.6 * Math.abs(l) };
 }
 
 /** Noise floor and span for disagreement, in z-units. Tuned against the simulator. */

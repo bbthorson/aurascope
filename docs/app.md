@@ -276,31 +276,27 @@ an ads model and points to a subscription.
 
 ## The front page
 
-The web front page is the app's first experience, not a brochure: **paint your
-aura, one question at a time**, each step one screen.
+The web front page is the app's first experience, not a brochure. It shows the
+idea first, then makes it the visitor's own.
 
-1. **Birthday** → the sun sign, painted at the edge of the field.
-2. **Birth time and place** → moon and rising, painted inside it. Skippable;
-   the birthplace is looked up for its coordinates and timezone, so the time is
-   read as it was lived, daylight saving included.
-3. **How are you, right now?** → one of the eight moods, painted as the centre.
-4. **This is you, painted** → how to read it, and that real days will paint
-   over the chart, outward.
-5. **Choose your card** → the same reading in each background style.
-6. **Take it with you** → the app (coming soon) and, today, the painting as a
-   phone wallpaper. The Bluesky reading and table are a secondary link here.
+1. **The idea.** An orb and one sentence: a wallpaper that shows how your days
+   are going. A toggle flips between *steady days* (one calm colour) and *busy
+   days* (colours layered at different depths), both painted by the same model
+   the app runs (`docs/model.md`, `src/shared/aura/simulate.ts`).
+2. **How are you right now?** One tap, painted as the centre of a new wallpaper.
+   A new person gets a big, soft centre, because nothing is known yet.
+3. **Your birth chart (optional).** Birthday, then birth time and place, give a
+   personal starting palette (sun, moon, rising). Both steps skip. Real days
+   paint over the chart.
+4. **Choose a style,** the card the wallpaper is painted in.
+5. **Take it with you:** what the app will do, saving the painting as a phone
+   wallpaper today, and a secondary link to the Bluesky reading and table.
 
-**What the chart is for.** The chart is your natural palette: you, aligned.
-How you are right now is compared with it, and the gap is how far the world
-(feeds, news, full days) has pulled you off it. The page draws that gap as tilt:
-close to one of your own colours and the painting sits flat; far from them and
-it tips and churns. The pitch follows: the world is loud, and Aurascope helps you
-get back to your own colours. The comparison is `drift()` in
-`src/shared/aura/sign-palette.ts`.
-
-Signs map onto the mood wheel by element (same file); it is a starting palette
-for the comparison, not an astrological standard. Nothing typed is stored; only
-the place name leaves the page.
+There is no verdict. The page never tells someone they are off-centre or out of
+alignment; the wallpaper's own shape is the message. Signs map onto the mood
+wheel by element (`src/shared/aura/sign-palette.ts`); it is a starting palette,
+not an astrological standard. Nothing typed is stored; only the place name leaves
+the page.
 
 ## What it means for this repo
 

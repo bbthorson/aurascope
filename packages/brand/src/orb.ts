@@ -98,6 +98,19 @@ export function moodAt(weeks: readonly Mood[], daysAgo: number): Mood {
   };
 }
 
+/**
+ * Scatter a mood by churn: an unsettled stretch lands as neighbouring colours
+ * at different strengths, so a chaotic history reads as several colours at
+ * different depths. With no churn the mood comes back unchanged.
+ */
+export function scatter(m: Mood, churn: number, gauss: () => number): Mood {
+  if (churn <= 0) return m;
+  return {
+    angle: m.angle + gauss() * churn * 55,
+    strength: Math.min(1, Math.max(0, m.strength + gauss() * churn * 0.25)),
+  };
+}
+
 /** How big the centre is: large with no history, settling as it builds. A fraction of the painting's scale. */
 export function reactivity(historyDays: number): number {
   return 0.06 + 0.31 * Math.exp(-Math.max(0, historyDays) / 18);
@@ -118,8 +131,10 @@ export const SAMPLE_WEEKS: Record<'variable' | 'consistent', Mood[]> = {
 export type OrbOptions = {
   /** Days of history behind the reading. */
   history: number;
-  /** How far a recent shift has tipped the disc, 0–1. */
+  /** How far the timescales disagree: tips the disc, 0–1. */
   tilt: number;
+  /** How unsettled the stretch has been: churns and scatters the paint, 0–1. Defaults to `tilt`. */
+  churn?: number;
   /** Weekly moods, newest first. */
   weeks: readonly Mood[];
   /** The mood now; defaults to the newest week. */
@@ -195,6 +210,7 @@ export function paintOrb(canvas: HTMLCanvasElement, opts: OrbOptions): void {
 
   const { history, weeks } = opts;
   const tilt = Math.min(1, Math.max(0, opts.tilt));
+  const churn = Math.min(1, Math.max(0, opts.churn ?? opts.tilt));
   const now = opts.now ?? moodAt(weeks, 0);
 
   const shade = (c: RGB, amt: number) => css(mix(c, amt > 0 ? [255, 255, 255] : [0, 0, 0], Math.abs(amt)));
@@ -280,20 +296,20 @@ export function paintOrb(canvas: HTMLCanvasElement, opts: OrbOptions): void {
     for (let s = 0; s < count; s++) {
       const start = R * 0.9 + Math.sqrt(rand()) * reach;
       const frac = (start - R) / reach;
-      const days = Math.max(0, frac * history + gauss() * (1.5 + tilt * 22));
+      const days = Math.max(0, frac * history + gauss() * (1.5 + churn * 22));
       strokes.push({ start, frac, days });
     }
     strokes.sort((a, b) => b.start - a.start); // oldest first, newer paint on top
     for (const st of strokes) {
       const th0 = rand() * Math.PI * 2;
-      const curl = (rand() - 0.5) * 0.08 + gauss() * tilt * 0.06;
+      const curl = (rand() - 0.5) * 0.08 + gauss() * churn * 0.06;
       const len = (18 + rand() * 26) * k * (1 + 0.4 * st.frac);
       const pts: [number, number][] = [];
       for (let p = 0; p < 10; p++) {
         const t = p / 9;
         pts.push(project(th0 + curl * t, st.start + len * t));
       }
-      let col = colourOf(moodAt(weeks, st.days));
+      let col = colourOf(scatter(moodAt(weeks, st.days), churn, gauss));
       if (rand() < 0.35) col = mix(col, rand() < 0.5 ? [255, 255, 255] : [0, 0, 0], rand() * 0.18);
       brush(pts, (4 + rand() * 6) * (1 - 0.35 * st.frac) * k, col, 1 - 0.6 * st.frac, 1 - 0.35 * st.frac);
     }
@@ -317,7 +333,7 @@ export function paintOrb(canvas: HTMLCanvasElement, opts: OrbOptions): void {
       const rr = r0 + len * (p / 9);
       pts.push([cx + rr * Math.cos(th), cy + rr * Math.sin(th)]);
     }
-    const intruder = history >= 7 && rand() < tilt * 0.65;
+    const intruder = history >= 7 && rand() < churn * 0.65;
     let col = intruder ? colourOf(moodAt(weeks, rand() * history)) : core;
     if (!intruder && rand() < 0.3) col = mix(col, rand() < 0.5 ? [255, 255, 255] : [0, 0, 0], rand() * 0.18);
     brush(pts, (2 + rand() * 3) * k + R * 0.035, col, 1, 1);
@@ -325,7 +341,7 @@ export function paintOrb(canvas: HTMLCanvasElement, opts: OrbOptions): void {
 
   // Knife rays: long thin scratches from the centre through the field.
   if (history >= 7) {
-    const rays = Math.round(5 + tilt * 10 + history / 20);
+    const rays = Math.round(5 + churn * 10 + history / 20);
     ctx.lineWidth = 0.7;
     for (let s = 0; s < rays; s++) {
       const th = rand() * Math.PI * 2;

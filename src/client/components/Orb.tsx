@@ -14,6 +14,7 @@ import { cardById, onStockChange, type CardId, type Mood } from '@aurascope/bran
 export function Orb({
   history,
   tilt = 0,
+  churn,
   weeks,
   now,
   card = 'classical',
@@ -22,6 +23,8 @@ export function Orb({
 }: {
   history: number;
   tilt?: number;
+  /** How unsettled the stretch was; defaults to the tilt. */
+  churn?: number;
   weeks: readonly Mood[];
   now?: Mood;
   /** Which card paints it. */
@@ -32,8 +35,8 @@ export function Orb({
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const frame = useRef(0);
-  const latest = useRef({ history, tilt, weeks, now, weave, card });
-  latest.current = { history, tilt, weeks, now, weave, card };
+  const latest = useRef({ history, tilt, churn, weeks, now, weave, card });
+  latest.current = { history, tilt, churn, weeks, now, weave, card };
 
   const schedule = () => {
     cancelAnimationFrame(frame.current);
@@ -42,7 +45,7 @@ export function Orb({
     });
   };
 
-  useEffect(schedule, [history, tilt, weeks, now, weave, card]);
+  useEffect(schedule, [history, tilt, churn, weeks, now, weave, card]);
 
   useEffect(() => {
     const canvas = ref.current;

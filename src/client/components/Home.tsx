@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { CARDS, MOODS, pigmentName, token, type CardId, type Mood } from '@aurascope/brand';
 import { moonAndRising, sunSign } from '../../shared/astrology-utils';
-import { chartWeeks, drift, SIGN_MOOD, tiltFor } from '../../shared/aura/sign-palette';
+import { chartWeeks, SIGN_MOOD } from '../../shared/aura/sign-palette';
+import { toPainting } from '../../shared/aura/model';
+import { simulate } from '../../shared/aura/simulate';
 import { searchPlaces, type Place } from '../lib/places';
 import { saveWallpaper } from '../lib/wallpaper';
 import { Orb } from './Orb';
 
-type Step = 'sun' | 'chart' | 'now' | 'explain' | 'card' | 'take';
-const QUESTIONS: Step[] = ['sun', 'chart', 'now'];
+type Step = 'intro' | 'now' | 'sun' | 'chart' | 'card' | 'take';
+const QUESTIONS: Step[] = ['now', 'sun', 'chart'];
+const ORDER: Step[] = ['intro', 'now', 'sun', 'chart', 'card', 'take'];
 
 /** A blank self, before anything is known: a large, faint centre. */
 const BLANK: Mood = { angle: 0, strength: 0 };
@@ -15,21 +18,33 @@ const BLANK: Mood = { angle: 0, strength: 0 };
 const colourName = (m: Mood) => pigmentName(m.angle);
 
 /**
- * The front page: paint your aura, one question at a time.
+ * The two ends of what the wallpaper does, painted by the same model the app
+ * runs: a steady stretch and a busy one, from the simulator (docs/model.md).
+ */
+const DEMOS = {
+  steady: { label: 'Steady days', painting: toPainting(simulate('calm', 2)) },
+  busy: { label: 'Busy days', painting: toPainting(simulate('chaotic', 2)) },
+} as const;
+type Demo = keyof typeof DEMOS;
+
+/**
+ * The front page: what Aurascope is, shown first, then made yours.
  *
- * Each step is one screen (100dvh, no scrolling) and adds a colour to the orb,
- * the way a horoscope is built up. The chart (sun, then moon and rising) is
- * your natural palette: you, aligned. How you are right now is the centre, and
- * the distance between the two is how far the world has pulled you off it,
- * drawn as tilt. Then the page explains that, and offers the app as the way
- * back. The Bluesky side is a secondary link at the end. See docs/app.md.
+ * The first screen is the idea: a wallpaper that shows how your days are going.
+ * Steady days settle into one colour, busy days layer up, and you can flip
+ * between the two. Then one tap on how you are right now paints a first
+ * wallpaper. A birth chart is an optional extra for a personal starting
+ * palette. The page ends on the app, and on saving the painting as a wallpaper
+ * today. The Bluesky side is a secondary link at the end. See docs/app.md and
+ * docs/model.md.
  *
  * Nothing typed here is stored or sent anywhere, except a place name, to look
  * up its coordinates and timezone.
  */
 export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => void }) {
   const surface = useRef<HTMLDivElement>(null);
-  const [step, setStep] = useState<Step>('sun');
+  const [step, setStep] = useState<Step>('intro');
+  const [demo, setDemo] = useState<Demo>('steady');
 
   const [birthday, setBirthday] = useState('');
   const [sun, setSun] = useState<string>();
@@ -77,24 +92,16 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
     };
   }, [placeQuery, place]);
 
-  // Your natural palette: the signs you have given so far.
-  const palette = useMemo(
-    () => (sun ? [SIGN_MOOD[sun], ...(chart ? [SIGN_MOOD[chart.moon], SIGN_MOOD[chart.rising]] : [])] : []),
-    [sun, chart],
-  );
-  // How far how you are now sits from that palette.
-  const offset = mood ? drift({ angle: mood.angle, strength: 1 }, palette) : 0;
-
-  // What the orb paints so far. The world's pull is drawn as tilt.
+  // The optional starting palette: the signs given so far.
+  // What the orb paints. Before a tap it is the demo; after, a new person: one
+  // tap is the centre, with a big soft centre because nothing is known yet.
   const painting = useMemo(() => {
-    if (!sun) return { history: 0, tilt: 0, weeks: [] as Mood[], now: BLANK };
-    const weeks = chartWeeks(sun, chart?.moon, chart?.rising);
-    const now = mood ? { angle: mood.angle, strength: 0.85 } : SIGN_MOOD[sun];
-    return { history: chart ? 63 : 28, tilt: tiltFor(offset), weeks, now };
-  }, [sun, chart, mood, offset]);
-
-  const aligned = offset < 0.12;
-  const howFar = offset < 0.3 ? 'a little away from' : offset < 0.6 ? 'well away from' : 'a long way from';
+    if (step === 'intro') return { ...DEMOS[demo].painting };
+    if (!mood) return { history: 0, tilt: 0, churn: 0, weeks: [] as Mood[], now: BLANK };
+    const now = { angle: mood.angle, strength: 0.85 };
+    if (!sun) return { history: 0, tilt: 0, churn: 0, weeks: [] as Mood[], now };
+    return { history: chart ? 63 : 28, tilt: 0, churn: 0, weeks: chartWeeks(sun, chart?.moon, chart?.rising), now };
+  }, [step, demo, mood, sun, chart]);
 
   const submitSun = (e: FormEvent) => {
     e.preventDefault();
@@ -107,18 +114,21 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
     e.preventDefault();
     if (!time || !place) return;
     setChart(moonAndRising(birthday, time, place));
-    setStep('now');
+    setStep('card');
   };
 
   const skipChart = () => {
     setChart(undefined);
-    setStep('now');
+    setStep('card');
   };
 
-  const back = () => {
-    const order: Step[] = ['sun', 'chart', 'now', 'explain', 'card', 'take'];
-    setStep(order[Math.max(0, order.indexOf(step) - 1)]);
+  const skipChartEntirely = () => {
+    setSun(undefined);
+    setChart(undefined);
+    setStep('card');
   };
+
+  const back = () => setStep(ORDER[Math.max(0, ORDER.indexOf(step) - 1)]);
 
   const save = async () => {
     if (!surface.current) return;
@@ -138,7 +148,7 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
     setPlace(undefined);
     setChart(undefined);
     setMood(undefined);
-    setStep('sun');
+    setStep('intro');
   };
 
   const qIndex = QUESTIONS.indexOf(step);
@@ -147,24 +157,26 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
     <div className="surface-canvas st" ref={surface}>
       <header className="st-head">
         <span className="st-wordmark">Aurascope</span>
-        {step !== 'sun' ? (
+        {step !== 'intro' ? (
           <button type="button" className="linkish st-back" onClick={back}>
             Back
           </button>
         ) : (
-          <span className="st-tag">The app you don’t open</span>
+          <span className="st-tag">A wallpaper for how your days are going</span>
         )}
-        <ol className="st-dots" aria-label="Progress">
-          {QUESTIONS.map((q, i) => (
-            <li
-              key={q}
-              className={i < qIndex || qIndex < 0 ? 'is-done' : i === qIndex ? 'is-on' : ''}
-              aria-current={i === qIndex ? 'step' : undefined}
-            >
-              <span className="st-sr">Step {i + 1}</span>
-            </li>
-          ))}
-        </ol>
+        {step !== 'intro' && (
+          <ol className="st-dots" aria-label="Progress">
+            {QUESTIONS.map((q, i) => (
+              <li
+                key={q}
+                className={i < qIndex || qIndex < 0 ? 'is-done' : i === qIndex ? 'is-on' : ''}
+                aria-current={i === qIndex ? 'step' : undefined}
+              >
+                <span className="st-sr">Step {i + 1}</span>
+              </li>
+            ))}
+          </ol>
+        )}
       </header>
 
       <div className="st-canvas">
@@ -172,6 +184,7 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
           className="st-orb"
           history={painting.history}
           tilt={painting.tilt}
+          churn={painting.churn}
           weeks={painting.weeks}
           now={painting.now}
           card={card}
@@ -179,37 +192,95 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
       </div>
 
       <section className="st-panel" aria-live="polite">
+        {step === 'intro' && (
+          <div className="st-step">
+            <h1 className="st-q">A wallpaper that shows how your days are going.</h1>
+            <p className="st-hint">
+              Steady days settle into one calm colour. Busy days layer up, a quiet cue to slow down. It
+              updates on its own, with no notifications.
+            </p>
+            <ul className="st-demo" aria-label="See the difference">
+              {(Object.keys(DEMOS) as Demo[]).map((d) => (
+                <li key={d}>
+                  <button
+                    type="button"
+                    aria-pressed={demo === d}
+                    className={demo === d ? 'is-on' : ''}
+                    onClick={() => setDemo(d)}
+                  >
+                    {DEMOS[d].label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button className="btn btn--go st-go" type="button" onClick={() => setStep('now')}>
+              Make mine
+            </button>
+            <p className="st-fine">Nothing you enter here is stored.</p>
+          </div>
+        )}
+
+        {step === 'now' && (
+          <div className="st-step">
+            <p className="st-eyebrow">1 of 3 · Right now</p>
+            <h1 className="st-q">How are you right now?</h1>
+            <p className="st-hint">One tap. It paints the centre of your wallpaper.</p>
+            <ul className="st-moods">
+              {MOODS.map((m) => (
+                <li key={m.name}>
+                  <button
+                    type="button"
+                    aria-pressed={mood?.name === m.name}
+                    className={mood?.name === m.name ? 'is-on' : ''}
+                    onClick={() => setMood(m)}
+                  >
+                    <span className="st-swatch" style={{ background: `var(--mood-${m.name.toLowerCase()})` }} />
+                    {m.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button className="btn btn--go st-go" type="button" disabled={!mood} onClick={() => setStep('sun')}>
+              Next
+            </button>
+          </div>
+        )}
+
         {step === 'sun' && (
           <form className="st-step" onSubmit={submitSun}>
-            <p className="st-eyebrow">1 of 3 · Your sun</p>
-            <h1 className="st-q">When’s your birthday?</h1>
-            <p className="st-hint">Your chart is your natural palette: you, when you’re aligned. Your sun is its first colour.</p>
+            <p className="st-eyebrow">2 of 3 · Optional</p>
+            <h1 className="st-q">Add your birth chart?</h1>
+            <p className="st-hint">
+              If you like astrology, your chart gives you a personal set of colours to start from. Real
+              days paint over it as they happen.
+            </p>
             <label className="st-label">
               <span className="st-sr">Birthday</span>
               <input
                 className="field"
                 type="date"
-                required
                 max={new Date().toISOString().slice(0, 10)}
                 value={birthday}
                 onChange={(e) => setBirthday(e.target.value)}
               />
             </label>
             <button className="btn btn--go st-go" type="submit" disabled={!birthday}>
-              Paint it
+              Add my chart
             </button>
-            <p className="st-fine">Nothing you enter here is stored.</p>
+            <button type="button" className="linkish st-skip" onClick={skipChartEntirely}>
+              Skip this
+            </button>
           </form>
         )}
 
         {step === 'chart' && sun && (
           <form className="st-step" onSubmit={submitChart}>
             <p className="st-result">
-              Sun in {sun}: <b>{colourName(SIGN_MOOD[sun])}</b>, at the edge.
+              Sun in {sun}: <b>{colourName(SIGN_MOOD[sun])}</b>.
             </p>
-            <p className="st-eyebrow">2 of 3 · Your moon and rising</p>
+            <p className="st-eyebrow">3 of 3 · Optional</p>
             <h1 className="st-q">Where and when were you born?</h1>
-            <p className="st-hint">Your moon and rising fill in the rest of your palette.</p>
+            <p className="st-hint">Your moon and rising fill in the rest of your colours.</p>
             <div className="st-row">
               <label className="st-label st-label--time">
                 <span>Time</span>
@@ -258,74 +329,11 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
           </form>
         )}
 
-        {step === 'now' && sun && (
+        {step === 'card' && mood && (
           <div className="st-step">
-            {chart ? (
-              <p className="st-result">
-                Moon in {chart.moon}: <b>{colourName(SIGN_MOOD[chart.moon])}</b>. {chart.rising} rising:{' '}
-                <b>{colourName(SIGN_MOOD[chart.rising])}</b>, closest to you.
-              </p>
-            ) : (
-              <p className="st-result">Your sun paints the whole field for now.</p>
-            )}
-            <p className="st-eyebrow">3 of 3 · Your centre</p>
-            <h1 className="st-q">And how are you, right now?</h1>
-            <p className="st-hint">Feeds, news and full days pull everyone off-centre. Let’s see how far.</p>
-            <ul className="st-moods">
-              {MOODS.map((m) => (
-                <li key={m.name}>
-                  <button
-                    type="button"
-                    aria-pressed={mood?.name === m.name}
-                    className={mood?.name === m.name ? 'is-on' : ''}
-                    onClick={() => setMood(m)}
-                  >
-                    <span className="st-swatch" style={{ background: `var(--mood-${m.name.toLowerCase()})` }} />
-                    {m.name}
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <button className="btn btn--go st-go" type="button" disabled={!mood} onClick={() => setStep('explain')}>
-              Finish the painting
-            </button>
-          </div>
-        )}
-
-        {step === 'explain' && sun && mood && (
-          <div className="st-step">
-            <p className="st-eyebrow">Your aura</p>
-            <h1 className="st-q">{aligned ? 'You’re close to aligned.' : 'The world has pulled you off-centre.'}</h1>
-            <ul className="st-legend">
-              <li>
-                <b>The field is you, aligned.</b>{' '}
-                {chart
-                  ? `Your ${sun} sun at the edge, your ${chart.moon} moon, ${chart.rising} rising closest in: your natural palette.`
-                  : `Your ${sun} sun: the start of your natural palette.`}
-              </li>
-              <li>
-                <b>The centre is you, today:</b> {mood.name.toLowerCase()}, in {mood.pigment}.{' '}
-                {aligned
-                  ? 'That’s one of your own colours, so the painting sits flat.'
-                  : `That’s ${howFar} from your own colours, so the painting tilts and the paint churns.`}
-              </li>
-              <li>
-                <b>Aurascope helps you realign.</b> It reads sleep, movement and how full your days are,
-                notices when the noise is pulling you off, and nudges you back, quietly, from your lock
-                screen.
-              </li>
-            </ul>
-            <button className="btn btn--go st-go" type="button" onClick={() => setStep('card')}>
-              Choose your card
-            </button>
-          </div>
-        )}
-
-        {step === 'card' && sun && (
-          <div className="st-step">
-            <p className="st-eyebrow">Your card</p>
-            <h1 className="st-q">Choose your card.</h1>
-            <p className="st-hint">Same reading, different paint. Change it whenever you like.</p>
+            <p className="st-eyebrow">Your style</p>
+            <h1 className="st-q">Choose a style.</h1>
+            <p className="st-hint">Same wallpaper, different paint. Change it whenever you like.</p>
             <ul className="st-cards">
               {CARDS.map((c) => (
                 <li key={c.id}>
@@ -339,6 +347,7 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
                       className="st-card__preview"
                       history={painting.history}
                       tilt={painting.tilt}
+                      churn={painting.churn}
                       weeks={painting.weeks}
                       now={painting.now}
                       card={c.id}
@@ -351,34 +360,34 @@ export function Home({ onRead, onTable }: { onRead: () => void; onTable: () => v
             </ul>
             <p className="st-fine">More cards are coming.</p>
             <button className="btn btn--go st-go" type="button" onClick={() => setStep('take')}>
-              Take it with you
+              Next
             </button>
           </div>
         )}
 
         {step === 'take' && (
           <div className="st-step">
-            <p className="st-eyebrow">The app you don’t open</p>
-            <h1 className="st-q">Take it with you.</h1>
+            <p className="st-eyebrow">Coming to iPhone</p>
+            <h1 className="st-q">Your wallpaper, kept up to date.</h1>
             <p className="st-hint">
-              The world is loud. Aurascope helps you get back to your own colours, from your lock screen,
-              without a single notification. It’s in development for iPhone.
+              The app reads your sleep, activity and calendar on your phone and repaints your wallpaper
+              through the day. Nothing leaves your phone, and there are no notifications.
             </p>
             <div className="st-actions">
-              <button className="btn btn--go st-go" type="button" disabled aria-describedby="st-soon">
+              <button className="btn btn--go st-go" type="button" onClick={save} disabled={saving}>
+                {saving ? 'Painting…' : 'Save this as a wallpaper'}
+              </button>
+              <button className="btn st-go" type="button" disabled aria-describedby="st-soon">
                 Download for iPhone
               </button>
               <span id="st-soon" className="st-fine">
                 Coming soon
               </span>
-              <button className="btn st-go" type="button" onClick={save} disabled={saving}>
-                {saving ? 'Painting…' : 'Save this as a wallpaper'}
-              </button>
             </div>
             <p className="st-fine">
               It’s also a calmer way to read Bluesky.{' '}
               <button type="button" className="linkish" onClick={onRead}>
-                Read your Bluesky aura
+                Read your Bluesky feed
               </button>{' '}
               or{' '}
               <button type="button" className="linkish" onClick={onTable}>

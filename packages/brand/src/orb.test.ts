@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mix, moodAt, moodColor, nearestMood, pigmentName, parseHex, reactivity, SAMPLE_WEEKS, type RGB } from './orb';
+import { mix, moodAt, moodColor, nearestMood, pigmentName, parseHex, reactivity, scatter, SAMPLE_WEEKS, type RGB } from './orb';
 
 // Two-colour palette for arithmetic that is easy to check by hand.
 const RED: RGB = [255, 0, 0];
@@ -78,4 +78,21 @@ it('names in-between colours as a mix', () => {
   expect(pigmentName(295)).toBe('cerulean with grey-violet');
   expect(pigmentName(348)).toBe('sap green');
   expect(pigmentName(20)).toBe('sap green with cadmium yellow');
+});
+
+describe('scatter', () => {
+  const mood = { angle: 100, strength: 0.6 };
+  const noise = () => 1;
+
+  it('returns the mood unchanged with no churn', () => {
+    expect(scatter(mood, 0, noise)).toBe(mood);
+  });
+
+  it('moves colour and strength in proportion to churn, and stays in range', () => {
+    const a = scatter(mood, 0.3, noise);
+    const b = scatter(mood, 1, noise);
+    expect(b.angle - mood.angle).toBeGreaterThan(a.angle - mood.angle);
+    expect(scatter({ angle: 0, strength: 0.95 }, 1, noise).strength).toBeLessThanOrEqual(1);
+    expect(scatter({ angle: 0, strength: 0.05 }, 1, () => -1).strength).toBeGreaterThanOrEqual(0);
+  });
 });

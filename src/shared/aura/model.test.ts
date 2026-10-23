@@ -91,7 +91,7 @@ describe('the scenarios', () => {
     expect(avg('depleted', (r) => r.level)).toBeGreaterThan(1.5);
     expect(avg('depleted', (r) => r.instability.medium)).toBeLessThan(avg('chaotic', (r) => r.instability.medium));
     const p = toPainting(simulate('depleted', 1));
-    expect(p.now.angle).toBeGreaterThan(90);
+    expect(p.now.angle).toBeGreaterThan(60);
     expect(p.now.angle).toBeLessThanOrEqual(135);
     expect(p.churn).toBeLessThan(0.3);
   });
@@ -152,6 +152,7 @@ describe('painting', () => {
   it('maps rested to cool and strained to warm, and stays on the palette', () => {
     expect(moodFor(-1).angle).toBeCloseTo(315, 5);
     expect(moodFor(1).angle).toBeCloseTo(135, 5);
+    expect(moodFor(0).angle).toBeCloseTo(0, 5); // your own usual reads as content green
     for (const l of [-1, -0.5, 0, 0.5, 1]) {
       const m = moodFor(l);
       expect(m.angle).toBeGreaterThanOrEqual(0);
