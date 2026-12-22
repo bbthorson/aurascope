@@ -6,7 +6,7 @@ paper. None of it describes the app today: see [`app.md`](../app.md) and
 
 It is kept because the reader may come back. The last version of the code that
 had it is commit `a3e4791`: the reading (`/read`), the table (`/table`), the
-painted feed (`/week`), publishing an ask, and the paper look. To browse it:
+painted feed (`/week`), publishing an ask, the feed server, and the paper look. To browse it:
 
 ```bash
 git switch --detach a3e4791
@@ -21,7 +21,7 @@ git switch --detach a3e4791
 | [`phenotyping.md`](phenotyping.md) | How deep to go, and where to stop |
 | [`social.md`](social.md) | Follow graph, resolution, the rising-sign labeler |
 | [`atproto.md`](atproto.md) | Where the protocol is real leverage |
-| [`feeds.md`](feeds.md) | Columns as feeds. The feed server still follows this |
+| [`feeds.md`](feeds.md) | Columns as feeds, and why a feed should end |
 | [`texture.md`](texture.md) | The paper look's texture rules |
 | [`rebuild.md`](rebuild.md) | What was torn out before that, and why |
 | [Study 01](interface-study-01.html), [study 02](interface-study-02.html) | The card stock and the table, as reference renders |

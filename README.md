@@ -32,8 +32,6 @@ src/
     styles/       where things sit; what they are made of is the brand's
   worker/       serves the page
     auth.ts       Bluesky sign-in. Works, but nothing uses it yet
-    feeds/        the Bluesky feed server
-lexicons/       the AT Protocol record the feed server reads
 ```
 
 How a tap becomes a wallpaper: `client/lib/checkins.ts` keeps it,
@@ -71,14 +69,9 @@ npm run dev
 
 ## Bluesky
 
-Two parts of the earlier reader remain, both on the server.
-
-- **Feeds** (`src/worker/feeds`): twelve sign feeds, and `my-aura`, ranked by the
-  `cards.scope.aura.need` record someone has published. Nothing in the app publishes
-  one any more, so without one `my-aura` ranks every kind of post equally. The feeds
-  end after 90 posts on purpose.
-- **Sign-in** (`src/worker/auth.ts`): asks only who someone is. Anything that comes
-  back should request exactly the access it needs, and no more.
+Only sign-in remains from the earlier reader (`src/worker/auth.ts`), and it asks
+only who someone is. Anything that comes back should request exactly the access it
+needs, and no more.
 
 ## Deploy
 
@@ -86,10 +79,9 @@ Two parts of the earlier reader remain, both on the server.
 npm run deploy
 ```
 
-- **The custom domain is not optional.** The feed server's identity is
-  `did:web:aura.scope.cards`, found at
-  `https://aura.scope.cards/.well-known/did.json`. Add the zone to the account, then
-  uncomment `routes` in `wrangler.jsonc`.
+- **The custom domain matters for sign-in**, which is tied to
+  `https://aura.scope.cards`. Add the zone to the account, then uncomment `routes`
+  in `wrangler.jsonc`.
 - **Sign-in needs** the D1 database in `wrangler.jsonc` and one secret of 32 or more
   random characters. Changing it signs everyone out. A fork needs its own database.
 

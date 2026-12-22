@@ -29,10 +29,6 @@ const CSP = [
 export const securityHeaders: MiddlewareHandler = async (c, next) => {
   await next();
 
-  // XRPC responses are consumed by other services, not rendered — a document
-  // policy on them is noise, and frame-ancestors on JSON means nothing.
-  if (c.req.path.startsWith('/xrpc/')) return;
-
   c.header('content-security-policy', CSP);
   c.header('x-content-type-options', 'nosniff');
   c.header('referrer-policy', 'strict-origin-when-cross-origin');

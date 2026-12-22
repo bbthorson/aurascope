@@ -327,7 +327,7 @@ the page.
   (`packages/brand/src/css/tokens.css`). A JSON or TS source would generate the
   CSS and the native theme, and the drift tests would cover both.
 - **A social side may return.** The earlier Bluesky reader is in the
-  [archive](archive/README.md); its sign-in and feed server still run.
+  [archive](archive/README.md); its sign-in still runs.
 
 ## Open questions
 
