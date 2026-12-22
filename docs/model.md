@@ -1,6 +1,6 @@
 # How Aurascope tracks mood
 
-**Method version 0.2, draft.** This is written to be published: anyone should be
+**Method version 0.3, draft.** This is written to be published: anyone should be
 able to read it, check it, and disagree with it.
 
 It is **built on published findings, but it is not a validated instrument.** The
@@ -51,6 +51,9 @@ We call that point your **home base**, `h`.
 
 - **You set it.** After 14 taps over at least three weeks we suggest one, the middle
   of your own check-ins, and you accept or change it. *(Our choice.)*
+- **We suggest nothing when your answers point every way.** Their middle is then close
+  to neutral, which is answers cancelling out, not a mood. The cut-off is a strength of
+  0.35. *(Our choice.)*
 - **It never moves on its own.** If your last four weeks sit somewhere clearly
   different, the app may ask whether your usual has changed. *(Our choice.)*
 
@@ -247,9 +250,10 @@ mood.
 ## What the app does today
 
 Every wallpaper on the front page is painted from this method, in all three cards,
-and "How we know" explains it from the same numbers. Still missing:
+and "How we know" explains it from the same numbers. It asks about your usual when there
+is one to suggest, at most once every four weeks, and you can set, change or remove it
+yourself. Still missing:
 
-- **Home** cannot be set, so nothing tilts.
 - **Signals** are not connected. Only taps are read.
 - **Bluesky** is not read at all.
 
@@ -280,6 +284,7 @@ the results are published either way.
 Any change to a formula, weight or constant gets a new version number and an entry
 here. Paintings record the version that made them.
 
+- **0.3**: no home base is suggested when check-ins point every way.
 - **0.2**: between taps the colour holds instead of easing towards the home base, and
   the tilt fades with confidence.
 - **0.1**: first draft of the published method. Replaces the three-timescale draft.

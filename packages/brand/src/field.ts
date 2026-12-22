@@ -100,6 +100,16 @@ export function layout(width: number, height: number, tilt = 0, centerY = CENTRE
     const d = (x * nx + y * ny) * by;
     return [x + d * nx, y + d * ny];
   };
+  // The slant also slides the ends sideways, so draw it in just enough to stay on
+  // the screen.
+  let widest = side - MARGIN;
+  for (let i = 0; i < 180; i++) {
+    const x = Math.cos((i / 90) * Math.PI);
+    const y = Math.sin((i / 90) * Math.PI);
+    const r = reach(x, y);
+    widest = Math.max(widest, Math.abs(along(x * r, y * r, press - 1)[0]));
+  }
+  const fit = (side - MARGIN) / widest;
 
   return {
     left: side,
@@ -109,8 +119,8 @@ export function layout(width: number, height: number, tilt = 0, centerY = CENTRE
     reach,
     daysAt: (x, y) => ((Math.hypot(x, y) - CENTRE) / (reach(x, y) - CENTRE)) * DAYS,
     radiusAt: (daysAgo, x, y) => CENTRE + (daysAgo / DAYS) * (reach(x, y) - CENTRE),
-    tip: (x, y) => along(x, y, press - 1),
-    lay: (x, y) => along(x, y, 1 / press - 1),
+    tip: (x, y) => along(x * fit, y * fit, press - 1),
+    lay: (x, y) => along(x / fit, y / fit, 1 / press - 1),
   };
 }
 

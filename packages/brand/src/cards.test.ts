@@ -215,6 +215,20 @@ describe('the layout', () => {
     }
   });
 
+  it('stays on the screen however far it tilts', () => {
+    for (const tilt of [0, 0.3, 0.6, 1]) {
+      const place = layout(1179, 2556, tilt);
+      for (let i = 0; i < 360; i++) {
+        const [x, y] = [Math.cos(i), Math.sin(i)];
+        const r = place.reach(x, y);
+        const [sx, sy] = place.tip(x * r, y * r);
+        expect(Math.abs(sx)).toBeLessThan(place.right - 0.07);
+        expect(sy).toBeGreaterThan(-place.top);
+        expect(sy).toBeLessThan(place.bottom);
+      }
+    }
+  });
+
   it('can be laid flat again after tilting', () => {
     const p = layout(W, H, 0.7);
     const [x, y] = p.lay(...p.tip(0.4, -1.2));

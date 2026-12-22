@@ -124,6 +124,11 @@ describe('home base', () => {
     expect(suggestHome(daily(20, 'Calm'), TODAY)).toBeNull();
     expect(suggestHome(daily(22, 'Calm'), TODAY)).toEqual(moodPoint('Calm'));
   });
+  it('suggests nothing when the taps point every way', () => {
+    const mixed = Array.from({ length: 40 }, (_, i) => tap(39 - i, MOODS[i % MOODS.length].name));
+    expect(suggestHome(mixed, TODAY)).toBeNull();
+    expect(suggestNewHome(mixed, moodPoint('Calm'), TODAY)).toBeNull();
+  });
   it('asks about a new home only after a real move', () => {
     expect(suggestNewHome(daily(40, 'Calm'), moodPoint('Calm'), TODAY)).toBeNull();
     expect(distance(suggestNewHome(daily(40, 'Low'), moodPoint('Calm'), TODAY)!, moodPoint('Low'))).toBeCloseTo(0);

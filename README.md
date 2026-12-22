@@ -64,7 +64,7 @@ npm run dev
 | Saving it as an image the size of your phone's screen | Yes |
 | "How we know": why it looks the way it does, in plain sentences | Yes |
 | A birth chart as an optional starting palette | Yes |
-| Setting your "usual", so the painting can tilt | Not yet |
+| Setting your "usual", so the painting tilts when today is far from it | Yes |
 | Sleep, heart and calendar signals | Not yet; needs the native app |
 
 ## Bluesky

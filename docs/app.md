@@ -90,7 +90,7 @@ meaningless to a bystander.
 | **The field** | Your history. **Distance from the centre is time**: today at the centre, thirteen weeks ago at the edge of the screen. It grows outward as history builds, and what is not known stays bare. |
 | **Roughness** | How much a week moved around, shown in that week only. |
 | **Thinness** | How unsure we are. A stretch without check-ins is a thin ring. |
-| **Tilt** | How far now is from the usual you set. It presses the whole painting flat, as if seen at an angle. There is no screen for setting your usual yet, so nothing tilts today. |
+| **Tilt** | How far now is from the usual you set. It presses the whole painting flat, as if seen at an angle. |
 
 There are no discrete rings. Consistency shows as an even colour across the
 outside; a changeable stretch shows as mixed colour exactly where in time it
@@ -310,7 +310,9 @@ from, so what is said cannot drift from what is drawn, and it ends by saying it 
 repeats what you told it and is never a diagnosis.
 
 **Coming back.** A returning visitor skips straight to "How are you today?" and sees
-the wallpaper their check-ins have built. "Clear my check-ins" wipes it all.
+the wallpaper their check-ins have built. After 14 check-ins over three weeks, the
+page asks whether the middle of them is their usual. It asks again only if the last
+four weeks have moved, and never more than once in four weeks. "Clear my check-ins" wipes it all.
 
 There is no verdict. The page never tells someone they are off-centre or out of
 alignment; the wallpaper's own shape is the message. Signs map onto the mood

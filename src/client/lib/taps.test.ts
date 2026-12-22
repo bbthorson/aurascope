@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { nearestMood } from '@aurascope/model';
+import { addDays, moodPoint, nearestMood } from '@aurascope/model';
 import { MOODS } from '@aurascope/brand';
-import { explainTaps, paintTaps, paintWeeks } from './taps';
+import type { Saved } from './checkins';
+import { explainTaps, paintTaps, paintWeeks, suggestUsual } from './taps';
 
 const TODAY = '2026-12-22';
 
@@ -43,5 +44,39 @@ describe('weeks that are not check-ins', () => {
     expect(p.days[13].mood).not.toBeNull();
     expect(p.days[14].mood).toBeNull();
     expect(paintWeeks([], TODAY, { history: 0, now }).days[1].mood).toBeNull();
+  });
+});
+
+describe('asking about their usual', () => {
+  const days = (n: number, angle: number, until = 0) =>
+    Array.from({ length: n }, (_, i) => ({ day: addDays(TODAY, -(until + n - 1 - i)), angle }));
+  const CALM = 315;
+  const LOW = 225;
+  const saved = (checkins: Saved['checkins'], rest: Partial<Saved> = {}): Saved => ({ checkins, card: 'classical', ...rest });
+
+  it('waits for three weeks of check-ins, then suggests their own', () => {
+    expect(suggestUsual(saved(days(10, CALM)), TODAY)).toBeNull();
+    expect(suggestUsual(saved(days(30, CALM)), TODAY)?.mood).toBe('Calm');
+  });
+
+  it('does not ask again for four weeks, whatever they said', () => {
+    const asked = (n: number) => suggestUsual(saved(days(60, CALM), { homeAsked: addDays(TODAY, -n) }), TODAY);
+    expect(asked(27)).toBeNull();
+    expect(asked(28)?.mood).toBe('Calm');
+  });
+
+  it('asks once more only if the last four weeks are somewhere else', () => {
+    const home = moodPoint('Calm');
+    expect(suggestUsual(saved(days(60, CALM), { home }), TODAY)).toBeNull();
+    expect(suggestUsual(saved([...days(30, CALM, 30), ...days(30, LOW)], { home }), TODAY)?.mood).toBe('Low');
+  });
+
+  it('tilts the painting away from it and says why, without touching a colour', () => {
+    const list = days(30, CALM);
+    const flat = paintTaps(list, TODAY);
+    const tilted = paintTaps(list, TODAY, moodPoint('Upset'));
+    expect([flat.tilt, tilted.tilt > 0.5]).toEqual([0, true]);
+    expect(tilted.days).toEqual(flat.days);
+    expect(explainTaps(list, TODAY, moodPoint('Upset')).join(' ')).toContain('your usual, Upset');
   });
 });

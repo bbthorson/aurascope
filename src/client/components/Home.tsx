@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { CARDS, MOODS, pigmentName, type CardId, type Mood } from '@aurascope/brand';
-import { paint } from '@aurascope/model';
+import { type MoodName, moodPoint, nearestMood, paint } from '@aurascope/model';
 import { simulate } from '@aurascope/model/simulate';
 import { moonAndRising, sunSign } from '../lib/birth-chart';
-import { clearSaved, daysBetween, loadSaved, record, save as persist, today } from '../lib/checkins';
+import { clearSaved, daysBetween, loadSaved, record, type Saved, save as persist, today } from '../lib/checkins';
 import { searchPlaces, type Place } from '../lib/places';
 import { chartWeeks, SIGN_MOOD } from '../lib/sign-palette';
-import { explainTaps, HOW_WE_KNOW_NOTE, paintTaps, paintWeeks } from '../lib/taps';
+import { explainTaps, HOW_WE_KNOW_NOTE, paintTaps, paintWeeks, type Suggestion, suggestUsual } from '../lib/taps';
 import { saveWallpaper } from '../lib/wallpaper';
 import { Orb } from './Orb';
 
-type Step = 'intro' | 'now' | 'sun' | 'chart' | 'card' | 'take';
+type Step = 'intro' | 'now' | 'sun' | 'chart' | 'card' | 'usual' | 'take';
 const QUESTIONS: Step[] = ['now', 'sun', 'chart'];
+/** The way through, for Back. `usual` is a side question, so it remembers where it came from. */
 const ORDER: Step[] = ['intro', 'now', 'sun', 'chart', 'card', 'take'];
 
 const colourName = (m: Mood) => pigmentName(m.angle);
@@ -29,6 +30,22 @@ const DEMOS = {
 } as const;
 type Demo = keyof typeof DEMOS;
 
+/** The eight moods, to choose one of. */
+function MoodGrid({ value, onPick }: { value?: string; onPick: (m: (typeof MOODS)[number]) => void }) {
+  return (
+    <ul className="st-moods">
+      {MOODS.map((m) => (
+        <li key={m.name}>
+          <button type="button" aria-pressed={value === m.name} className={value === m.name ? 'is-on' : ''} onClick={() => onPick(m)}>
+            <span className="st-swatch" style={{ background: `var(--mood-${m.name.toLowerCase()})` }} />
+            {m.name}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** How thin a birth chart is painted. It is a starting palette, not something we know. */
 const CHART_CONFIDENCE = 0.55;
 
@@ -41,6 +58,9 @@ const CHART_CONFIDENCE = 0.55;
  * wallpaper. A birth chart is an optional extra for a personal starting
  * palette. The page ends on the app, and on saving the painting as a wallpaper
  * today. See docs/app.md and docs/model.md.
+ *
+ * Once there are enough check-ins, it asks whether the middle of them is your
+ * usual. Only your answer sets it, and all it does is tilt the painting.
  *
  * Each tap on how you are is kept on this device, once a day, and the next visit
  * paints the wallpaper they have built up (`lib/checkins.ts`). Nothing
@@ -67,14 +87,21 @@ export function Home() {
 
   const [mood, setMood] = useState<(typeof MOODS)[number]>();
   const [card, setCardState] = useState<CardId>(saved.card);
+  const update = (next: Saved) => {
+    setSaved(next);
+    persist(next);
+  };
   const setCard = (c: CardId) => {
     setCardState(c);
-    setSaved((s) => {
-      const next = { ...s, card: c };
-      persist(next);
-      return next;
-    });
+    update({ ...saved, card: c });
   };
+
+  // Their usual: the mood being tried on, what we suggested if we asked, and
+  // where the question came from.
+  const [usual, setUsual] = useState<MoodName>();
+  const [suggested, setSuggested] = useState<Suggestion | null>(null);
+  const [usualFrom, setUsualFrom] = useState<Step>('take');
+  const current = saved.home && nearestMood(saved.home);
   const [saving, setSaving] = useState(false);
 
   // Look the birthplace up as it is typed, cancelling the previous lookup.
@@ -102,6 +129,13 @@ export function Home() {
   // chart, if they give one, is a thin wash behind the first tap until real days
   // exist.
   const day = today();
+  // Agreeing with the suggestion keeps the exact middle of their check-ins, not the
+  // named mood nearest to it, and choosing what is already set changes nothing.
+  const trying = useMemo(() => {
+    if (step !== 'usual' || !usual) return saved.home;
+    if (usual === suggested?.mood) return suggested.home;
+    return usual === current ? saved.home : moodPoint(usual);
+  }, [step, usual, suggested, current, saved.home]);
   const painting = useMemo(() => {
     if (step === 'intro') return DEMOS[demo].painting;
     const list = mood ? record(saved.checkins, day, mood.angle) : saved.checkins;
@@ -112,15 +146,30 @@ export function Home() {
         confidence: CHART_CONFIDENCE,
       });
     }
-    return paintTaps(list, day);
-  }, [step, demo, mood, sun, chart, saved.checkins, day]);
+    return paintTaps(list, day, trying);
+  }, [step, demo, mood, sun, chart, saved.checkins, day, trying]);
 
-  /** Keep today's answer on this device. */
+  const openUsual = (from: Step, suggestion: Suggestion | null) => {
+    setSuggested(suggestion);
+    setUsual(suggestion?.mood ?? current);
+    setUsualFrom(from);
+    setStep('usual');
+  };
+
+  /** Keep today's answer on this device, then ask about their usual if it is time. */
   const commitMood = () => {
     if (!mood) return;
     const next = { ...saved, checkins: record(saved.checkins, day, mood.angle) };
-    setSaved(next);
-    persist(next);
+    update(next);
+    const suggestion = suggestUsual(next, day);
+    if (suggestion) openUsual('now', suggestion);
+    else setStep(returning ? 'take' : 'sun');
+  };
+
+  /** Any answer, including none, counts as asked. */
+  const answerUsual = (home: Saved['home']) => {
+    update({ ...saved, home, homeAsked: day });
+    setStep('take');
   };
 
   const submitSun = (e: FormEvent) => {
@@ -148,7 +197,7 @@ export function Home() {
     setStep('card');
   };
 
-  const back = () => setStep(ORDER[Math.max(0, ORDER.indexOf(step) - 1)]);
+  const back = () => setStep(step === 'usual' ? usualFrom : ORDER[Math.max(0, ORDER.indexOf(step) - 1)]);
 
   const save = async () => {
     if (!surface.current) return;
@@ -161,7 +210,7 @@ export function Home() {
   };
 
   /** Plain sentences on why the wallpaper looks the way it does. */
-  const how = useMemo(() => explainTaps(saved.checkins, day), [saved.checkins, day]);
+  const how = useMemo(() => explainTaps(saved.checkins, day, saved.home), [saved.checkins, day, saved.home]);
 
   const forget = () => {
     clearSaved();
@@ -268,30 +317,8 @@ export function Home() {
                 : 'One tap. It paints the centre of your wallpaper.'}
             </p>
             {returning && howWeKnow}
-            <ul className="st-moods">
-              {MOODS.map((m) => (
-                <li key={m.name}>
-                  <button
-                    type="button"
-                    aria-pressed={mood?.name === m.name}
-                    className={mood?.name === m.name ? 'is-on' : ''}
-                    onClick={() => setMood(m)}
-                  >
-                    <span className="st-swatch" style={{ background: `var(--mood-${m.name.toLowerCase()})` }} />
-                    {m.name}
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <button
-              className="btn btn--go st-go"
-              type="button"
-              disabled={!mood}
-              onClick={() => {
-                commitMood();
-                setStep(returning ? 'take' : 'sun');
-              }}
-            >
+            <MoodGrid value={mood?.name} onPick={setMood} />
+            <button className="btn btn--go st-go" type="button" disabled={!mood} onClick={commitMood}>
               {returning ? 'Update my wallpaper' : 'Next'}
             </button>
           </div>
@@ -409,6 +436,40 @@ export function Home() {
           </div>
         )}
 
+        {step === 'usual' && (
+          <div className="st-step">
+            <h1 className="st-q">
+              {!suggested ? 'What is your usual?' : current ? 'Has your usual changed?' : `Is ${suggested.mood} your usual?`}
+            </h1>
+            {/* Not an `st-hint`: those are hidden on short phones, and this is what it does. */}
+            <p className="st-result">
+              {suggested && current
+                ? `It is set to ${current}, but your last four weeks sit nearer ${suggested.mood}.`
+                : `${suggested ? 'It is the middle of your check-ins. ' : ''}When today is far from your usual, the painting tilts.`}
+            </p>
+            <MoodGrid value={usual} onPick={(m) => setUsual(m.name as MoodName)} />
+            <button
+              className="btn btn--go st-go"
+              type="button"
+              disabled={!usual}
+              onClick={() => answerUsual(trying)}
+            >
+              {usual ? `${usual} is my usual` : 'Choose one'}
+            </button>
+            {suggested ? (
+              <button type="button" className="linkish st-skip" onClick={() => answerUsual(saved.home)}>
+                {current ? `Keep ${current}` : 'Not now'}
+              </button>
+            ) : (
+              current && (
+                <button type="button" className="linkish st-skip" onClick={() => answerUsual(undefined)}>
+                  Don’t use a usual
+                </button>
+              )
+            )}
+          </div>
+        )}
+
         {step === 'take' && (
           <div className="st-step">
             <p className="st-eyebrow">Coming to iPhone</p>
@@ -432,6 +493,11 @@ export function Home() {
             <button type="button" className="linkish st-skip" onClick={() => setStep('card')}>
               Change style
             </button>
+            {saved.checkins.length > 1 && (
+              <button type="button" className="linkish st-skip" onClick={() => openUsual('take', null)}>
+                {current ? `Your usual is ${current}. Change it` : 'Set your usual'}
+              </button>
+            )}
             <button type="button" className="linkish st-skip" onClick={forget}>
               Clear my check-ins
             </button>

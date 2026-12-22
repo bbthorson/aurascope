@@ -11,6 +11,7 @@
  */
 
 import { CARDS, type CardId } from '@aurascope/brand';
+import type { Point } from '@aurascope/model';
 
 export type Checkin = {
   /** Local calendar day, `YYYY-MM-DD`. */
@@ -39,17 +40,27 @@ export function record(list: readonly Checkin[], day: string, angle: number): Ch
 
 const KEY = 'aurascope.checkins.v1';
 
-export type Saved = { checkins: Checkin[]; card: CardId };
+export type Saved = {
+  checkins: Checkin[];
+  card: CardId;
+  /** Their usual, only ever set by them. */
+  home?: Point;
+  /** The day we last asked about it, so the question stays rare. */
+  homeAsked?: string;
+};
 
 const EMPTY = (): Saved => ({ checkins: [], card: 'classical' });
 
 const isDay = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
+const isPoint = (p: unknown): p is Point =>
+  !!p && [(p as Point).v, (p as Point).a].every((n) => Number.isFinite(n) && Math.abs(n) <= 1);
+
 export function loadSaved(): Saved {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return EMPTY();
-    const parsed = JSON.parse(raw) as { checkins?: unknown; card?: unknown };
+    const parsed = JSON.parse(raw) as { [K in keyof Saved]?: unknown };
     const checkins = Array.isArray(parsed.checkins)
       ? parsed.checkins
           .filter(
@@ -59,7 +70,12 @@ export function loadSaved(): Saved {
           .slice(-MAX_CHECKINS)
       : [];
     const card = CARDS.find((c) => c.id === parsed.card)?.id ?? 'classical';
-    return { checkins, card };
+    return {
+      checkins,
+      card,
+      ...(isPoint(parsed.home) && { home: { v: parsed.home.v, a: parsed.home.a } }),
+      ...(isDay(parsed.homeAsked) && { homeAsked: parsed.homeAsked }),
+    };
   } catch {
     return EMPTY();
   }

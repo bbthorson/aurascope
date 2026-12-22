@@ -3,7 +3,7 @@
  * formula, needs a new METHOD_VERSION and an entry in docs/model.md.
  */
 
-export const METHOD_VERSION = '0.2';
+export const METHOD_VERSION = '0.3';
 
 /** A tap says which mood, not how strong, so every tap gets this strength. Our choice. */
 export const TAP_STRENGTH = 0.85;
@@ -26,6 +26,8 @@ export const HOME_MIN_SPAN_DAYS = 21;
 /** How recent, and how far away, taps must be to ask whether home has moved. Our choice. */
 export const HOME_REVIEW_DAYS = 28;
 export const HOME_REVIEW_DISTANCE = 0.5;
+/** Closer to neutral than this, a middle is not a mood, just answers cancelling out. Our choice. */
+export const HOME_MIN_STRENGTH = 0.35;
 
 /** Days with data in a signal's reference period. Our choice. */
 export const REFERENCE_DAYS = 28;
