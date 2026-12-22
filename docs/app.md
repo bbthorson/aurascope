@@ -4,9 +4,9 @@
 mood app that reads how you are from signals already on your phone, explains
 its reasoning, and changes small things around you. It does all of this
 through surfaces you already glance at, never through notifications. The web
-app becomes its companion (landing page, feed server, network reading).
+app is its companion, and what works today.
 
-This builds on [`value-prop.md`](value-prop.md): stated, user-controlled signals
+This builds on [`value-prop.md`](archive/value-prop.md): stated, user-controlled signals
 instead of the ones platforms infer privately and use against you.
 
 ## Positioning
@@ -32,7 +32,7 @@ the product.
 - **Care about what you consume, not how long.** Suggestions, never scolding.
 
 **Long game:** your mood can count. Opt in, and your declared state helps steer
-your feeds and the network ([`value-prop.md`](value-prop.md)).
+your feeds and the network ([`value-prop.md`](archive/value-prop.md)).
 
 ## The reading: three horizons
 
@@ -86,24 +86,20 @@ meaningless to a bystander.
 
 | Part | Means |
 |---|---|
-| **The centre** | You, now. Its colour is the current mood. Its **size is reactivity**: with little history every small change swings the reading, so a new user has a big centre; it settles small as history builds. |
-| **The field** | Your history. **Distance from the centre is time**: recent days paint close in, older days further out, the oldest thinner and paler. The field grows outward as history accumulates. |
-| **Tilt** | A **mood shift** tips the whole disc into an ellipse, as if seeing a 3D field at an angle, and **churns** the paint: strokes from other days land out of place, so colours mix across the field and into the centre. Aligning settles it again. |
+| **The centre** | You, now: the last thing you said. It fades the longer ago that was. |
+| **The field** | Your history. **Distance from the centre is time**: today at the centre, thirteen weeks ago at the edge of the screen. It grows outward as history builds, and what is not known stays bare. |
+| **Roughness** | How much a week moved around, shown in that week only. |
+| **Thinness** | How unsure we are. A stretch without check-ins is a thin ring. |
+| **Tilt** | How far now is from the usual you set. It presses the whole painting flat, as if seen at an angle. |
 
 There are no discrete rings. Consistency shows as an even colour across the
-outside; a changeable stretch shows as mixed or banded colour exactly where in
-time it happened.
-
-**The ideal is a small, solid centre and an even outside.** Small means a settled
-baseline; solid means nothing has recently shifted. A big centre means new or
-reactive; a centre flecked with other colours means something has moved, which
-is the cue to align.
+outside; a changeable stretch shows as mixed colour exactly where in time it
+happened. Neither is better: the painting describes and does not judge.
 
 ### The mood palette
 
 Built on the **circumplex model of affect** (Russell, 1980): two axes, energy and
-pleasantness, which the app already models as `arousal` and `valence`
-(`src/shared/aura/need.ts`). Where a mood sits on the wheel picks the pigment;
+pleasantness. Where a mood sits on the wheel picks the pigment;
 how far it is from the centre sets the strength, so a mild mood is mostly bare
 canvas and a strong one is full pigment.
 
@@ -166,19 +162,30 @@ The **cards** in aura.scope.cards are the background styles. A reading is data
 (a history of moods, how you are now, how far you have drifted); a card is how
 that reading is drawn, chosen the way someone would choose a watch face.
 
-**Every card encodes the same things**: the centre is you now, sized by
-reactivity; the field is your history, read outward; a shift tilts and churns
-it. Changing card never changes what the painting says, only its medium.
+**Every card encodes the same things**: the centre is you now; the field is your
+history, read outward to the edge of the screen; a rough week looks rough; thin
+paint means we are unsure and bare ground means we do not know. Changing card
+never changes what the painting says, only its medium.
 
 | Card | Medium | Code |
 |---|---|---|
 | **Classical** | Oil: radial strokes laid on with a knife, on primed canvas | `paintOrb` in `packages/brand/src/orb.ts` |
-| **Ambient wave** | Light: soft, undulating bands layered from the outside in | `paintWaves` in `packages/brand/src/waves.ts` |
+| **Ambient wave** | Light: soft, undulating bands spreading out from the centre | `paintWaves` in `packages/brand/src/waves.ts` |
+| **Watercolour** | Washes of pigment on rough paper | `paintWatercolour` in `packages/brand/src/watercolour.ts` |
 
-Cards are registered in `packages/brand/src/cards.ts`; each takes the same
-options and shares `prepareCanvas()` for size, stock, palette and seeding. A new
-card is one painter and one line in the registry. Candidates: watercolour,
-halftone print (the original paper identity), ink, stained glass.
+Cards are registered in `packages/brand/src/cards.ts`. Each is given a `Painting`
+from `@aurascope/model` ([model.md](model.md)) and nothing else, and they share
+one layout, `packages/brand/src/field.ts`: **a phone is not square, so the
+painting is not a disc.** The centre is round, and the rings take on the screen's
+shape as they grow. The preview has the shape of the wallpaper it saves.
+
+A new card is one painter, one line in the registry and one line in
+`cards.test.ts`, which measures the paint of every card against the simulated
+lives. `npm run styles` shows all of them side by side. Candidates: halftone print
+(the look of the earlier paper version), ink, stained glass, a gilded Renaissance panel.
+
+A birth chart, if given, is a thin wash behind the first check-in. It is a starting
+palette, not a mood, so it never enters the model and real days replace it.
 
 The front page asks for a card after it explains the painting, and the saved
 wallpaper is painted in it.
@@ -224,7 +231,7 @@ say is published, never what the model inferred and never health numbers.
 - **This season** stays private by default; it is the closest thing to a
   personality profile.
 
-This reopens the rule in [`aura-schema.md`](aura-schema.md) that estimated
+This reopens the rule in [`aura-schema.md`](archive/aura-schema.md) that estimated
 affect never leaves the device. Inference still never does. Declared states
 would. That change needs its own write-up before any lexicon work: what the
 record holds, how coarse it is, how it decays, and that every update is public
@@ -282,7 +289,7 @@ idea first, then makes it the visitor's own.
 1. **The idea.** An orb and one sentence: a wallpaper that shows how your days
    are going. A toggle flips between *steady days* (one calm colour) and *busy
    days* (colours layered at different depths), both painted by the same model
-   the app runs (`docs/model.md`, `src/shared/aura/simulate.ts`).
+   the app runs ([model.md](model.md), `packages/model/src/simulate.ts`).
 2. **How are you right now?** One tap, painted as the centre of a new wallpaper.
    A new person gets a big, soft centre, because nothing is known yet. The tap
    is kept on the device, once a day (a second tap the same day replaces the
@@ -292,42 +299,37 @@ idea first, then makes it the visitor's own.
    paint over the chart.
 4. **Choose a style,** the card the wallpaper is painted in.
 5. **Take it with you:** what the app will do, saving the painting as a phone
-   wallpaper today, and secondary links to the Bluesky pages. A waiting list for
+   wallpaper today. A waiting list for
    the iPhone app is built but held back until there is a privacy page (it is
    in commit `334bd0a`).
 
 **How we know.** A one-tap panel on the last screen, and on a returning visit,
-says in plain sentences why the wallpaper looks as it does: the middle is
-today's answer, the outer paint is the weeks behind it, it tips because today
-sits away from your usual, the colours scatter because answers have jumped
-about (`src/client/lib/explain.ts`). It uses the same functions that paint the
-picture, so what is said cannot drift from what is drawn, and it ends by
-saying it only repeats what you told it and is never a diagnosis.
+says in plain sentences why the wallpaper looks as it does
+(`packages/model/src/explain.ts`). It reads the same numbers the picture is painted
+from, so what is said cannot drift from what is drawn, and it ends by saying it only
+repeats what you told it and is never a diagnosis.
 
-**Coming back.** A returning visitor skips straight to "How are you today?"
-and sees the wallpaper their check-ins have built: the centre is today, the
-field is the weeks behind it, tilt is how far today sits from their usual, and
-churn is how much their answers jump between visits
-(`src/shared/aura/checkins.ts`). A gap in visits is not a mood: the earlier
-colour carries across it. "Clear my check-ins" wipes it all.
+**Coming back.** A returning visitor skips straight to "How are you today?" and sees
+the wallpaper their check-ins have built. After 14 check-ins over three weeks, the
+page asks whether the middle of them is their usual. It asks again only if the last
+four weeks have moved, and never more than once in four weeks. "Clear my check-ins" wipes it all.
 
 There is no verdict. The page never tells someone they are off-centre or out of
 alignment; the wallpaper's own shape is the message. Signs map onto the mood
-wheel by element (`src/shared/aura/sign-palette.ts`); it is a starting palette,
+wheel by element (`src/client/lib/sign-palette.ts`); it is a starting palette,
 not an astrological standard. Nothing typed is stored; only the place name leaves
 the page.
 
 ## What it means for this repo
 
 - **A native app** alongside the web app, for example `apps/mobile`. React Native
-  with Expo would reuse the team's React and `src/shared/aura`; widgets and the
-  wallpaper need some native code either way.
+  with Expo could reuse `@aurascope/model` as it is; widgets and the wallpaper need
+  some native code either way.
 - **Brand tokens move to a format both can read.** Today they live only in CSS
   (`packages/brand/src/css/tokens.css`). A JSON or TS source would generate the
   CSS and the native theme, and the drift tests would cover both.
-- **The web app's role** becomes the landing page, the public reading from posts,
-  the feed server and the network reading.
-- **The home page** becomes the landing page for the app, so it waits on this.
+- **A social side may return.** The earlier Bluesky reader is in the
+  [archive](archive/README.md); its sign-in still runs.
 
 ## Open questions
 

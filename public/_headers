@@ -1,0 +1,11 @@
+# Sent with everything Cloudflare serves from this folder. The page is served
+# without running the worker, so its security policy has to live here.
+#
+# The policy lists what the page really loads: itself, Google Fonts, and the
+# birthplace lookup (src/client/lib/places.ts). Anything else is blocked, so a new
+# outside service has to be added here on purpose.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; manifest-src 'self'; connect-src 'self' https://geocoding-api.open-meteo.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=()

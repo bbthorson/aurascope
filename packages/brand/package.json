@@ -3,18 +3,19 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Aurascope's visual identity: stock, inks, type and the paper primitives. Importable by any surface — the app, a marketing site, a docs page.",
+  "description": "Aurascope's look, and the cards (background styles) that paint an aura.",
   "exports": {
     ".": "./src/index.ts",
     "./css": "./src/css/index.css",
     "./css/tokens.css": "./src/css/tokens.css",
-    "./css/paper.css": "./src/css/paper.css",
+    "./css/base.css": "./src/css/base.css",
     "./css/fonts.css": "./src/css/fonts.css",
-    "./deckle": "./src/deckle.ts",
-    "./halftone": "./src/halftone.ts",
-    "./aura": "./src/aura.ts",
     "./orb": "./src/orb.ts",
-    "./cards": "./src/cards.ts"
+    "./cards": "./src/cards.ts",
+    "./watercolour": "./src/watercolour.ts"
   },
-  "files": ["src"]
+  "files": ["src"],
+  "dependencies": {
+    "@aurascope/model": "*"
+  }
 }

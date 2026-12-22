@@ -8,44 +8,23 @@
   "assets": {
     "directory": "./dist/client",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    // Without this, a browser visiting one of these gets the front page instead of
+    // the worker, so nobody coming back from Bluesky could finish signing in.
+    "run_worker_first": ["/auth/*", "/healthz"]
   },
 
   "observability": { "enabled": true },
 
-  // The domain is not decoration here: SERVICE_DID is did:web:aura.scope.cards,
-  // which resolves via https://aura.scope.cards/.well-known/did.json. Deploying
-  // to a workers.dev subdomain leaves the feed generator unresolvable and the
-  // OAuth client metadata pointing at the wrong origin. Uncomment once the zone
-  // is on the account.
+  // Sign-in is tied to this domain: on a workers.dev subdomain the OAuth client
+  // metadata points at the wrong origin. Uncomment once the zone is on the account.
   // "routes": [
   //   { "pattern": "aura.scope.cards", "custom_domain": true }
   // ],
 
   "vars": {
-    // did:web derived from the domain, so the feed generator needs no PLC record
-    "SERVICE_DID": "did:web:aura.scope.cards",
     "PUBLIC_URL": "https://aura.scope.cards"
   },
-
-  // Rate limiting for /api/reading, which runs classification work for
-  // unauthenticated callers. KV rather than memory because the old in-memory
-  // limiter did not survive isolate recycling, which made it decorative.
-  //
-  // Entries are keyed by a hash of the caller's IP and expire in 60s. NOTHING
-  // here is keyed by a handle or a DID: the reading is a pure function of public
-  // data and there is no user store to add one to.
-  //
-  // No preview_id: `wrangler dev` simulates KV locally by default, and only
-  // `--remote` would need one. A fork on another account needs its own
-  // namespace — `wrangler kv namespace create RATE_LIMIT` — since the id below
-  // is a resource in this one.
-  "kv_namespaces": [
-    {
-      "binding": "RATE_LIMIT",
-      "id": "6727ce5dbe844586a3f17757d70267c4"
-    }
-  ],
 
   // Sealed OAuth sessions for @bbthorson/atproto-cf-auth (table `bsky_auth`,
   // created on first use). The id is pinned rather than left for wrangler to
@@ -61,9 +40,4 @@
       "database_id": "557571ed-e4c7-4bf1-ae5e-d93bec8ec8ac"
     }
   ]
-
-  // Added as each lands, not before:
-  //   (more D1)      — feed generator post index, settled counts
-  //   queues         — Jetstream ingest, batched into D1
-  //   triggers.crons — the 06:00 settling run
 }

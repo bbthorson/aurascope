@@ -1,225 +1,318 @@
-# The model
+# How Aurascope tracks mood
 
-**Status: draft.** The maths behind the wallpaper: what is measured, how it
-becomes a position in a 3D space, and how that position is drawn. Builds on
-[`app.md`](app.md) (what the wallpaper shows) and extends
-[`phenotyping.md`](phenotyping.md) (how deep to go).
+**Method version 0.3, draft.** This is written to be published: anyone should be
+able to read it, check it, and disagree with it.
 
-**Citations are from memory and unverified.** Each is marked `[verify]` and
-must be checked before this doc is relied on or any claim ships.
+It is **built on published findings, but it is not a validated instrument.** The
+parts have research behind them. This combination has not been tested. It is not
+medical, it does not diagnose, and it never predicts illness.
 
-## The idea
+The method is implemented in [`packages/model`](../packages/model). The front page
+paints from it: see [What the app does today](#what-the-app-does-today).
 
-Aurascope keeps a position in a 3D space of colour. The position is how a
-person is probably being affected right now, and it drifts as their days do,
-like the orientation of a gyroscope. The wallpaper is a 2D view of that space.
+Each rule carries one of three labels:
 
-- A steady, settled stretch gives one uniform colour.
-- A chaotic stretch gives several colours at different depths and strengths.
-  The wallpaper is the reminder to decompress. No notification does that job.
+- **Research**: a published finding supports it. See [Evidence](#evidence).
+- **Our choice**: a design decision. Someone else could reasonably choose differently.
+- **Untested**: a number or claim we have not checked, and need to.
 
-The wallpaper is the only guidance. It does not score, scold or diagnose.
+## In short
 
-## What the three axes are
+1. You say how you are, with one tap. **What you say is the truth for that day.**
+2. Between taps, the colour holds and the paint fades, because we become less sure.
+3. Signals such as sleep and heart rate never decide your mood. They only affect
+   how rough and how faint the paint is.
+4. The painting shows it: distance from the centre is time, colour is how you
+   were, roughness is how much you moved around.
 
-The axes are **timescales**: short, medium and long. Each one is a single signed
-number, how strained or how rested the person is compared with **their own**
-long-run baseline.
+## The model
 
-| Axis | Window | Moves with | Signal families |
-|---|---|---|---|
-| **Short** | hours to a day | autonomic state | HRV (RMSSD) and resting heart rate against your own morning norm; last night's sleep; today's calendar; recent consumption |
-| **Medium** | about a week | rhythm and load | sleep debt and regularity; activity trend; calendar density; the week's consumption and posting hours |
-| **Long** | about three months | your baseline | slow drift in resting heart rate, HRV and sleep; seasonal pattern |
+### 1. A mood is a point on a wheel
 
-Timescale is the structure the field already uses:
+A mood has two parts: how **pleasant** it is (`v`, −1 to 1) and how **energetic**
+it is (`a`, −1 to 1). *(Research: the circumplex model.)*
 
-- HRV as a marker of regulation and stress: Thayer & Lane on neurovisceral
-  integration `[verify]`; Kim et al. 2018 on HRV and stress `[verify]`.
-- Sleep regularity as a predictor in its own right: Phillips et al. 2017
-  `[verify]`; Monk's Social Rhythm Metric `[verify]`.
-- Diurnal and seasonal affect rhythms: Golder & Macy 2011 (already cited in
-  `phenotyping.md`).
-- Instability as its own quantity, usually the root mean square of successive
-  differences (RMSSD): Jahng et al. 2008 `[verify]`.
-
-### What the signals can and cannot say
-
-Sleep, HRV, heart rate and activity track **arousal and recovery** reasonably
-well. They predict **valence** (pleasant versus unpleasant) poorly, and the
-passive-sensing literature is cautious about effect sizes and about how far
-results generalise between people `[verify]`. So:
-
-- The model claims **strain and rest**, never "joyful" or "upset".
-- Valence enters only from what the person tells us (see Calibration).
-- The eight-mood wheel in `app.md` is therefore a **display palette**, not a
-  detected state, until calibration says otherwise. This needs a decision
-  (Open question 1).
-
-## The maths
-
-### 1. Each signal against its own baseline
-
-For each signal `x` (log-transformed where skewed, such as HRV), a robust
-z-score against the person's own trailing 90 days:
+A tap picks one of eight moods around the wheel, from Content at 0° through
+Energised at 90°, Upset at 180° and Tired at 270°. It is stored as a point:
 
 ```
-z = (x − median₉₀) / (1.4826 · MAD₉₀)
+c = strength · (cos angle, sin angle)
 ```
 
-Median and MAD, so one bad night does not move the baseline. The sign is
-oriented so that **positive means more strained** (higher resting heart rate,
-lower HRV, less sleep, a fuller calendar).
+A tap has no strength of its own yet, so all taps use 0.85. *(Our choice.)*
 
-### 2. One number per timescale
+All the arithmetic below is done on points, not angles. Averaging angles goes
+wrong when moods sit on opposite sides of the wheel.
 
-For timescale `k` (short, medium, long), the axis value is a weighted mean of
-the oriented z-scores of the signals in its window:
+### 2. You have a home base
+
+People differ in the state they tend to return to. *(Research: Kuppens 2010.)*
+We call that point your **home base**, `h`.
+
+- **You set it.** After 14 taps over at least three weeks we suggest one, the middle
+  of your own check-ins, and you accept or change it. *(Our choice.)*
+- **We suggest nothing when your answers point every way.** Their middle is then close
+  to neutral, which is answers cancelling out, not a mood. The cut-off is a strength of
+  0.35. *(Our choice.)*
+- **It never moves on its own.** If your last four weeks sit somewhere clearly
+  different, the app may ask whether your usual has changed. *(Our choice.)*
+
+The second rule matters. If "usual" silently follows you, months of strain
+slowly become the new normal and disappear from the picture.
+
+The home base is used for one thing, the painting's tilt. It never changes a colour.
+
+### 3. Between taps, the colour holds
+
+On a day without a tap, the mood `m` is still the last thing you told us. The colour
+stays and the paint fades (section 4). *(Our choice.)*
+
+The research suggests a different rule: moods are pulled back towards home, so the
+colour should drift there. We tried that first, in version 0.1. It is only right
+while the home base is right. In simulation, someone low for six months who tapped
+once a week was painted closer to their old usual on more than half of days. The
+painting said they were recovering when they had said no such thing.
+
+Holding has a cost too: one bad day followed by silence stays on the painting until
+the next tap, getting fainter.
+
+### 4. We say how sure we are
+
+Confidence `q` is 1 on the day of a tap and halves every `C` days after it.
 
 ```
-a_k = Σ wᵢ · zᵢ over window k      (fixed, published weights)
+q = 0.5^(Δ / C)
 ```
 
-The weights are fixed and public, not learned per person, so the reasoning can
-be printed on a card. The point is **a = (a_short, a_medium, a_long)**.
+*(Our choice; `C` starts at 7 days, untested.)*
 
-### 3. Level and disagreement
+Low confidence is drawn as thin paint with bare canvas showing. A gap means "we
+don't know", never "you were fine" and never "something is wrong". Absence never
+triggers a message.
 
-Split `a` along the diagonal `(1,1,1)/√3`:
+### 5. Unsettledness is measured by jumps
 
-- **Level** `L = a · (1,1,1)/√3`: how strained or rested overall. It sets the
-  hue and strength.
-- **Disagreement** `D = |a − L·(1,1,1)/√3|`: how far the timescales differ
-  from each other. A tired day inside a steady month has high `D`. It sets the
-  tilt.
+For each week, take pairs of taps in a row that are at most three days apart, and
+measure how far the mood jumped:
 
-This is the gyroscope: the vector's direction relative to the diagonal. A
-person whose three scales agree sits on the diagonal and is drawn flat.
+```
+u = √ mean( |cᵢ − cᵢ₋₁|² / Δᵢ ) / 2
+```
 
-### 4. Instability
+Using the jump between one check-in and the next is **research** (Jahng 2008),
+because it captures both how far moods move and in what order. That paper also
+gives versions that correct for uneven gaps. Ours is a simple stand-in until we
+have implemented theirs. *(Untested.)*
 
-For each window, `I_k` is the RMSSD of the axis value sampled across that
-window: how much it jumps around, not where it sits. It sets how much the paint
-churns and how many colours land out of place.
+- **Each week gets its own value,** so one bad day roughens one part of the
+  painting, not all of it.
+- A week needs at least three pairs. With fewer, its roughness is unknown, and it
+  is drawn faint rather than smooth.
 
-### 5. Uncertainty
+**What this does not mean.** Across 15 studies, measures like this added little to
+predicting wellbeing beyond people's average mood and its variance (Dejonckheere
+2019). So the painting may *show* an unsettled stretch. It must not say that being
+unsettled is bad for you.
 
-`U` falls with the amount and recency of data in each window (a long baseline
-needs weeks to mean anything). It sets the size of the centre: a new person
-gets a big, soft one, which is honest. Absence raises `U` and does nothing else
-(`phenotyping.md`, rail 7).
+### 6. Signals add texture, never colour
 
-## What the wallpaper shows
+Each signal is compared with your own reference period, using the median and the
+median absolute deviation so one odd night doesn't distort it:
 
-| Quantity | Drawn as |
+```
+z = (x − median) / (1.4826 · MAD)      limited to ±4, positive = more strained
+```
+
+The day's **strain** is the weighted mean of its signals. *(Method and weights: our
+choice.)*
+
+| Signal | Counts as strain when | Weight |
+|---|---|---|
+| Heart-rate variability (log) | lower than your usual | 1 |
+| Resting heart rate | higher | 1 |
+| Sleep | shorter | 1 |
+| Calendar | fuller | 0.5 |
+| Bluesky feed | tenser | 0 until the scorer is replaced |
+
+The reference period is your first 28 days with data. Like the home base, it is
+replaced only when you agree to it, for example after a change in fitness.
+*(Our choice.)*
+
+Strain does exactly three things:
+
+1. **Roughness.** Jumps in strain are measured the same way as jumps in mood. Up to
+   1.5 counts as ordinary and 3 as fully rough. A week takes whichever is rougher,
+   taps or strain. *(Untested: 1.5 is where 99 in 100 steady simulated weeks fall.)*
+2. **Faintness.** On a day with no tap and strain more than 2 away from usual,
+   confidence is halved. Something may have changed, and we don't know what.
+3. **A question.** When strain and your last tap point different ways, the widget
+   may show "still feeling calm?". It is never a notification.
+
+**Why not let signals set the mood?** Phone and wearable data *can* carry
+information about mood: a study of 943 clinic outpatients found it reasonably
+predictive, more so when personalised (Sükei 2021). But that study used location
+and app use, which we don't collect, and a trained model whose reasoning could not
+be given in one sentence. And you know how you feel better than we do.
+
+## What the painting shows
+
+| Part of the painting | Meaning |
 |---|---|
-| Level `L` | hue (cool, rested → warm, strained) and strength |
-| Disagreement `D` | tilt of the disc, and colours at different depths |
-| Instability `I` | churn: strokes landing out of place |
-| Uncertainty `U` | size of the centre |
-| Time | distance from the centre, as in `app.md`: short is the centre, medium and long read outward |
+| Distance from the centre | Time: now at the centre, about three months ago at the edge |
+| Colour | The mood `m` for that day: what you said, or the last thing you said |
+| Strength of colour | How far the mood is from neutral |
+| Roughness | How unsettled that week was |
+| Thin paint, bare canvas | How unsure we are |
+| Tilt | How far now is from your home base, settling as confidence fades |
 
-**Uniform does not mean good.** A steadily depleted person is uniform too. The
-hue carries direction, so a steady, strained person sees a steady warm field.
-Uniform and cool is the settled case. The writing around the wallpaper must
-never say "uniform is good" on its own.
+- **Colour is your actual mood, not a comparison with your usual.** A long low
+  stretch stays blue for as long as it lasts.
+- **History we don't have is left bare.** Nothing is repeated to fill the edge.
+- **Even does not mean good.** A steady low stretch is even too.
+- **The centre stays large enough to read,** however long the history.
+- **It is private at a glance.** Someone else sees a painting, not a reading.
+
+## Rules that don't bend
+
+1. **What you say wins.** Nothing we infer ever overrides it.
+2. **You are only compared with yourself.** There are no norms or percentiles.
+3. **One sentence or it doesn't ship.** Every change in the painting can be
+   explained plainly: what changed, and compared with what.
+4. **Nothing inferred leaves the device.** Neither do check-ins, unless you choose
+   to share one.
+5. **No streaks, scores, alarms or notifications.**
 
 ## Inputs, and where they come from
 
-| Source | Used for | Where it runs |
+| Input | Web app | Native app |
 |---|---|---|
-| Apple Health / Health Connect | sleep, HRV, resting heart rate, activity | on the phone |
-| Calendar | load | on the phone |
-| The signed-in user's own atproto account | consumption (what was in the timeline and what they engaged with); posting hours from timestamps | on the phone |
+| Your taps | Yes | Yes |
+| Moods you already log in Apple Health (State of Mind) | No | iPhone |
+| Sleep, heart rate, heart-rate variability | Not on the device | Apple Health, Health Connect |
+| Calendar | Not on the device | Yes, with permission |
+| Your Bluesky account | Not yet | Not yet |
+| Updating the wallpaper | Saving an image by hand | Android directly; iPhone through a Shortcuts automation |
 
-- **Wearables come through the health store**, not through direct vendor
-  integrations. Whoop, Oura and most Garmin and Fitbit devices write there. The
-  vendors' own scores (Recovery, Readiness) are not used: they are black
-  boxes, and a score we cannot explain on a card does not ship.
-- **Only atproto.** Social input is the signed-in user's **own** account, read
-  from their repo and timeline. Never other people's accounts. That is the
-  consent boundary.
-- **Consumption, not authorship.** Timestamps and engagement count. The text of
-  what the person writes is not analysed (`phenotyping.md`: understand the
-  request deeply, not the person).
-- **How consumption is read today** (`src/shared/aura/consumption.ts`, page
-  `/week`). The signed-in person's follows are read from the public appview, and
-  their recent posts are scored in the browser by the existing keyword
-  classifier: a post is tense to the extent its planet offers something loud and
-  heavy (`supply-demand.ts`). A day's tension is the mean of its scored posts,
-  and a day with fewer than four is dropped, never scored as zero. Until there
-  are 90 days to lean on, "usual" is the median of the other days in the window.
-  The page needs a sign-in so the account read is provably the person's own.
-  It is a rough keyword reading, and the page says so.
-- **Likes are not views.** The record shows what was engaged with, not what
-  scrolled past. Exposure is an estimate and the card says so.
-- **Nothing inferred leaves the phone.** Inference stays on-device; only what
-  the person chooses to declare is ever published (`app.md`, "Sharing with the
-  network").
+**Automatic health data needs a native app.** Health Connect is an on-device store
+available only on Android ([FAQ][hc-faq]). Apple Health is read through HealthKit,
+which an app has to be [set up for in Xcode][hk], and we found no web route to it.
 
-## Calibration: the one-tap check
+There is a web route through the cloud: Google's [comparison guide][hc-compare]
+points web apps to the Google Health API. We don't plan to use it, because health
+data would then pass through servers, which breaks rule 4.
 
-The question "how are you, right now?" does two jobs. It paints the front page,
-and in the app it **labels** how this person's signals relate to how they say
-they feel. It is the only way to check the model works for them, and the only
-honest source of valence.
+So the web app runs the whole model on taps alone. The native app adds signals.
+Both must run the same code, so the same history always gives the same painting.
 
-Ask rarely and at no fixed time, and never make it a streak. Use it to compute
-a **within-person** agreement between `L` and the answers. When agreement is
-poor, the app says so and softens its claims, instead of painting confidently.
+- **Apple's State of Mind** records how pleasant a feeling was, from −1 to 1, with
+  labels ([WWDC24][som]). It has no energy value, so importing it needs a rule for
+  placing it on the wheel. *(Open question 3.)*
+- **Vendor scores** (Recovery, Readiness) are not used. We can't explain them.
+- **Never collected:** location, contacts, audio, keystrokes, screen state, or the
+  meaning of what you write.
 
-## Limits
+### Bluesky
 
-- **Baselines take weeks.** The first fortnight is mostly noise, and the
-  wallpaper must look uncertain, not wrong.
-- **No medical claims.** This is a noisy estimate of strain, not a diagnosis. It
-  must never read as one, and it never predicts illness (`phenotyping.md`).
-- **Effect sizes are small and vary by person.** The model is a personal
-  baseline estimator, not a mood detector.
-- **Explicability is a hard constraint.** Each move of the wallpaper must be
-  explainable in one sentence on a card: which signal, against what baseline,
-  at which timescale.
+Only your own signed-in account, read on your device. What the accounts you follow
+posted is what your feed *offered*, not what you saw.
 
-## Reconciling with `phenotyping.md`
+It is **not read today.** The scorer the app used to have matched keywords inside
+other words ("party" counted as "art"), so it needs replacing first.
 
-`phenotyping.md` has a rail, "no device sensors", written before the native
-app. `app.md` reads HealthKit. The reconciliation proposed here:
+When it returns, it should request only the access it needs. Ordinary AT Protocol
+records are public, so moods are not written to them, and we are not publishing a
+mood record format.
 
-- **Allowed:** physiology from the health store (sleep, HRV, heart rate,
-  activity) and calendar load.
-- **Still out:** location, motion beyond what the health store aggregates,
-  screen state, contacts, audio, keystrokes, and the text of what someone
-  writes.
-- **Kept:** explicability, absence never triggers outreach, and nothing
-  inferred leaves the device.
+## Evidence
 
-If this is accepted, `phenotyping.md` rail 6 is rewritten to match.
+Checked on PubMed, **from the abstracts only**. The full papers still need reading
+before this is published.
+
+| Finding | Used for | Limits | Source |
+|---|---|---|---|
+| Feelings vary around a personal home base and are pulled back to it | Section 2, and the rule we rejected in section 3 | Frequent check-ins, not one a day | Kuppens et al. 2010, [doi][kuppens] |
+| Jumps between successive check-ins capture instability better than overall variance | Section 5 | Shown with clinical groups | Jahng et al. 2008, [doi][jahng] |
+| Such measures add little to predicting wellbeing | What we don't claim | | Dejonckheere et al. 2019, [doi][dejonckheere] |
+| Heart-rate variability changes under stress | Section 6 | A sign of stress, not of pleasant or unpleasant mood | Kim et al. 2018, [doi][kim] |
+| Heart, attention and emotion regulation are linked | Background to section 6 | A theoretical model | Thayer & Lane 2000, [doi][thayer] |
+| Losing sleep lowers positive mood and raises anxiety (154 studies) | Section 6 | Mostly shown by experiments that cut sleep; results for negative mood were mixed | Palmer et al. 2024, [doi][palmer] |
+| Mood varies with time of day and season | Open question 4 | Judged from the wording of tweets | Golder & Macy 2011, [doi][golder] |
+| Phone and wearable data can predict mood | Why signals stay secondary | Outpatients; used location and app use | Sükei et al. 2021, [doi][sukei] |
+| People complete about 79% of check-ins in studies | Whether tapping is realistic | Studies averaged 7 days; payment helped | Wrzus & Neubauer 2023, [doi][wrzus] |
+
+**Still to check:** Russell 1980 for the mood wheel, which is not covered by the
+searches above.
+
+Sleep regularity (Phillips et al. 2017, [doi][phillips]) was in the earlier draft.
+It is left out because the study linked it to grades and body clock timing, not
+mood.
+
+## What the app does today
+
+Every wallpaper on the front page is painted from this method, in all three cards,
+and "How we know" explains it from the same numbers. It asks about your usual when there
+is one to suggest, at most once every four weeks, and you can set, change or remove it
+yourself. Still missing:
+
+- **Signals** are not connected. Only taps are read.
+- **Bluesky** is not read at all.
 
 ## Validation plan
 
-1. **Simulate first.** A generator of synthetic "calm week", "chaotic week" and
-   "depleted but steady month" signals, to tune the mapping to the picture
-   before any phone is involved.
-2. **Pilot with self-report.** Small group, calibration answers as ground truth,
-   within-person agreement as the measure.
-3. **Ask the outcome question** from `app.md`: did sleep improve, did the person
-   say they felt better. Not opens.
+**1. Simulated people.** These become tests. The method fails if any is wrong.
+
+| Life | Must look |
+|---|---|
+| New person, one tap | One clear centre, bare canvas around it |
+| Steady and content | Even, smooth |
+| Steady, then one bad day | Only the centre and its week change |
+| Unsettled month | Rough in that month only |
+| Low for six months, tapping daily or weekly | Blue throughout, **clearly different from steady and content** |
+| Two weeks with no taps | A faint band, not a mood |
+| Strained signals, calm taps | Calm colours, rougher texture |
+
+**2. Ourselves.** A few months of real taps, to test sections 3 and 4. Is
+the last tap a better guess at the next one than your usual is? If not, holding is the
+wrong rule. And does the last tap become a worse guess at the rate `C` says it does?
+
+**3. A small opt-in study.** The same test with other people, plus one question: is
+this a fair picture of your month? No claim that it works comes before this, and
+the results are published either way.
+
+## Changes to this method
+
+Any change to a formula, weight or constant gets a new version number and an entry
+here. Paintings record the version that made them.
+
+- **0.3**: no home base is suggested when check-ins point every way.
+- **0.2**: between taps the colour holds instead of easing towards the home base, and
+  the tilt fades with confidence.
+- **0.1**: first draft of the published method. Replaces the three-timescale draft.
 
 ## Open questions
 
-1. **Hue.** Keep the mood wheel as a display palette, or move to a plain
-   rested-to-strained scale? The wheel is richer and overclaims; the scale is
-   honest and plainer.
-2. **Fixed or learned weights.** Fixed weights are explainable. Per-person
-   learned weights may fit better. Is explicability worth the fit?
-3. **Does consumption get its own axis or fold into the timescales?** This doc
-   folds it in.
-4. **How many samples make a window trustworthy,** and what `U` looks like at
-   each point.
-5. **A fourth timescale.** Within-day rhythm (the hour of day) may carry signal
-   the three scales miss.
-6. **A better consumption score.** The keyword classifier is crude (it matches
-   words like "win" and "time"). An on-device model would score tone better,
-   at the cost of weight and a harder explanation on a card.
-7. **Whether direct Whoop or Oura integration is ever worth it** over the
-   health store.
+1. **How little tapping is enough?** Weekly taps keep the colours honest, but
+   roughness needs several taps close together, and suggesting a home base needs 14.
+2. **Should a tap have a strength?** It would say more, and cost a second gesture.
+3. **How should Apple's State of Mind map onto the wheel?** It has no energy value.
+4. **Does time of day matter?** Morning and evening taps may not be comparable.
+5. **Where is it published, and under what licence?** The plan is a public page and
+   an open-source package with the simulator.
+6. **Sensors and [`phenotyping.md`](archive/phenotyping.md).** That archived note rules out all
+   device sensors. This one allows sleep, heart data and calendar. If this is
+   accepted, that rule needs rewriting.
+
+[kuppens]: https://doi.org/10.1037/a0020962
+[jahng]: https://doi.org/10.1037/a0014173
+[dejonckheere]: https://doi.org/10.1038/s41562-019-0555-0
+[kim]: https://doi.org/10.30773/pi.2017.08.17
+[thayer]: https://doi.org/10.1016/s0165-0327(00)00338-4
+[palmer]: https://doi.org/10.1037/bul0000410
+[golder]: https://doi.org/10.1126/science.1202775
+[sukei]: https://doi.org/10.2196/24465
+[wrzus]: https://doi.org/10.1177/10731911211067538
+[phillips]: https://doi.org/10.1038/s41598-017-03171-4
+[hc-faq]: https://developer.android.com/guide/health-and-fitness/health-connect/frequently-asked-questions
+[hc-compare]: https://developer.android.com/health-and-fitness/health-connect/comparison-guide
+[hk]: https://developer.apple.com/documentation/xcode/configuring-healthkit-access
+[som]: https://developer.apple.com/videos/play/wwdc2024/10109/

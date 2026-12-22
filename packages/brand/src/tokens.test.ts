@@ -2,7 +2,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  AURA_TOKENS,
   INK_TOKENS,
   MATERIAL_TOKENS,
   MOOD_TOKENS,
@@ -42,14 +41,10 @@ const tokensCss = readFileSync(new URL('./css/tokens.css', import.meta.url), 'ut
 const day = block(tokensCss, ':root {');
 const nightPreferred = block(tokensCss, ":root:not([data-theme='light']) {");
 const nightStamped = block(tokensCss, ":root[data-theme='dark'] {");
-const canvasDay = block(tokensCss, '.surface-canvas {');
-const canvasNightPreferred = block(tokensCss, ":root:not([data-theme='light']) .surface-canvas {");
-const canvasNightStamped = block(tokensCss, ":root[data-theme='dark'] .surface-canvas {");
 
 const listed = new Set<string>([
   ...STOCK_TOKENS,
   ...INK_TOKENS,
-  ...AURA_TOKENS,
   ...MOOD_TOKENS,
   ...TYPE_TOKENS,
   ...TYPE_SCALE_TOKENS,
@@ -74,15 +69,6 @@ describe('brand tokens', () => {
 
   it('only redefines, at night, tokens the day stock already has', () => {
     const strays = [...nightPreferred.keys()].filter((name) => !day.has(name));
-    expect(strays).toEqual([]);
-  });
-
-  it('writes the canvas surface’s night identically both times', () => {
-    expect(Object.fromEntries(canvasNightStamped)).toEqual(Object.fromEntries(canvasNightPreferred));
-  });
-
-  it('only remaps tokens the brand already has on the canvas surface', () => {
-    const strays = [...canvasDay.keys(), ...canvasNightPreferred.keys()].filter((name) => !day.has(name));
     expect(strays).toEqual([]);
   });
 });

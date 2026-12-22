@@ -1,5 +1,5 @@
 /* The whole identity in one import. Order matters: tokens define the
-   custom properties the primitives consume. */
+   custom properties the controls consume. */
 @import './fonts.css';
 @import './tokens.css';
-@import './paper.css';
+@import './base.css';

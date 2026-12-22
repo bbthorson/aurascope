@@ -1,0 +1,12 @@
+{
+  "name": "@aurascope/model",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "How Aurascope tracks mood: check-ins and signals in, a painting's description out. Pure, no DOM, no network, no clock. The method is docs/model.md.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./simulate": "./src/simulate.ts"
+  },
+  "files": ["src"]
+}

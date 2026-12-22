@@ -2,12 +2,21 @@
    AURASCOPE — THE FRONT PAGE
    Paint your aura, one question at a time. Each step is exactly
    one screen: no scrolling, the orb filling whatever the question
-   leaves. On the canvas surface; values come from the brand, this
-   file only arranges them.
+   leaves. Values come from the brand; this file only arranges them.
 
    Phone-first: header, orb, panel stacked. From 900px the orb and
    the panel sit side by side.
    ============================================================ */
+
+/* The page gutter, declared once. */
+:root {
+  --gutter: 18px;
+}
+@media (min-width: 720px) {
+  :root {
+    --gutter: 24px;
+  }
+}
 
 .st {
   height: 100vh;
@@ -29,22 +38,6 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
-}
-
-/* Controls on this surface are pills, in sentence case. */
-.st .btn {
-  border-radius: var(--radius-full);
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: var(--text-base);
-  font-weight: 500;
-  padding-left: var(--space-5);
-  padding-right: var(--space-5);
-}
-.st .field {
-  width: 100%;
-  border-radius: var(--radius-full);
-  padding-left: var(--space-5);
 }
 
 /* ---------- header ---------- */
@@ -102,18 +95,23 @@
   min-height: 0;
 }
 .st-orb {
+  /* A phone's screen, whatever the space: `Orb` sets the aspect ratio. */
   position: absolute;
   inset: 0;
-  width: 100%;
+  margin: auto;
+  width: auto;
   height: 100%;
+  max-height: 680px;
   display: block;
+  border-radius: var(--space-4);
+  box-shadow: 0 0 0 1px var(--rule);
 }
 
 /* ---------- the panel ---------- */
 .st-panel {
   /* A long last screen scrolls inside itself, so the orb always keeps its share. */
-  max-height: 66vh;
-  max-height: 66dvh;
+  max-height: 54vh;
+  max-height: 54dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--space-4) var(--gutter);
@@ -287,7 +285,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
 }
 .st-cards button {
@@ -295,7 +293,9 @@
   display: grid;
   justify-items: center;
   gap: var(--space-1);
-  padding: var(--space-3) var(--space-2);
+  height: 100%;
+  align-content: start;
+  padding: var(--space-3) var(--space-1);
   font: inherit;
   color: var(--ink);
   background: var(--stock);
@@ -314,32 +314,17 @@
 .st-card__preview {
   display: block;
   width: 100%;
-  max-width: 120px;
-  aspect-ratio: 1;
+  max-width: 88px;
   border-radius: var(--space-3);
 }
 .st-card__name {
   font-family: var(--type-display);
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
+  line-height: 1.15;
 }
 .st-card__note {
   font-size: var(--text-sm);
   color: var(--ink-soft);
-}
-
-/* the explanation */
-.st-legend {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-3);
-  font-size: var(--text-base);
-  color: var(--ink-mid);
-}
-.st-legend b {
-  color: var(--ink);
-  font-weight: 600;
 }
 
 .st-actions {

@@ -8,40 +8,9 @@
  * viewer's stock automatically.
  */
 
-export const STOCK_TOKENS = [
-  '--stock',
-  '--stock-lit',
-  '--stock-deep',
-  '--stock-edge',
-  '--ground',
-  '--ground-deep',
-] as const;
+export const STOCK_TOKENS = ['--stock', '--stock-lit', '--stock-deep', '--ground'] as const;
 
-export const INK_TOKENS = [
-  '--ink',
-  '--ink-mid',
-  '--ink-soft',
-  '--ink-faint',
-  '--riso-blue',
-  '--riso-pink',
-  '--riso-blue-wash',
-  '--riso-pink-wash',
-] as const;
-
-/**
- * The aura's plates — one ink per planet, assigned by the app.
- *
- * Separate from INK_TOKENS because these are a *set*: the aura mark prints one
- * screen per plate and overprints them, so they are only ever used together and
- * only ever for that. Like the two riso inks, the colour is the meaning.
- */
-export const AURA_TOKENS = [
-  '--ink-flame',
-  '--ink-rose',
-  '--riso-blue',
-  '--ink-slate',
-  '--ink-ochre',
-] as const;
+export const INK_TOKENS = ['--ink', '--ink-mid', '--ink-soft', '--ink-faint', '--accent'] as const;
 
 /**
  * The mood palette: the circumplex of affect, one pigment every 45°, in
@@ -58,7 +27,7 @@ export const MOOD_TOKENS = [
   '--mood-calm',
 ] as const;
 
-export const TYPE_TOKENS = ['--type-display', '--type-body', '--type-spec'] as const;
+export const TYPE_TOKENS = ['--type-display', '--type-body'] as const;
 
 export const TYPE_SCALE_TOKENS = [
   '--text-2xs',
@@ -98,25 +67,14 @@ export const MATERIAL_TOKENS = [
   '--rule-strong',
   '--focus-ring',
   '--deboss',
-  '--relief',
-  '--grain-blend',
-  '--grain-alpha',
-  '--mottle-alpha',
-  '--contact-shadow',
-  '--ply',
   '--lift',
   '--radius-sm',
-  '--radius-md',
   '--radius-full',
-  '--max-width-sheet',
-  '--max-width-prose',
-  '--ink-density',
 ] as const;
 
 export type BrandToken =
   | (typeof STOCK_TOKENS)[number]
   | (typeof INK_TOKENS)[number]
-  | (typeof AURA_TOKENS)[number]
   | (typeof MOOD_TOKENS)[number]
   | (typeof TYPE_TOKENS)[number]
   | (typeof TYPE_SCALE_TOKENS)[number]
@@ -128,7 +86,7 @@ export function token(name: BrandToken, el: Element = document.documentElement):
   return getComputedStyle(el).getPropertyValue(name).trim();
 }
 
-/** Which stock is being rendered. Paper has no dark mode; it has a night stock. */
+/** Which canvas is being painted on. Night is its own ground, not an inversion of day. */
 export type Stock = 'day' | 'night';
 
 export function currentStock(): Stock {

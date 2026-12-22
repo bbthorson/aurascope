@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mix, moodAt, moodColor, nearestMood, pigmentName, parseHex, reactivity, scatter, SAMPLE_WEEKS, type RGB } from './orb';
+import { mix, moodAt, moodColor, nearestMood, pigmentName, parseHex, type RGB } from './orb';
 
 // Two-colour palette for arithmetic that is easy to check by hand.
 const RED: RGB = [255, 0, 0];
@@ -48,22 +48,9 @@ describe('moodAt', () => {
   });
 });
 
-describe('reactivity', () => {
-  it('starts large and settles small', () => {
-    expect(reactivity(0)).toBeGreaterThan(reactivity(30));
-    expect(reactivity(30)).toBeGreaterThan(reactivity(120));
-    expect(reactivity(10_000)).toBeCloseTo(0.06, 3);
-  });
-});
-
 it('parses short and long hex', () => {
   expect(parseHex('#fff')).toEqual([255, 255, 255]);
   expect(parseHex(' #4fa3c7 ')).toEqual([79, 163, 199]);
-});
-
-it('ships two sample histories of twelve weeks', () => {
-  expect(SAMPLE_WEEKS.variable).toHaveLength(12);
-  expect(SAMPLE_WEEKS.consistent).toHaveLength(12);
 });
 
 it('names the nearest pigment for any angle', () => {
@@ -80,19 +67,3 @@ it('names in-between colours as a mix', () => {
   expect(pigmentName(20)).toBe('sap green with cadmium yellow');
 });
 
-describe('scatter', () => {
-  const mood = { angle: 100, strength: 0.6 };
-  const noise = () => 1;
-
-  it('returns the mood unchanged with no churn', () => {
-    expect(scatter(mood, 0, noise)).toBe(mood);
-  });
-
-  it('moves colour and strength in proportion to churn, and stays in range', () => {
-    const a = scatter(mood, 0.3, noise);
-    const b = scatter(mood, 1, noise);
-    expect(b.angle - mood.angle).toBeGreaterThan(a.angle - mood.angle);
-    expect(scatter({ angle: 0, strength: 0.95 }, 1, noise).strength).toBeLessThanOrEqual(1);
-    expect(scatter({ angle: 0, strength: 0.05 }, 1, () => -1).strength).toBeGreaterThanOrEqual(0);
-  });
-});

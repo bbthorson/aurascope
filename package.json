@@ -9,12 +9,12 @@
     "build": "tsc -b && vite build",
     "preview": "npm run build && wrangler dev -c dist/aurascope/wrangler.json",
     "deploy": "npm run build && wrangler deploy -c dist/aurascope/wrangler.json",
+    "styles": "vite packages/brand/preview",
     "typecheck": "tsc -b",
     "test": "vitest run",
     "cf-typegen": "wrangler types"
   },
   "dependencies": {
-    "@atproto/api": "^0.20.42",
     "@aurascope/brand": "*",
     "@bbthorson/atproto-cf-auth": "^0.1.0",
     "astronomy-engine": "^2.1.19",
