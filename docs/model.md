@@ -187,7 +187,7 @@ be given in one sentence. And you know how you feel better than we do.
 | Moods you already log in Apple Health (State of Mind) | No | iPhone |
 | Sleep, heart rate, heart-rate variability | Not on the device | Apple Health, Health Connect |
 | Calendar | Not on the device | Yes, with permission |
-| Your Bluesky account | Yes | Yes |
+| Your Bluesky account | Not yet | Not yet |
 | Updating the wallpaper | Saving an image by hand | Android directly; iPhone through a Shortcuts automation |
 
 **Automatic health data needs a native app.** Health Connect is an on-device store
@@ -213,8 +213,8 @@ Both must run the same code, so the same history always gives the same painting.
 Only your own signed-in account, read on your device. What the accounts you follow
 posted is what your feed *offered*, not what you saw.
 
-It currently has **no weight in the model.** The scorer matches keywords inside
-other words ("party" counts as "art"), so it needs replacing first.
+It is **not read today.** The scorer the app used to have matched keywords inside
+other words ("party" counted as "art"), so it needs replacing first.
 
 When it returns, it should request only the access it needs. Ordinary AT Protocol
 records are public, so moods are not written to them, and we are not publishing a
@@ -251,9 +251,7 @@ and "How we know" explains it from the same numbers. Still missing:
 
 - **Home** cannot be set, so nothing tilts.
 - **Signals** are not connected. Only taps are read.
-- **`/week`**, the painted Bluesky feed, still uses the older strain code in
-  `src/shared/aura`. Its colours are how tense a feed was, not a mood, so it does not
-  go through this method; it only borrows the painters.
+- **Bluesky** is not read at all.
 
 ## Validation plan
 
@@ -295,7 +293,7 @@ here. Paintings record the version that made them.
 4. **Does time of day matter?** Morning and evening taps may not be comparable.
 5. **Where is it published, and under what licence?** The plan is a public page and
    an open-source package with the simulator.
-6. **Sensors and [`phenotyping.md`](phenotyping.md).** That document rules out all
+6. **Sensors and [`phenotyping.md`](archive/phenotyping.md).** That archived note rules out all
    device sensors. This one allows sleep, heart data and calendar. If this is
    accepted, that rule needs rewriting.
 

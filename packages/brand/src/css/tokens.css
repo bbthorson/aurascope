@@ -1,110 +1,53 @@
 /* ============================================================
    AURASCOPE — DESIGN TOKENS
-   Extracted from docs/interface-study-01.html and -02.html.
-   Those studies are the reference renders; this is the system.
 
-   Two stocks, not two themes. Day is a warm cotton rag — oat,
-   pulled toward red rather than yellow. Night is warm black
-   cotton with blind deboss and white ink. Both are paper.
-   Neither glows.
-
-   Warm is not aged. The line we hold, from docs/texture.md, is
-   between a rag with warmth in the pulp and a tea-stained prop:
-   the stock stays light and low-chroma, there is no yellowing
-   toward the edges, and nothing here is distressed. Ink is
-   warm-black rather than blue-black for the same reason — the
-   whole page reads as one paper stock rather than as cool type
-   sitting on top of warm paper.
+   Primed canvas, with a day and a night. Day is defined on bare
+   :root, then redefined for night under both prefers-color-scheme
+   and [data-theme], so the un-stamped state always resolves to a
+   complete palette.
    ============================================================ */
 
 :root {
-  /* --- stock --- */
-  --stock: #ece3d5;
-  --stock-lit: #f6efe4;
-  --stock-deep: #d9cdba;
-  --stock-edge: #c3b49d;
-  --ground: #cbba9f;
-  --ground-deep: #b3a084;
+  --ground: #f3efe6;
+  --stock: #faf8f3;
+  --stock-lit: #ffffff;
+  --stock-deep: #ece6da;
+  --ink: #1f2330;
+  --ink-mid: #444a5e;
+  --ink-soft: #5f6477;
+  --ink-faint: #8b90a0;
+  --accent: #2f4fa8;
+  --rule: rgba(31, 35, 48, 0.14);
+  --rule-strong: rgba(31, 35, 48, 0.3);
+  --deboss: inset 0 1px 2px rgba(31, 35, 48, 0.08);
+  --lift: 0 1px 2px rgba(31, 35, 48, 0.12);
 
-  /* --- inks --- */
-  /* Warm black: the ink is part of the same stock, not a cool
-     type layer sitting on a warm sheet. */
-  --ink: #2b201a;
-  --ink-mid: #5e4c41;
-  --ink-soft: #8a7566;
-  --ink-faint: #ab9a87;
+  /* Keyboard focus, in the ink that acts. */
+  --focus-ring: 2px solid var(--accent);
 
-  /* Riso inks, and what each is allowed to mean. Blue classifies,
-     pink is reserved for marks. The moment an ink decorates, it
-     stops meaning anything. */
-  --riso-blue: #2f4c93;
-  --riso-pink: #e0356b;
-  --riso-blue-wash: rgba(47, 76, 147, 0.1);
-  --riso-pink-wash: rgba(224, 53, 107, 0.12);
-
-  /* The aura's plates.
-     Five inks whose only job is the aura mark — one per planet,
-     assigned in src/shared/aura/figure.ts. The colour is which
-     planet, so these carry meaning like the two above and are
-     equally not available for decoration. Warm-weighted, with
-     two cool anchors so a mix reads as separations overprinting
-     rather than as a gradient. */
-  --ink-flame: #cf4a20;
-  --ink-rose: #d9557e;
-  --ink-slate: #5b7d94;
-  --ink-ochre: #a67322;
-
-  --rule: rgba(43, 32, 26, 0.17);
-  --rule-strong: rgba(43, 32, 26, 0.32);
-
-  /* Keyboard focus. Riso blue because focus is the ink that acts. */
-  --focus-ring: 2px solid var(--riso-blue);
-
-  /* --- letterpress relief --- */
-  --deboss: inset 0 1px 0 rgba(0, 0, 0, 0.1), inset 0 -1px 0 rgba(255, 255, 255, 0.55);
-  --relief: 0 1px 0 rgba(255, 252, 246, 0.66);
-
-  --grain-blend: multiply;
-  --grain-alpha: 0.3;
-  --mottle-alpha: 0.16;
-
-  /* Contact shadow, not a glow. Paper touches the table. */
-  --contact-shadow: 0 1px 1px rgba(43, 32, 26, 0.11), 0 3px 6px rgba(43, 32, 26, 0.1),
-    0 12px 22px rgba(43, 32, 26, 0.14);
-
-  /* Laminated ply seen edge-on — this is what makes stock feel thick. */
-  --ply: 0 1px 0 var(--stock-deep), 0 2px 0 var(--stock-deep), 0 3px 0 var(--stock-edge),
-    0 4px 0 var(--stock-deep), 0 5px 0 var(--stock-edge);
-
-  /* A control standing off the sheet — a button, a dial's thumb. One
-     definition so every control in every surface sits the same height
-     above the paper. */
-  --lift: 0 1px 0 var(--stock-deep), 0 2px 0 var(--stock-edge), 0 3px 5px rgba(43, 32, 26, 0.16);
-
-  --type-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
-  --type-body: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --type-spec: 'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --type-display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --type-body: 'Geist', ui-sans-serif, system-ui, sans-serif;
 
   /* --- typography scale ---
-     The named steps, smallest to largest. Mono spec labels live in
+     The named steps, smallest to largest. Labels live in
      2xs–caption; reading text in note–lead; display type above that.
      A size that is not here is a size the system does not have —
      add a step rather than writing a one-off pixel value. */
-  --text-2xs: 9px; /* stamps, tallies, figcaptions */
-  --text-xs: 10.5px; /* spec labels */
+  --text-2xs: 9px; /* the smallest marks */
+  --text-xs: 10.5px; /* labels */
   --text-caption: 12px; /* controls, inline code */
   --text-sm: 13px; /* footnotes */
   --text-note: 14.5px; /* italic asides, hints, verdicts */
-  --text-base: 15.5px; /* body on a card */
+  --text-base: 15.5px; /* body, controls */
   --text-md: 17px; /* body on the page */
-  --text-lead: 18px; /* ledes and card text */
+  --text-lead: 18px; /* ledes */
   --text-lg: 19px;
   --text-xl: 22px;
   --text-2xl: 26px;
   --text-figure: 28px; /* a number or a state, set large */
   --text-3xl: 32px;
   --text-title: clamp(30px, 8.4vw, 52px); /* a surface's title */
-  --text-display: clamp(36px, 9.6vw, 72px); /* the masthead */
+  --text-display: clamp(36px, 9.6vw, 72px);
 
   /* --- spacing scale --- */
   --space-1: 4px;
@@ -120,24 +63,15 @@
 
   /* --- radii --- */
   --radius-sm: 2px;
-  --radius-md: 3px;
   --radius-full: 9999px;
-
-  /* --- layout bounds --- */
-  --max-width-sheet: 1080px;
-  --max-width-prose: 62ch;
-
-  /* Set by the app from saturation(): how wet the plate is, 0.15–1.
-     Everything printed multiplies its opacity by it. */
-  --ink-density: 1;
 
   /* --- the mood palette ---
      The circumplex of affect, one pigment every 45°: 0° pleasant, 90°
      energetic, 180° unpleasant, 270° low energy. The orb painter reads
      these and interpolates between neighbours, so adjacent moods are
-     adjacent pigments. Like the aura plates, they carry meaning and are
-     not for decoration. Same values on both stocks: the painter lifts
-     them itself on a dark ground. */
+     adjacent pigments. They carry meaning and are not for
+     decoration. Same values day and night: the painter lifts them itself
+     on a dark ground. */
   --mood-content: #6fa65a;
   --mood-joyful: #f2c230;
   --mood-energised: #f08a2e;
@@ -154,168 +88,34 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --stock: #241c16;
-    --stock-lit: #2f251d;
-    --stock-deep: #1a1410;
-    --stock-edge: #0f0b08;
-    --ground: #17110c;
-    --ground-deep: #0c0805;
-
-    --ink: #f5ebe0;
-    --ink-mid: #c8b49e;
-    --ink-soft: #a5927d;
-    --ink-faint: #82705e;
-
-    --riso-blue: #7a9bea;
-    --riso-pink: #ff6b93;
-    --riso-blue-wash: rgba(122, 155, 234, 0.14);
-    --riso-pink-wash: rgba(255, 107, 147, 0.16);
-
-    /* Ink on black cotton is laid down opaque and reads lighter,
-       so the plates are pitched up rather than inverted. */
-    --ink-flame: #f26a35;
-    --ink-rose: #f0779b;
-    --ink-slate: #86a8bf;
-    --ink-ochre: #dba63f;
-
-    --rule: rgba(242, 229, 209, 0.18);
-    --rule-strong: rgba(242, 229, 209, 0.36);
-
-    --deboss: inset 0 1px 0 rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 236, 210, 0.08);
-    --relief: 0 1px 0 rgba(255, 236, 210, 0.06);
-
-    --grain-blend: overlay;
-    --grain-alpha: 0.42;
-    --mottle-alpha: 0.22;
-
-    --contact-shadow: 0 1px 1px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.45),
-      0 16px 30px rgba(0, 0, 0, 0.4);
-
-    --lift: 0 1px 0 var(--stock-deep), 0 2px 0 var(--stock-edge), 0 3px 6px rgba(0, 0, 0, 0.5);
-  }
-}
-
-:root[data-theme='dark'] {
-  --stock: #241c16;
-  --stock-lit: #2f251d;
-  --stock-deep: #1a1410;
-  --stock-edge: #0f0b08;
-  --ground: #17110c;
-  --ground-deep: #0c0805;
-
-  --ink: #f5ebe0;
-  --ink-mid: #c8b49e;
-  --ink-soft: #a5927d;
-  --ink-faint: #82705e;
-
-  --riso-blue: #7a9bea;
-  --riso-pink: #ff6b93;
-  --riso-blue-wash: rgba(122, 155, 234, 0.14);
-  --riso-pink-wash: rgba(255, 107, 147, 0.16);
-
-  --ink-flame: #f26a35;
-  --ink-rose: #f0779b;
-  --ink-slate: #86a8bf;
-  --ink-ochre: #dba63f;
-
-  --rule: rgba(242, 229, 209, 0.18);
-  --rule-strong: rgba(242, 229, 209, 0.36);
-
-  --deboss: inset 0 1px 0 rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 236, 210, 0.08);
-  --relief: 0 1px 0 rgba(255, 236, 210, 0.06);
-
-  --grain-blend: overlay;
-  --grain-alpha: 0.42;
-  --mottle-alpha: 0.22;
-
-  --contact-shadow: 0 1px 1px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.45),
-    0 16px 30px rgba(0, 0, 0, 0.4);
-
-  --lift: 0 1px 0 var(--stock-deep), 0 2px 0 var(--stock-edge), 0 3px 6px rgba(0, 0, 0, 0.5);
-}
-
-/* ============================================================
-   THE CANVAS SURFACE
-   The app's identity: primed canvas, not cotton rag. Scoped to a
-   wrapper rather than :root so a page can take it while the rest
-   of the product is still on paper. It remaps the same tokens, so
-   every primitive and control restyles without knowing about it.
-   ============================================================ */
-.surface-canvas {
-  --ground: #f3efe6;
-  --ground-deep: #e9e3d7;
-  --stock: #faf8f3;
-  --stock-lit: #ffffff;
-  --stock-deep: #ece6da;
-  --stock-edge: #ddd5c6;
-
-  --ink: #1f2330;
-  --ink-mid: #444a5e;
-  --ink-soft: #5f6477;
-  --ink-faint: #8b90a0;
-
-  --riso-blue: #2f4fa8;
-  --riso-blue-wash: rgba(47, 79, 168, 0.1);
-
-  --rule: rgba(31, 35, 48, 0.14);
-  --rule-strong: rgba(31, 35, 48, 0.3);
-
-  --relief: none;
-  --deboss: inset 0 1px 2px rgba(31, 35, 48, 0.08);
-  --contact-shadow: 0 1px 2px rgba(31, 35, 48, 0.06), 0 10px 30px rgba(31, 35, 48, 0.08);
-  --lift: 0 1px 2px rgba(31, 35, 48, 0.12);
-
-  --type-display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
-  --type-body: 'Geist', ui-sans-serif, system-ui, sans-serif;
-  --type-spec: 'Geist', ui-sans-serif, system-ui, sans-serif;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .surface-canvas {
     --ground: #0b0e2a;
-    --ground-deep: #070920;
     --stock: #161a44;
     --stock-lit: #1d2252;
     --stock-deep: #10133a;
-    --stock-edge: #262b66;
-
     --ink: #f4f2ff;
     --ink-mid: #c9c8e6;
     --ink-soft: #a9a8cc;
     --ink-faint: #7c7ba3;
-
-    --riso-blue: #9cb4ff;
-    --riso-blue-wash: rgba(156, 180, 255, 0.14);
-
+    --accent: #9cb4ff;
     --rule: rgba(244, 242, 255, 0.14);
     --rule-strong: rgba(244, 242, 255, 0.3);
-
     --deboss: inset 0 1px 2px rgba(0, 0, 0, 0.4);
-    --contact-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.35);
     --lift: 0 1px 2px rgba(0, 0, 0, 0.45);
   }
 }
 
-:root[data-theme='dark'] .surface-canvas {
+:root[data-theme='dark'] {
   --ground: #0b0e2a;
-  --ground-deep: #070920;
   --stock: #161a44;
   --stock-lit: #1d2252;
   --stock-deep: #10133a;
-  --stock-edge: #262b66;
-
   --ink: #f4f2ff;
   --ink-mid: #c9c8e6;
   --ink-soft: #a9a8cc;
   --ink-faint: #7c7ba3;
-
-  --riso-blue: #9cb4ff;
-  --riso-blue-wash: rgba(156, 180, 255, 0.14);
-
+  --accent: #9cb4ff;
   --rule: rgba(244, 242, 255, 0.14);
   --rule-strong: rgba(244, 242, 255, 0.3);
-
   --deboss: inset 0 1px 2px rgba(0, 0, 0, 0.4);
-  --contact-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.35);
   --lift: 0 1px 2px rgba(0, 0, 0, 0.45);
 }

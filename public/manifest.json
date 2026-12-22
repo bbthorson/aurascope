@@ -1,11 +1,11 @@
 {
   "name": "Aurascope",
   "short_name": "Aurascope",
-  "description": "A quieter way to read the atmosphere. Printed on paper.",
+  "description": "A wallpaper that shows how your days are going.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#cbba9f",
-  "theme_color": "#cbba9f",
+  "background_color": "#f3efe6",
+  "theme_color": "#f3efe6",
   "icons": [
     {
       "src": "/icon-192x192.png",

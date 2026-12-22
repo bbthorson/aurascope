@@ -15,7 +15,6 @@
     "cf-typegen": "wrangler types"
   },
   "dependencies": {
-    "@atproto/api": "^0.20.42",
     "@aurascope/brand": "*",
     "@bbthorson/atproto-cf-auth": "^0.1.0",
     "astronomy-engine": "^2.1.19",

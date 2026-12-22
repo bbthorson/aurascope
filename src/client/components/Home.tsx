@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { CARDS, MOODS, pigmentName, token, type CardId, type Mood } from '@aurascope/brand';
+import { CARDS, MOODS, pigmentName, type CardId, type Mood } from '@aurascope/brand';
 import { paint } from '@aurascope/model';
 import { simulate } from '@aurascope/model/simulate';
-import { moonAndRising, sunSign } from '../../shared/astrology-utils';
-import { chartWeeks, SIGN_MOOD } from '../../shared/aura/sign-palette';
-import { record, daysBetween } from '../../shared/aura/checkins';
+import { moonAndRising, sunSign } from '../lib/birth-chart';
+import { clearSaved, daysBetween, loadSaved, record, save as persist, today } from '../lib/checkins';
 import { searchPlaces, type Place } from '../lib/places';
-import { clearSaved, loadSaved, save as persist, today } from '../lib/checkins';
+import { chartWeeks, SIGN_MOOD } from '../lib/sign-palette';
 import { explainTaps, HOW_WE_KNOW_NOTE, paintTaps, paintWeeks } from '../lib/taps';
 import { saveWallpaper } from '../lib/wallpaper';
 import { Orb } from './Orb';
@@ -41,23 +40,14 @@ const CHART_CONFIDENCE = 0.55;
  * between the two. Then one tap on how you are right now paints a first
  * wallpaper. A birth chart is an optional extra for a personal starting
  * palette. The page ends on the app, and on saving the painting as a wallpaper
- * today. The Bluesky side is a secondary link at the end. See docs/app.md and
- * docs/model.md.
+ * today. See docs/app.md and docs/model.md.
  *
  * Each tap on how you are is kept on this device, once a day, and the next visit
- * paints the wallpaper they have built up (`shared/aura/checkins.ts`). Nothing
+ * paints the wallpaper they have built up (`lib/checkins.ts`). Nothing
  * is sent anywhere, except a place name, to look up its coordinates and
  * timezone.
  */
-export function Home({
-  onRead,
-  onTable,
-  onWeek,
-}: {
-  onRead: () => void;
-  onTable: () => void;
-  onWeek: () => void;
-}) {
+export function Home() {
   const surface = useRef<HTMLDivElement>(null);
   // What this device remembers: earlier check-ins, and the chosen card.
   const [saved, setSaved] = useState(loadSaved);
@@ -86,18 +76,6 @@ export function Home({
     });
   };
   const [saving, setSaving] = useState(false);
-
-  // The browser chrome takes this page's ground while it is up.
-  useEffect(() => {
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    const el = surface.current;
-    if (!meta || !el) return;
-    const previous = meta.content;
-    meta.content = token('--ground', el);
-    return () => {
-      meta.content = previous;
-    };
-  }, []);
 
   // Look the birthplace up as it is typed, cancelling the previous lookup.
   useEffect(() => {
@@ -220,7 +198,7 @@ export function Home({
   );
 
   return (
-    <div className="surface-canvas st" ref={surface}>
+    <div className="st" ref={surface}>
       <header className="st-head">
         <span className="st-wordmark">Aurascope</span>
         {step !== 'intro' && !(returning && step === 'now') ? (
@@ -451,21 +429,6 @@ export function Home({
               </span>
             </div>
             {howWeKnow}
-            <p className="st-fine">
-              It’s also a calmer way to read Bluesky.{' '}
-              <button type="button" className="linkish" onClick={onWeek}>
-                Paint your Bluesky feed
-              </button>
-              ,{' '}
-              <button type="button" className="linkish" onClick={onRead}>
-                read your Bluesky aura
-              </button>{' '}
-              or{' '}
-              <button type="button" className="linkish" onClick={onTable}>
-                browse the table
-              </button>
-              .
-            </p>
             <button type="button" className="linkish st-skip" onClick={() => setStep('card')}>
               Change style
             </button>

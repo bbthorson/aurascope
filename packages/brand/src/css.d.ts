@@ -4,5 +4,5 @@
  */
 declare module '@aurascope/brand/css';
 declare module '@aurascope/brand/css/tokens.css';
-declare module '@aurascope/brand/css/paper.css';
+declare module '@aurascope/brand/css/base.css';
 declare module '@aurascope/brand/css/fonts.css';

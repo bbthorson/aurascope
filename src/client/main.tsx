@@ -1,19 +1,12 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { mountDeckleFilters, onStockChange, token } from '@aurascope/brand';
+import { onStockChange, token } from '@aurascope/brand';
 import '@aurascope/brand/css';
-import { App } from './App';
-import './styles/app.css';
-import './styles/controls.css';
+import { Home } from './components/Home';
 import './styles/home.css';
-import './styles/flow.css';
-
-// The deckle filters live in the brand package, not in index.html — any surface
-// that renders a sheet gets them by importing the brand, not by pasting SVG.
-mountDeckleFilters();
 
 /**
- * The browser chrome takes the table's own colour, so a phone does not end the
+ * The browser chrome takes the page's own colour, so a phone does not end the
  * page in a strip of somebody else's grey.
  *
  * Read from the token rather than written into index.html: a hex in the markup
@@ -33,6 +26,6 @@ onStockChange(paintBrowserChrome);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Home />
   </StrictMode>,
 );

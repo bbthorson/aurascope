@@ -216,7 +216,7 @@ export function strokes(
 /**
  * Paint into a canvas, filling it. The canvas's CSS size is used; the backing
  * store is scaled for the device. Tokens are read against the canvas element,
- * so a scoped surface (`.surface-canvas`) is honoured.
+ * so a page that overrides a token is honoured.
  */
 export function paintOrb(canvas: HTMLCanvasElement, painting: Painting, opts: PaintOptions = {}): void {
   const prep = prepareCanvas(canvas, opts);

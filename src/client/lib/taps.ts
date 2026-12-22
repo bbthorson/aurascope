@@ -7,7 +7,7 @@
 
 import { addDays, DAYS, explain, METHOD_VERSION, paint, type Checkin as Tap, type Painting, pointAt, WEEKS } from '@aurascope/model';
 import { moodAt, type Mood } from '@aurascope/brand';
-import type { Checkin } from '../../shared/aura/checkins';
+import type { Checkin } from './checkins';
 
 /** A stored day can be damaged; one that is not on the calendar is skipped, never an error. */
 const isReal = (day: string) => {
@@ -32,10 +32,9 @@ export const HOW_WE_KNOW_NOTE =
   'This only repeats what you told it. It is not a measurement of you and it is never a diagnosis.';
 
 /**
- * A painting from one colour a week, newest first, for the two things that are
- * not check-ins: a birth chart and a Bluesky feed. Neither is a mood, so neither
- * goes through the model; this only gives them its shape, so every card can draw
- * them.
+ * A painting from one colour a week, newest first, for a birth chart. A chart is
+ * not a mood, so it never goes through the model; this only gives it the model's
+ * shape, so every card can draw it.
  */
 export function paintWeeks(
   weeks: readonly Mood[],
