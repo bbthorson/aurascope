@@ -102,18 +102,23 @@
   min-height: 0;
 }
 .st-orb {
+  /* A phone's screen, whatever the space: `Orb` sets the aspect ratio. */
   position: absolute;
   inset: 0;
-  width: 100%;
+  margin: auto;
+  width: auto;
   height: 100%;
+  max-height: 680px;
   display: block;
+  border-radius: var(--space-4);
+  box-shadow: 0 0 0 1px var(--rule);
 }
 
 /* ---------- the panel ---------- */
 .st-panel {
   /* A long last screen scrolls inside itself, so the orb always keeps its share. */
-  max-height: 66vh;
-  max-height: 66dvh;
+  max-height: 54vh;
+  max-height: 54dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--space-4) var(--gutter);
@@ -287,7 +292,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
 }
 .st-cards button {
@@ -295,7 +300,9 @@
   display: grid;
   justify-items: center;
   gap: var(--space-1);
-  padding: var(--space-3) var(--space-2);
+  height: 100%;
+  align-content: start;
+  padding: var(--space-3) var(--space-1);
   font: inherit;
   color: var(--ink);
   background: var(--stock);
@@ -314,13 +321,13 @@
 .st-card__preview {
   display: block;
   width: 100%;
-  max-width: 120px;
-  aspect-ratio: 1;
+  max-width: 88px;
   border-radius: var(--space-3);
 }
 .st-card__name {
   font-family: var(--type-display);
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
+  line-height: 1.15;
 }
 .st-card__note {
   font-size: var(--text-sm);

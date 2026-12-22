@@ -48,5 +48,31 @@ export function explain(history: History, today: Day): string[] {
         : 'The last week is rough because your sleep, heart or calendar moved around from day to day.',
     );
   }
+
+  // Further out. Only what can be seen: a thin ring, a rough one, and where it all starts.
+  const known = painting.days.filter((d) => d.mood).length;
+  const thin = painting.days.map((d, i) => (i > since && i < known && d.confidence < 0.5 ? Math.floor(i / 7) : -1));
+  const gap = span(thin.filter((w) => w >= 0));
+  if (gap) out.push(`It is thin ${gap} back, because you did not check in then.`);
+  const rough = span(painting.weeks.flatMap((w, i) => (i && (w.roughness ?? 0) >= NOTICEABLE ? [i] : [])));
+  if (rough) out.push(`It is rough ${rough} back, because those days moved around.`);
+  if (known >= 7 && known < painting.days.length) {
+    out.push(`It reaches back ${known - 1} days, to when you started. Beyond that is bare.`);
+  }
   return out;
+}
+
+/** Weeks in words, or null for none. Two separate stretches are given as the weeks they are. */
+function span(weeks: number[]): string | null {
+  const all = [...new Set(weeks)].map((w) => Math.max(1, w));
+  if (!all.length) return null;
+  const runs: [number, number][] = [];
+  for (const w of new Set(all)) {
+    const last = runs[runs.length - 1];
+    if (last && w === last[1] + 1) last[1] = w;
+    else runs.push([w, w]);
+  }
+  const words = runs.map(([a, b]) => (a === b ? `${a}` : `${a} to ${b}`));
+  const list = words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}` : words[0];
+  return `about ${list} week${list === '1' ? '' : 's'}`;
 }

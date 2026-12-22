@@ -1,18 +1,23 @@
 /**
- * The orb: the aura as an oil painting.
+ * The Classical card: the aura as an oil painting.
  *
  * A burst of paint from a centre, on primed canvas. The centre is the person
- * now, and its size is how reactive the reading is; the field around it is
- * their history, read outward, so distance from the centre is time. A mood
- * shift tips the whole disc and churns the paint, so colours from other days
- * land out of place. See docs/app.md, "The orb".
+ * now; the field around it is their history, read outward to the edge of the
+ * screen, so distance from the centre is time. It draws from
+ * `@aurascope/model` and nothing else (docs/model.md):
+ *
+ * - each stroke takes the colour of a real day, at or very near its own;
+ * - a rough week knocks its strokes askew and shuffles neighbouring days;
+ * - an unsure day gets fewer, thinner strokes, and an unknown one gets none.
  *
  * Colours come from the mood palette (`--mood-*` in css/tokens.css), read at
  * paint time with `token()`, so the painter follows the stock and never keeps a
- * second copy of the palette. The colour arithmetic is pure and exported so it
- * can be tested without a DOM.
+ * second copy of the palette. The colour arithmetic, and `strokes`, are pure and
+ * exported so they can be tested without a DOM.
  */
 
+import { angleOf, type Painting, type Point, strengthOf } from '@aurascope/model';
+import { CENTRE, clamp, layout, type PaintOptions, reader } from './field';
 import { MOOD_TOKENS, currentStock, token } from './tokens';
 
 export type RGB = [number, number, number];
@@ -31,6 +36,9 @@ export const MOODS = [
   { name: 'Tired', angle: 270, pigment: 'grey-violet' },
   { name: 'Calm', angle: 315, pigment: 'cerulean' },
 ] as const;
+
+/** A model mood as the angle and strength the palette is read by. */
+export const toMood = (p: Point): Mood => ({ angle: angleOf(p), strength: strengthOf(p) });
 
 /** The anchor nearest an angle, for naming a colour in words. */
 export function nearestMood(angle: number): (typeof MOODS)[number] {
@@ -98,57 +106,6 @@ export function moodAt(weeks: readonly Mood[], daysAgo: number): Mood {
   };
 }
 
-/**
- * Scatter a mood by churn: an unsettled stretch lands as neighbouring colours
- * at different strengths, so a chaotic history reads as several colours at
- * different depths. With no churn the mood comes back unchanged.
- */
-export function scatter(m: Mood, churn: number, gauss: () => number): Mood {
-  if (churn <= 0) return m;
-  return {
-    angle: m.angle + gauss() * churn * 55,
-    strength: Math.min(1, Math.max(0, m.strength + gauss() * churn * 0.25)),
-  };
-}
-
-/** How big the centre is: large with no history, settling as it builds. A fraction of the painting's scale. */
-export function reactivity(historyDays: number): number {
-  return 0.06 + 0.31 * Math.exp(-Math.max(0, historyDays) / 18);
-}
-
-/** Example histories for demonstrations, newest week first. */
-export const SAMPLE_WEEKS: Record<'variable' | 'consistent', Mood[]> = {
-  variable: [
-    [315, 0.7], [0, 0.6], [315, 0.5], [270, 0.6], [225, 0.7], [135, 0.6],
-    [135, 0.8], [90, 0.7], [45, 0.8], [0, 0.5], [315, 0.6], [45, 0.5],
-  ].map(([angle, strength]) => ({ angle, strength })),
-  consistent: [
-    [315, 0.75], [320, 0.7], [310, 0.72], [318, 0.68], [305, 0.7], [315, 0.74],
-    [322, 0.7], [312, 0.66], [300, 0.68], [315, 0.72], [325, 0.7], [310, 0.7],
-  ].map(([angle, strength]) => ({ angle, strength })),
-};
-
-export type OrbOptions = {
-  /** Days of history behind the reading. */
-  history: number;
-  /** How far the timescales disagree: tips the disc, 0–1. */
-  tilt: number;
-  /** How unsettled the stretch has been: churns and scatters the paint, 0–1. Defaults to `tilt`. */
-  churn?: number;
-  /** Weekly moods, newest first. */
-  weeks: readonly Mood[];
-  /** The mood now; defaults to the newest week. */
-  now?: Mood;
-  /** Seed, so the same reading always paints the same picture. */
-  seed?: number;
-  /** Paint the canvas weave under the orb. Default true. */
-  weave?: boolean;
-  /** Paint at this size instead of the canvas's CSS box, at 1:1 (an export). */
-  size?: { width: number; height: number };
-  /** Where the orb sits vertically, as a fraction of the height. Default 0.5. */
-  centerY?: number;
-};
-
 /** What every card needs before it paints: a sized context, the palette in scope, and seeded randomness. */
 export type Prepared = {
   ctx: CanvasRenderingContext2D;
@@ -166,7 +123,7 @@ export type Prepared = {
  * card, so they all agree on size, stock and colour, and the same reading with
  * the same seed always paints the same picture.
  */
-export function prepareCanvas(canvas: HTMLCanvasElement, opts: Pick<OrbOptions, 'size' | 'seed'>): Prepared | null {
+export function prepareCanvas(canvas: HTMLCanvasElement, opts: PaintOptions): Prepared | null {
   const W = opts.size?.width ?? canvas.clientWidth;
   const H = opts.size?.height ?? canvas.clientHeight;
   if (!W || !H) return null;
@@ -197,35 +154,98 @@ export function prepareCanvas(canvas: HTMLCanvasElement, opts: Pick<OrbOptions, 
   return { ctx, W, H, night, ground, palette, rand, gauss };
 }
 
+export type Stroke = {
+  /** Where it starts, flat, in the units of `layout`, and the way it is flicked. */
+  x: number;
+  y: number;
+  heading: number;
+  length: number;
+  /** The day it lies on, and the day whose colour it carries. */
+  day: number;
+  from: number;
+  /** 0 to 1: how much paint is on the brush. */
+  load: number;
+};
+
+/** Strokes for each square unit of canvas. */
+const STROKES = 1900;
+
+/** Every stroke of the field, oldest first so newer paint lies on top. Pure. */
+export function strokes(
+  painting: Painting,
+  width: number,
+  height: number,
+  { rand, gauss }: Pick<Prepared, 'rand' | 'gauss'>,
+  centerY?: number,
+): Stroke[] {
+  const { count, strengthAt, roughAt } = reader(painting);
+  const place = layout(width, height, painting.tilt, centerY);
+  const out: Stroke[] = [];
+  if (count < 2) return out;
+  const tall = place.top + place.bottom;
+  const total = Math.round((place.left + place.right) * tall * STROKES);
+  for (let i = 0; i < total; i++) {
+    const x = rand() * (place.left + place.right) - place.left;
+    const y = rand() * tall - place.top;
+    // Drawn for every place, kept or not, so one day's change never moves another's strokes.
+    const [askew, shuffle, long, keep] = [gauss(), gauss(), rand(), rand()];
+    const day = place.daysAt(x, y);
+    // A little bare canvas keeps today apart from the days behind it.
+    if (Math.hypot(x, y) < CENTRE * 1.1 || day >= count) continue;
+    const at = Math.max(0, day);
+    const load = strengthAt(at);
+    if (keep > 0.08 + 0.92 * load) continue;
+    const rough = roughAt(at);
+    const r = Math.hypot(x, y);
+    let length = Math.min(0.1 + 0.15 * long, place.reach(x, y) + 0.05 - r);
+    // Newer paint lies on top, so a stroke stops short of hiding thinner days behind it.
+    while (length > 0.03 && strengthAt(place.daysAt((x * (r + length)) / r, (y * (r + length)) / r)) < load * 0.6) length *= 0.7;
+    out.push({
+      x,
+      y,
+      heading: Math.atan2(y, x) + askew * (0.05 + 0.75 * rough),
+      length,
+      day,
+      from: Math.round(clamp(at + shuffle * (0.4 + 2.5 * rough), 0, count - 1)),
+      load,
+    });
+  }
+  return out.sort((a, b) => b.day - a.day);
+}
+
 /**
- * The Classical card: the aura as an oil painting, radial strokes on primed
- * canvas. Paints into a canvas, filling it. The canvas's CSS size is used; the
- * backing store is scaled for the device. Tokens are read against the canvas
- * element, so a scoped surface (`.surface-canvas`) is honoured.
+ * Paint into a canvas, filling it. The canvas's CSS size is used; the backing
+ * store is scaled for the device. Tokens are read against the canvas element,
+ * so a scoped surface (`.surface-canvas`) is honoured.
  */
-export function paintOrb(canvas: HTMLCanvasElement, opts: OrbOptions): void {
+export function paintOrb(canvas: HTMLCanvasElement, painting: Painting, opts: PaintOptions = {}): void {
   const prep = prepareCanvas(canvas, opts);
   if (!prep) return;
   const { ctx, W, H, night, ground, palette, rand, gauss } = prep;
-
-  const { history, weeks } = opts;
-  const tilt = Math.min(1, Math.max(0, opts.tilt));
-  const churn = Math.min(1, Math.max(0, opts.churn ?? opts.tilt));
-  const now = opts.now ?? moodAt(weeks, 0);
+  const place = layout(W, H, painting.tilt, opts.centerY);
+  const { count, strengthAt } = reader(painting);
+  const unit = Math.min(W, H) / 2;
+  const cx = place.left * unit;
+  const cy = place.top * unit;
+  // Brush widths and offsets were set for a painting 510 across.
+  const k = unit / 255;
+  // In a thumbnail the weave and the bristle marks are too fine to see, and most of the work.
+  const detailed = canvas.width > 500;
 
   const shade = (c: RGB, amt: number) => css(mix(c, amt > 0 ? [255, 255, 255] : [0, 0, 0], Math.abs(amt)));
 
   // The ground: primed canvas with a visible weave.
   ctx.fillStyle = css(ground);
   ctx.fillRect(0, 0, W, H);
-  if (opts.weave !== false) {
-    ctx.lineWidth = 0.6;
+  if (detailed) {
+    ctx.lineWidth = 0.6 * k;
     ctx.strokeStyle = night ? 'rgba(255,255,255,0.035)' : 'rgba(90,75,55,0.06)';
     ctx.beginPath();
-    for (let y = 0; y < H; y += 2.6) { ctx.moveTo(0, y + rand() * 0.6); ctx.lineTo(W, y + rand() * 0.6); }
-    for (let x = 0; x < W; x += 2.6) { ctx.moveTo(x + rand() * 0.6, 0); ctx.lineTo(x + rand() * 0.6, H); }
+    for (let y = 0; y < H; y += 2.6 * k) { ctx.moveTo(0, y + rand() * 0.6 * k); ctx.lineTo(W, y + rand() * 0.6 * k); }
+    for (let x = 0; x < W; x += 2.6 * k) { ctx.moveTo(x + rand() * 0.6 * k, 0); ctx.lineTo(x + rand() * 0.6 * k, H); }
     ctx.stroke();
   }
+  if (!count) return;
 
   // One loaded brush, flicked outward: heavy where it lands, tapering as it
   // leaves. Shadow, body, the light on its ridge, and the drag of the bristles.
@@ -236,17 +256,21 @@ export function paintOrb(canvas: HTMLCanvasElement, opts: OrbOptions): void {
       ctx.strokeStyle = style;
       ctx.globalAlpha = a;
       for (let i = 0; i < n - 1; i++) {
-        ctx.lineWidth = Math.max(0.35, width(i / (n - 1)) * wMul);
+        ctx.lineWidth = Math.max(0.35 * k, width(i / (n - 1)) * wMul);
         ctx.beginPath();
         ctx.moveTo(pts[i][0] + dx, pts[i][1] + dy);
         ctx.lineTo(pts[i + 1][0] + dx, pts[i + 1][1] + dy);
         ctx.stroke();
       }
     };
-    pass(1.2, 1.4, shade(col, -0.4), 1, 0.4 * impasto * alpha);
+    pass(1.2 * k, 1.4 * k, shade(col, -0.4), 1, 0.4 * impasto * alpha);
     pass(0, 0, css(col), 1, 0.92 * alpha);
-    pass(-0.8, -1, shade(col, 0.5), 0.3, 0.55 * impasto * alpha);
-    ctx.lineWidth = 0.55;
+    pass(-0.8 * k, -k, shade(col, 0.5), 0.3, 0.55 * impasto * alpha);
+    if (!detailed) {
+      ctx.globalAlpha = 1;
+      return;
+    }
+    ctx.lineWidth = 0.55 * k;
     for (let b = 0; b < 3; b++) {
       const off = (b / 2 - 0.5) * w * 0.55;
       ctx.strokeStyle = shade(col, b % 2 ? 0.25 : -0.25);
@@ -269,89 +293,61 @@ export function paintOrb(canvas: HTMLCanvasElement, opts: OrbOptions): void {
     ctx.globalAlpha = 1;
   };
 
-  const radius = Math.min(W, H) / 2;
-  // Scaled so the longest stroke at full reach still lands inside the box.
-  const k = radius / 255;
-  const cx = W / 2;
-  const cy = H * (opts.centerY ?? 0.5);
-  const R = reactivity(history) * radius * (200 / 255);
-  // The field grows outward as history accumulates.
-  const reach = (10 + 175 * Math.min(1, history / 75)) * k;
-  const rMax = R + reach;
-  // A mood shift tips the whole disc: a 3D field seen from an angle.
-  const cosT = Math.cos(tilt * 0.95);
-  const phi = 0.35;
-  const project = (th: number, rr: number): [number, number] => {
-    const lx = rr * Math.cos(th);
-    const ly = rr * Math.sin(th) * cosT;
-    return [cx + lx * Math.cos(phi) - ly * Math.sin(phi), cy + lx * Math.sin(phi) + ly * Math.cos(phi)];
-  };
-  const colourOf = (m: Mood) => moodColor(palette, m, ground);
+  const colours = painting.days.slice(0, count).map((d) => moodColor(palette, toMood(d.mood!), ground));
+  const varied = (c: RGB): RGB => (rand() < 0.35 ? mix(c, rand() < 0.5 ? [255, 255, 255] : [0, 0, 0], rand() * 0.18) : c);
 
-  // The field. Each stroke takes the colour of the day it sits on; a shift
-  // churns time, so strokes from other days land out of place.
-  if (history >= 1) {
-    const count = Math.floor((rMax * rMax - R * R) / (15 * k * k));
-    const strokes: { start: number; frac: number; days: number }[] = [];
-    for (let s = 0; s < count; s++) {
-      const start = R * 0.9 + Math.sqrt(rand()) * reach;
-      const frac = (start - R) / reach;
-      const days = Math.max(0, frac * history + gauss() * (1.5 + churn * 22));
-      strokes.push({ start, frac, days });
+  // The field.
+  for (const st of strokes(painting, W, H, prep, opts.centerY)) {
+    const age = clamp(st.day / painting.days.length);
+    const bend = gauss() * 0.06;
+    const pts: [number, number][] = [];
+    for (let p = 0; p < 6; p++) {
+      const t = p / 5;
+      const a = st.heading + bend * t;
+      const [x, y] = place.tip(st.x + st.length * t * Math.cos(a), st.y + st.length * t * Math.sin(a));
+      pts.push([cx + x * unit, cy + y * unit]);
     }
-    strokes.sort((a, b) => b.start - a.start); // oldest first, newer paint on top
-    for (const st of strokes) {
-      const th0 = rand() * Math.PI * 2;
-      const curl = (rand() - 0.5) * 0.08 + gauss() * churn * 0.06;
-      const len = (18 + rand() * 26) * k * (1 + 0.4 * st.frac);
-      const pts: [number, number][] = [];
-      for (let p = 0; p < 10; p++) {
-        const t = p / 9;
-        pts.push(project(th0 + curl * t, st.start + len * t));
-      }
-      let col = colourOf(scatter(moodAt(weeks, st.days), churn, gauss));
-      if (rand() < 0.35) col = mix(col, rand() < 0.5 ? [255, 255, 255] : [0, 0, 0], rand() * 0.18);
-      brush(pts, (4 + rand() * 6) * (1 - 0.35 * st.frac) * k, col, 1 - 0.6 * st.frac, 1 - 0.35 * st.frac);
-    }
+    const width = (7 + rand() * 9) * (1 - 0.2 * age) * (0.55 + 0.45 * st.load) * k;
+    brush(pts, width, varied(colours[st.from]), 1 - 0.4 * age, (1 - 0.15 * age) * (0.15 + 0.85 * st.load));
   }
 
-  // The centre: a burst from the self. Solid when nothing has shifted.
-  const core = colourOf(now);
-  ctx.fillStyle = css(core);
-  ctx.globalAlpha = 0.85;
+  // The centre: a burst from the self, in today's colour only.
+  const R = CENTRE * unit;
+  const load = strengthAt(0);
+  ctx.fillStyle = css(colours[0]);
+  ctx.globalAlpha = 0.85 * load;
   ctx.beginPath();
   ctx.arc(cx, cy, R * 0.8, 0, Math.PI * 2);
   ctx.fill();
   ctx.globalAlpha = 1;
-  const burst = Math.floor((R / k) * 3) + 20;
-  for (let s = 0; s < burst; s++) {
+  for (let s = 0; s < 240; s++) {
     const th = rand() * Math.PI * 2;
     const r0 = rand() * R * 0.15;
-    const len = R * (0.55 + rand() * 0.5);
+    const len = R * (0.5 + rand() * 0.4);
     const pts: [number, number][] = [];
     for (let p = 0; p < 10; p++) {
       const rr = r0 + len * (p / 9);
       pts.push([cx + rr * Math.cos(th), cy + rr * Math.sin(th)]);
     }
-    const intruder = history >= 7 && rand() < churn * 0.65;
-    let col = intruder ? colourOf(moodAt(weeks, rand() * history)) : core;
-    if (!intruder && rand() < 0.3) col = mix(col, rand() < 0.5 ? [255, 255, 255] : [0, 0, 0], rand() * 0.18);
-    brush(pts, (2 + rand() * 3) * k + R * 0.035, col, 1, 1);
+    brush(pts, (2 + rand() * 3) * k + R * 0.035, varied(colours[0]), 1, 0.1 + 0.9 * load);
   }
 
   // Knife rays: long thin scratches from the centre through the field.
-  if (history >= 7) {
-    const rays = Math.round(5 + churn * 10 + history / 20);
-    ctx.lineWidth = 0.7;
+  if (count >= 7) {
+    const rays = Math.round(5 + count / 20);
+    ctx.lineWidth = 0.7 * k;
+    ctx.globalAlpha = 0.6;
     for (let s = 0; s < rays; s++) {
       const th = rand() * Math.PI * 2;
-      const [x0, y0] = project(th, R * (1 + rand() * 0.4));
-      const [x1, y1] = project(th, rMax * (0.75 + rand() * 0.3));
-      ctx.globalAlpha = 0.6;
+      const [dx, dy] = [Math.cos(th), Math.sin(th)];
+      const r0 = CENTRE * (1 + rand() * 0.4);
+      const r1 = r0 + (place.radiusAt(count, dx, dy) - r0) * (0.7 + rand() * 0.3);
+      const [x0, y0] = place.tip(r0 * dx, r0 * dy);
+      const [x1, y1] = place.tip(r1 * dx, r1 * dy);
       ctx.strokeStyle = rand() < 0.6 ? (night ? '#f4f2ff' : '#ffffff') : night ? '#04061a' : '#1f2a52';
       ctx.beginPath();
-      ctx.moveTo(x0, y0);
-      ctx.lineTo(x1, y1);
+      ctx.moveTo(cx + x0 * unit, cy + y0 * unit);
+      ctx.lineTo(cx + x1 * unit, cy + y1 * unit);
       ctx.stroke();
     }
     ctx.globalAlpha = 1;

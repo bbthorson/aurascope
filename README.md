@@ -66,7 +66,7 @@ src/
     feed-builder.ts    astrology-utils.ts, zodiac-vectors.ts, constants.ts, …
 packages/
   model/               @aurascope/model — how mood is tracked (docs/model.md). Pure,
-                       for the web and native apps; only the Watercolour card uses it so far
+                       for the web and native apps; the front page paints from it
   brand/               @aurascope/brand — tokens (paper and the canvas surface),
                        primitives, controls, the mood palette, and the cards
                        that paint an aura (Classical, Ambient wave)
@@ -146,7 +146,7 @@ session endpoints throw. There is still no build-time environment.
 | The front page — paint your aura from your chart and your mood, then the app | ✅ at `/`, on the canvas surface |
 | Sun, moon and rising from a birth date, time and place | ✅ real ephemeris; birthplace timezone from Open-Meteo's geocoder |
 | Choosing a card (background style): Classical, Ambient wave or Watercolour | ✅ the same reading in each |
-| Saving your painted aura as a phone wallpaper | ✅ a 1179×2556 PNG, painted in the browser, in your card |
+| Saving your painted aura as a phone wallpaper | ✅ a PNG the size of your phone’s screen, painted in the browser, in your card |
 | Onboarding: handle → reading → two dials → the ask | ✅ at `/read`, declared beats observed |
 | The aura mark — the ranking printed as overprinted halftone plates | ✅ on the reading, the dials and the ask |
 | `app.bsky.feed.describeFeedGenerator` | ✅ |

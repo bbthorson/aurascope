@@ -4,6 +4,7 @@ import { dailyTension, readFeed, type FeedReading } from '../../shared/aura/cons
 import { fetchFollowsFeed, FeedError } from '../lib/feedWeek';
 import { getUser, signIn, signOut, takeAuthError, type User } from '../lib/auth';
 import { loadSaved, today } from '../lib/checkins';
+import { paintWeeks } from '../lib/taps';
 import { token } from '@aurascope/brand';
 
 /**
@@ -86,7 +87,18 @@ export function FeedWeek({ onHome }: { onHome: () => void }) {
     setState({ kind: 'signedOut' });
   };
 
-  const painting = state.kind === 'done' ? state.reading.painting : null;
+  const reading = state.kind === 'done' ? state.reading.painting : null;
+  const painting = useMemo(
+    () =>
+      reading &&
+      paintWeeks(reading.weeks, today(), {
+        history: reading.history,
+        now: reading.now,
+        tilt: reading.tilt,
+        roughness: reading.churn,
+      }),
+    [reading],
+  );
 
   return (
     <div className="surface-canvas st" ref={surface}>
@@ -99,15 +111,7 @@ export function FeedWeek({ onHome }: { onHome: () => void }) {
 
       <div className="st-canvas">
         {painting && (
-          <Orb
-            className="st-orb"
-            history={painting.history}
-            tilt={painting.tilt}
-            churn={painting.churn}
-            weeks={painting.weeks}
-            now={painting.now}
-            card={card}
-          />
+          <Orb className="st-orb" painting={painting} card={card} />
         )}
       </div>
 

@@ -31,7 +31,7 @@ export const SIGN_MOOD: Record<string, Mood> = {
 };
 
 /**
- * The weeks a chart paints, newest first, for `paintOrb`: rising innermost,
+ * The weeks a chart paints, newest first, for `paintWeeks`: rising innermost,
  * then the moon, then the sun at the edge. Without moon and rising, the sun
  * paints the whole field.
  */

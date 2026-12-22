@@ -7,8 +7,8 @@ It is **built on published findings, but it is not a validated instrument.** The
 parts have research behind them. This combination has not been tested. It is not
 medical, it does not diagnose, and it never predicts illness.
 
-The method is implemented in [`packages/model`](../packages/model). **Only the
-Watercolour card uses it so far**: see [What the app does today](#what-the-app-does-today).
+The method is implemented in [`packages/model`](../packages/model). The front page
+paints from it: see [What the app does today](#what-the-app-does-today).
 
 Each rule carries one of three labels:
 
@@ -246,23 +246,14 @@ mood.
 
 ## What the app does today
 
-The Watercolour card paints from this method. The front page's other two cards,
-Classical and Ambient wave, still paint with the older code in `src/shared/aura`,
-and that is what "Today" means below.
+Every wallpaper on the front page is painted from this method, in all three cards,
+and "How we know" explains it from the same numbers. Still missing:
 
-| | Today | This method |
-|---|---|---|
-| Colour | From taps in one path, from strain in another, so yellow can mean "joyful" or "slightly strained" | Taps only |
-| Usual | The last 90 days, always moving | A home base and reference period that change only when you agree |
-| Between taps | The last colour holds, as strong as ever | Holds and fades |
-| Unsettledness | One value for the whole painting | One per week |
-| Edge of the painting | 90 days drawn from nine weeks of colour, so recent weeks repeat at the edge | Thirteen weeks, or bare canvas |
-| Arithmetic | Averages angles | Averages points |
-| Unknown | A large centre | Thin paint |
-
-The strain maths in `src/shared/aura/model.ts` mostly carries over. Its split into
-"level" and "disagreement" across three timescales does not: time is already shown
-as distance from the centre.
+- **Home** cannot be set, so nothing tilts.
+- **Signals** are not connected. Only taps are read.
+- **`/week`**, the painted Bluesky feed, still uses the older strain code in
+  `src/shared/aura`. Its colours are how tense a feed was, not a mood, so it does not
+  go through this method; it only borrows the painters.
 
 ## Validation plan
 

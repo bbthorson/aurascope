@@ -25,7 +25,6 @@ import { classifyText } from '../feed-builder';
 import { clamp } from './need';
 import { PLANET_OFFER } from './supply-demand';
 import { daysBetween } from './checkins';
-import type { CheckinPainting } from './checkins';
 import { levelAndDisagreement, levelUnit, moodFor, rmssd, robustZ, tiltOf, churnOf, type Timescale } from './model';
 import type { Mood } from './sign-palette';
 
@@ -76,9 +75,12 @@ export function dailyTension(posts: readonly FeedPost[], dayOf: (iso: string) =>
     .sort((a, b) => (a.day < b.day ? -1 : 1));
 }
 
+/** The feed as weekly colours: the shape `paintWeeks` turns into a painting. */
+export type FeedPainting = { history: number; tilt: number; churn: number; weeks: Mood[]; now: Mood };
+
 export type FeedReading = {
   /** Null when there are too few days to say anything. */
-  painting: CheckinPainting | null;
+  painting: FeedPainting | null;
   /** Days that had enough posts to score. */
   days: number;
   /** Posts behind those days. */

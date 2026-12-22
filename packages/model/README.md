@@ -4,7 +4,7 @@ How Aurascope tracks mood, as code. The method, its evidence and its limits are 
 [`docs/model.md`](../../docs/model.md). It is a draft, it has not been validated
 with real people, and it is not medical.
 
-**Only the Watercolour card uses it so far.** The other cards still paint with `src/shared/aura`.
+The front page paints from it, in every card (`packages/brand/src/cards.ts`).
 
 ## Use it
 

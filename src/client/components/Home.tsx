@@ -1,16 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { CARDS, MOODS, pigmentName, token, type CardId, type Mood } from '@aurascope/brand';
 import { paint } from '@aurascope/model';
-import { simulate as simulateLife } from '@aurascope/model/simulate';
+import { simulate } from '@aurascope/model/simulate';
 import { moonAndRising, sunSign } from '../../shared/astrology-utils';
 import { chartWeeks, SIGN_MOOD } from '../../shared/aura/sign-palette';
-import { toPainting } from '../../shared/aura/model';
-import { simulate } from '../../shared/aura/simulate';
-import { paintingFromCheckins, record, daysBetween } from '../../shared/aura/checkins';
+import { record, daysBetween } from '../../shared/aura/checkins';
 import { searchPlaces, type Place } from '../lib/places';
 import { clearSaved, loadSaved, save as persist, today } from '../lib/checkins';
-import { explainCheckins, HOW_WE_KNOW_NOTE } from '../lib/explain';
-import { explainTaps, paintTaps } from '../lib/taps';
+import { explainTaps, HOW_WE_KNOW_NOTE, paintTaps, paintWeeks } from '../lib/taps';
 import { saveWallpaper } from '../lib/wallpaper';
 import { Orb } from './Orb';
 
@@ -18,25 +15,23 @@ type Step = 'intro' | 'now' | 'sun' | 'chart' | 'card' | 'take';
 const QUESTIONS: Step[] = ['now', 'sun', 'chart'];
 const ORDER: Step[] = ['intro', 'now', 'sun', 'chart', 'card', 'take'];
 
-/** A blank self, before anything is known: a large, faint centre. */
-const BLANK: Mood = { angle: 0, strength: 0 };
-
 const colourName = (m: Mood) => pigmentName(m.angle);
 
 /**
  * The two ends of what the wallpaper does, painted by the same model the app
- * runs: a steady stretch and a busy one, from the simulator (docs/model.md).
+ * runs: a steady stretch and an unsettled one, from the simulator
+ * (docs/model.md). The date is arbitrary.
  */
+const DEMO_DAY = '2026-01-01';
+const lifeOf = (life: 'steady' | 'unsettledMonth') => paint(simulate(life, DEMO_DAY, { seed: 3 }), DEMO_DAY);
 const DEMOS = {
-  steady: { label: 'Steady days', painting: toPainting(simulate('calm', 2)) },
-  busy: { label: 'Busy days', painting: toPainting(simulate('chaotic', 2)) },
+  steady: { label: 'Steady days', painting: lifeOf('steady') },
+  busy: { label: 'Busy days', painting: lifeOf('unsettledMonth') },
 } as const;
 type Demo = keyof typeof DEMOS;
 
-/** The same two ends in the new model, for the cards that draw from it. The date is arbitrary. */
-const DEMO_DAY = '2026-01-01';
-const demoTaps = (demo: Demo) =>
-  paint(simulateLife(demo === 'steady' ? 'steady' : 'unsettledMonth', DEMO_DAY, { seed: 3 }), DEMO_DAY);
+/** How thin a birth chart is painted. It is a starting palette, not something we know. */
+const CHART_CONFIDENCE = 0.55;
 
 /**
  * The front page: what Aurascope is, shown first, then made yours.
@@ -124,28 +119,23 @@ export function Home({
     };
   }, [placeQuery, place]);
 
-  // The optional starting palette: the signs given so far.
   // What the orb paints. On the first screen it is the demo. After that it is
-  // this person's own check-ins, with today's tap previewed as it is made. A new
-  // person gets a big soft centre because nothing is known yet; a chart, if
-  // they give one, paints a starting field until real days exist.
+  // this person's own check-ins, with today's tap previewed as it is made. A
+  // chart, if they give one, is a thin wash behind the first tap until real days
+  // exist.
   const day = today();
   const painting = useMemo(() => {
-    if (step === 'intro') return { ...DEMOS[demo].painting };
+    if (step === 'intro') return DEMOS[demo].painting;
     const list = mood ? record(saved.checkins, day, mood.angle) : saved.checkins;
-    if (!list.length) return { history: 0, tilt: 0, churn: 0, weeks: [] as Mood[], now: BLANK };
     if (sun && list.length === 1) {
-      const now = { angle: list[0].angle, strength: 0.85 };
-      return { history: chart ? 63 : 28, tilt: 0, churn: 0, weeks: chartWeeks(sun, chart?.moon, chart?.rising), now };
+      return paintWeeks(chartWeeks(sun, chart?.moon, chart?.rising), day, {
+        history: chart ? 63 : 28,
+        now: { angle: list[0].angle, strength: 0.85 },
+        confidence: CHART_CONFIDENCE,
+      });
     }
-    return paintingFromCheckins(list, day);
+    return paintTaps(list, day);
   }, [step, demo, mood, sun, chart, saved.checkins, day]);
-
-  // The same check-ins in the new model. A birth chart is not a mood, so it is not in here.
-  const taps = useMemo(() => {
-    if (step === 'intro') return demoTaps(demo);
-    return paintTaps(mood ? record(saved.checkins, day, mood.angle) : saved.checkins, day);
-  }, [step, demo, mood, saved.checkins, day]);
 
   /** Keep today's answer on this device. */
   const commitMood = () => {
@@ -186,17 +176,14 @@ export function Home({
     if (!surface.current) return;
     setSaving(true);
     try {
-      await saveWallpaper(surface.current, { ...painting, painting: taps }, card);
+      await saveWallpaper(surface.current, painting, card);
     } finally {
       setSaving(false);
     }
   };
 
   /** Plain sentences on why the wallpaper looks the way it does. */
-  const how = useMemo(
-    () => (card === 'watercolour' ? explainTaps : explainCheckins)(saved.checkins, day),
-    [card, saved.checkins, day],
-  );
+  const how = useMemo(() => explainTaps(saved.checkins, day), [saved.checkins, day]);
 
   const forget = () => {
     clearSaved();
@@ -259,16 +246,7 @@ export function Home({
       </header>
 
       <div className="st-canvas">
-        <Orb
-          className="st-orb"
-          history={painting.history}
-          tilt={painting.tilt}
-          churn={painting.churn}
-          weeks={painting.weeks}
-          now={painting.now}
-          painting={taps}
-          card={card}
-        />
+        <Orb className="st-orb" painting={painting} card={card} />
       </div>
 
       <section className="st-panel" aria-live="polite">
@@ -439,16 +417,7 @@ export function Home({
                     className={card === c.id ? 'is-on' : ''}
                     onClick={() => setCard(c.id)}
                   >
-                    <Orb
-                      className="st-card__preview"
-                      history={painting.history}
-                      tilt={painting.tilt}
-                      churn={painting.churn}
-                      weeks={painting.weeks}
-                      now={painting.now}
-                      painting={taps}
-                      card={c.id}
-                    />
+                    <Orb className="st-card__preview" painting={painting} card={c.id} />
                     <span className="st-card__name">{c.name}</span>
                     <span className="st-card__note">{c.note}</span>
                   </button>

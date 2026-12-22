@@ -86,18 +86,15 @@ meaningless to a bystander.
 
 | Part | Means |
 |---|---|
-| **The centre** | You, now. Its colour is the current mood. Its **size is reactivity**: with little history every small change swings the reading, so a new user has a big centre; it settles small as history builds. |
-| **The field** | Your history. **Distance from the centre is time**: recent days paint close in, older days further out, the oldest thinner and paler. The field grows outward as history accumulates. |
-| **Tilt** | A **mood shift** tips the whole disc into an ellipse, as if seeing a 3D field at an angle, and **churns** the paint: strokes from other days land out of place, so colours mix across the field and into the centre. Aligning settles it again. |
+| **The centre** | You, now: the last thing you said. It fades the longer ago that was. |
+| **The field** | Your history. **Distance from the centre is time**: today at the centre, thirteen weeks ago at the edge of the screen. It grows outward as history builds, and what is not known stays bare. |
+| **Roughness** | How much a week moved around, shown in that week only. |
+| **Thinness** | How unsure we are. A stretch without check-ins is a thin ring. |
+| **Tilt** | How far now is from the usual you set. It presses the whole painting flat, as if seen at an angle. There is no screen for setting your usual yet, so nothing tilts today. |
 
 There are no discrete rings. Consistency shows as an even colour across the
-outside; a changeable stretch shows as mixed or banded colour exactly where in
-time it happened.
-
-**The ideal is a small, solid centre and an even outside.** Small means a settled
-baseline; solid means nothing has recently shifted. A big centre means new or
-reactive; a centre flecked with other colours means something has moved, which
-is the cue to align.
+outside; a changeable stretch shows as mixed colour exactly where in time it
+happened. Neither is better: the painting describes and does not judge.
 
 ### The mood palette
 
@@ -166,27 +163,30 @@ The **cards** in aura.scope.cards are the background styles. A reading is data
 (a history of moods, how you are now, how far you have drifted); a card is how
 that reading is drawn, chosen the way someone would choose a watch face.
 
-**Every card encodes the same things**: the centre is you now, sized by
-reactivity; the field is your history, read outward; a shift tilts and churns
-it. Changing card never changes what the painting says, only its medium.
+**Every card encodes the same things**: the centre is you now; the field is your
+history, read outward to the edge of the screen; a rough week looks rough; thin
+paint means we are unsure and bare ground means we do not know. Changing card
+never changes what the painting says, only its medium.
 
 | Card | Medium | Code |
 |---|---|---|
 | **Classical** | Oil: radial strokes laid on with a knife, on primed canvas | `paintOrb` in `packages/brand/src/orb.ts` |
-| **Ambient wave** | Light: soft, undulating bands layered from the outside in | `paintWaves` in `packages/brand/src/waves.ts` |
-| **Watercolour** | Washes of pigment on rough paper; thin where we are unsure, bare where we do not know | `paintWatercolour` in `packages/brand/src/watercolour.ts` |
+| **Ambient wave** | Light: soft, undulating bands spreading out from the centre | `paintWaves` in `packages/brand/src/waves.ts` |
+| **Watercolour** | Washes of pigment on rough paper | `paintWatercolour` in `packages/brand/src/watercolour.ts` |
 
-**Watercolour is the first card on the new model** ([model.md](model.md)). It draws
-only from `@aurascope/model`; Classical and Ambient wave still draw from the older
-code, so until they move the same check-ins can look different between cards. A
-birth chart does not colour it, because a chart is not a mood. `npm run styles`
-opens every simulated life in it, and `watercolour.test.ts` measures the paint
-against the same lives. A new card should pass both.
+Cards are registered in `packages/brand/src/cards.ts`. Each is given a `Painting`
+from `@aurascope/model` ([model.md](model.md)) and nothing else, and they share
+one layout, `packages/brand/src/field.ts`: **a phone is not square, so the
+painting is not a disc.** The centre is round, and the rings take on the screen's
+shape as they grow. The preview has the shape of the wallpaper it saves.
 
+A new card is one painter, one line in the registry and one line in
+`cards.test.ts`, which measures the paint of every card against the simulated
+lives. `npm run styles` shows all of them side by side. Candidates: halftone print
+(the original paper identity), ink, stained glass, a gilded Renaissance panel.
 
-Cards are registered in `packages/brand/src/cards.ts`; each is given the same
-options and shares `prepareCanvas()` for size, stock, palette and seeding. A new
-card is one painter and one line in the registry. Candidates: halftone print (the original paper identity), ink, stained glass.
+A birth chart, if given, is a thin wash behind the first check-in. It is a starting
+palette, not a mood, so it never enters the model and real days replace it.
 
 The front page asks for a card after it explains the painting, and the saved
 wallpaper is painted in it.

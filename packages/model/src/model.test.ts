@@ -182,7 +182,16 @@ describe('explaining it', () => {
     expect(explain({ checkins: [tap(9, 'Low')] }, TODAY)).toEqual([
       'You said Low 9 days ago, and the colour holds, fading, until you check in again.',
       'The centre is faint because it has been a while since you checked in.',
+      'It reaches back 9 days, to when you started. Beyond that is bare.',
     ]);
+  });
+  it('explains the older rings that can be seen', () => {
+    const of = (life: 'twoWeekGap' | 'unsettledMonth' | 'steady') => explain(simulate(life, TODAY), TODAY).join(' ');
+    expect(of('twoWeekGap')).toMatch(/It is thin about 3( to 4)? weeks back, because you did not check in then\./);
+    expect(of('unsettledMonth')).toMatch(/It is rough about 4 to 7 weeks back/);
+    expect(of('steady')).not.toMatch(/thin|rough/);
+    const twenty = Array.from({ length: 20 }, (_, i) => tap(19 - i, 'Calm'));
+    expect(explain({ checkins: twenty }, TODAY)).toContain('It reaches back 19 days, to when you started. Beyond that is bare.');
   });
   it('never judges, for any life', () => {
     for (const life of LIVES) {

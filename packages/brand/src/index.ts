@@ -49,14 +49,11 @@ export {
   moodAt,
   nearestMood,
   pigmentName,
-  reactivity,
-  scatter,
   MOODS,
-  SAMPLE_WEEKS,
   type Mood,
-  type OrbOptions,
 } from './orb';
 
 export { paintWaves, waveRadius } from './waves';
-export { CARDS, cardById, type Card, type CardId, type CardOptions } from './cards';
-export { paintWatercolour, type WatercolourOptions } from './watercolour';
+export { CARDS, cardById, type Card, type CardId } from './cards';
+export { paintWatercolour } from './watercolour';
+export { CENTRE_Y, type PaintOptions } from './field';
