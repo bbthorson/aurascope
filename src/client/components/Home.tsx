@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { CARDS, MOODS, pigmentName, token, type CardId, type Mood } from '@aurascope/brand';
+import { paint } from '@aurascope/model';
+import { simulate as simulateLife } from '@aurascope/model/simulate';
 import { moonAndRising, sunSign } from '../../shared/astrology-utils';
 import { chartWeeks, SIGN_MOOD } from '../../shared/aura/sign-palette';
 import { toPainting } from '../../shared/aura/model';
@@ -8,6 +10,7 @@ import { paintingFromCheckins, record, daysBetween } from '../../shared/aura/che
 import { searchPlaces, type Place } from '../lib/places';
 import { clearSaved, loadSaved, save as persist, today } from '../lib/checkins';
 import { explainCheckins, HOW_WE_KNOW_NOTE } from '../lib/explain';
+import { explainTaps, paintTaps } from '../lib/taps';
 import { saveWallpaper } from '../lib/wallpaper';
 import { Orb } from './Orb';
 
@@ -29,6 +32,11 @@ const DEMOS = {
   busy: { label: 'Busy days', painting: toPainting(simulate('chaotic', 2)) },
 } as const;
 type Demo = keyof typeof DEMOS;
+
+/** The same two ends in the new model, for the cards that draw from it. The date is arbitrary. */
+const DEMO_DAY = '2026-01-01';
+const demoTaps = (demo: Demo) =>
+  paint(simulateLife(demo === 'steady' ? 'steady' : 'unsettledMonth', DEMO_DAY, { seed: 3 }), DEMO_DAY);
 
 /**
  * The front page: what Aurascope is, shown first, then made yours.
@@ -133,6 +141,12 @@ export function Home({
     return paintingFromCheckins(list, day);
   }, [step, demo, mood, sun, chart, saved.checkins, day]);
 
+  // The same check-ins in the new model. A birth chart is not a mood, so it is not in here.
+  const taps = useMemo(() => {
+    if (step === 'intro') return demoTaps(demo);
+    return paintTaps(mood ? record(saved.checkins, day, mood.angle) : saved.checkins, day);
+  }, [step, demo, mood, saved.checkins, day]);
+
   /** Keep today's answer on this device. */
   const commitMood = () => {
     if (!mood) return;
@@ -172,14 +186,17 @@ export function Home({
     if (!surface.current) return;
     setSaving(true);
     try {
-      await saveWallpaper(surface.current, painting, card);
+      await saveWallpaper(surface.current, { ...painting, painting: taps }, card);
     } finally {
       setSaving(false);
     }
   };
 
   /** Plain sentences on why the wallpaper looks the way it does. */
-  const how = useMemo(() => explainCheckins(saved.checkins, day), [saved.checkins, day]);
+  const how = useMemo(
+    () => (card === 'watercolour' ? explainTaps : explainCheckins)(saved.checkins, day),
+    [card, saved.checkins, day],
+  );
 
   const forget = () => {
     clearSaved();
@@ -249,6 +266,7 @@ export function Home({
           churn={painting.churn}
           weeks={painting.weeks}
           now={painting.now}
+          painting={taps}
           card={card}
         />
       </div>
@@ -428,6 +446,7 @@ export function Home({
                       churn={painting.churn}
                       weeks={painting.weeks}
                       now={painting.now}
+                      painting={taps}
                       card={c.id}
                     />
                     <span className="st-card__name">{c.name}</span>

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import type { Painting } from '@aurascope/model';
 import { cardById, onStockChange, type CardId, type Mood } from '@aurascope/brand';
 
 /**
@@ -17,6 +18,7 @@ export function Orb({
   churn,
   weeks,
   now,
+  painting,
   card = 'classical',
   weave = false,
   className,
@@ -27,6 +29,8 @@ export function Orb({
   churn?: number;
   weeks: readonly Mood[];
   now?: Mood;
+  /** The new model's reading, for the cards that draw from it. */
+  painting?: Painting;
   /** Which card paints it. */
   card?: CardId;
   /** The canvas weave under the paint; off where the page ground already shows. */
@@ -35,8 +39,8 @@ export function Orb({
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const frame = useRef(0);
-  const latest = useRef({ history, tilt, churn, weeks, now, weave, card });
-  latest.current = { history, tilt, churn, weeks, now, weave, card };
+  const latest = useRef({ history, tilt, churn, weeks, now, painting, weave, card });
+  latest.current = { history, tilt, churn, weeks, now, painting, weave, card };
 
   const schedule = () => {
     cancelAnimationFrame(frame.current);
@@ -45,7 +49,7 @@ export function Orb({
     });
   };
 
-  useEffect(schedule, [history, tilt, churn, weeks, now, weave, card]);
+  useEffect(schedule, [history, tilt, churn, weeks, now, painting, weave, card]);
 
   useEffect(() => {
     const canvas = ref.current;

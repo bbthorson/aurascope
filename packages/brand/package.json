@@ -14,7 +14,11 @@
     "./halftone": "./src/halftone.ts",
     "./aura": "./src/aura.ts",
     "./orb": "./src/orb.ts",
-    "./cards": "./src/cards.ts"
+    "./cards": "./src/cards.ts",
+    "./watercolour": "./src/watercolour.ts"
   },
-  "files": ["src"]
+  "files": ["src"],
+  "dependencies": {
+    "@aurascope/model": "*"
+  }
 }

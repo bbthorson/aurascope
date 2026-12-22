@@ -7,8 +7,8 @@ It is **built on published findings, but it is not a validated instrument.** The
 parts have research behind them. This combination has not been tested. It is not
 medical, it does not diagnose, and it never predicts illness.
 
-The method is implemented in [`packages/model`](../packages/model). **The app does
-not use it yet**: see [What the app does today](#what-the-app-does-today).
+The method is implemented in [`packages/model`](../packages/model). **Only the
+Watercolour card uses it so far**: see [What the app does today](#what-the-app-does-today).
 
 Each rule carries one of three labels:
 
@@ -246,7 +246,9 @@ mood.
 
 ## What the app does today
 
-The app still paints with the older code in `src/shared/aura`.
+The Watercolour card paints from this method. The front page's other two cards,
+Classical and Ambient wave, still paint with the older code in `src/shared/aura`,
+and that is what "Today" means below.
 
 | | Today | This method |
 |---|---|---|

@@ -174,11 +174,19 @@ it. Changing card never changes what the painting says, only its medium.
 |---|---|---|
 | **Classical** | Oil: radial strokes laid on with a knife, on primed canvas | `paintOrb` in `packages/brand/src/orb.ts` |
 | **Ambient wave** | Light: soft, undulating bands layered from the outside in | `paintWaves` in `packages/brand/src/waves.ts` |
+| **Watercolour** | Washes of pigment on rough paper; thin where we are unsure, bare where we do not know | `paintWatercolour` in `packages/brand/src/watercolour.ts` |
 
-Cards are registered in `packages/brand/src/cards.ts`; each takes the same
+**Watercolour is the first card on the new model** ([model.md](model.md)). It draws
+only from `@aurascope/model`; Classical and Ambient wave still draw from the older
+code, so until they move the same check-ins can look different between cards. A
+birth chart does not colour it, because a chart is not a mood. `npm run styles`
+opens every simulated life in it, and `watercolour.test.ts` measures the paint
+against the same lives. A new card should pass both.
+
+
+Cards are registered in `packages/brand/src/cards.ts`; each is given the same
 options and shares `prepareCanvas()` for size, stock, palette and seeding. A new
-card is one painter and one line in the registry. Candidates: watercolour,
-halftone print (the original paper identity), ink, stained glass.
+card is one painter and one line in the registry. Candidates: halftone print (the original paper identity), ink, stained glass.
 
 The front page asks for a card after it explains the painting, and the saved
 wallpaper is painted in it.

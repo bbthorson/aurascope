@@ -40,6 +40,7 @@ still take everything else.
 | `aura.ts`        | `auraHalo(canvas, bands)` — the aura as overprinted screens, not a glow |
 | `orb.ts`         | `paintOrb(canvas, opts)` — the Classical card, the aura as an oil painting; `prepareCanvas()` shared by every card; the pure colour maths (`moodColor`, `moodAt`, `reactivity`, `pigmentName`) and `MOODS` |
 | `waves.ts`       | `paintWaves(canvas, opts)` — the Ambient wave card |
+| `watercolour.ts` | `paintWatercolour(canvas, painting)` — the Watercolour card, painted from `@aurascope/model`; `washes()` is its pure part |
 | `cards.ts`       | `CARDS`, `cardById()` — the background styles a reading can be painted in |
 
 ## Rules this package enforces

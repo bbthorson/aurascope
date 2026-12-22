@@ -166,7 +166,7 @@ export type Prepared = {
  * card, so they all agree on size, stock and colour, and the same reading with
  * the same seed always paints the same picture.
  */
-export function prepareCanvas(canvas: HTMLCanvasElement, opts: OrbOptions): Prepared | null {
+export function prepareCanvas(canvas: HTMLCanvasElement, opts: Pick<OrbOptions, 'size' | 'seed'>): Prepared | null {
   const W = opts.size?.width ?? canvas.clientWidth;
   const H = opts.size?.height ?? canvas.clientHeight;
   if (!W || !H) return null;

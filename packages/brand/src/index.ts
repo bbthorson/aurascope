@@ -58,4 +58,5 @@ export {
 } from './orb';
 
 export { paintWaves, waveRadius } from './waves';
-export { CARDS, cardById, type Card, type CardId } from './cards';
+export { CARDS, cardById, type Card, type CardId, type CardOptions } from './cards';
+export { paintWatercolour, type WatercolourOptions } from './watercolour';

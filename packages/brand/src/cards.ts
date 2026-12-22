@@ -9,19 +9,37 @@
  */
 
 import { paintOrb, type OrbOptions } from './orb';
+import type { Painting } from '@aurascope/model';
+import { paintWatercolour } from './watercolour';
 import { paintWaves } from './waves';
+
+/**
+ * What a card is given. `painting` is the new model's reading (docs/model.md);
+ * the rest is the older one, which Classical and Ambient wave still draw from.
+ */
+export type CardOptions = OrbOptions & { painting?: Painting };
 
 export type Card = {
   id: string;
   name: string;
   /** One line on what it looks like. */
   note: string;
-  paint: (canvas: HTMLCanvasElement, opts: OrbOptions) => void;
+  paint: (canvas: HTMLCanvasElement, opts: CardOptions) => void;
 };
+
+const NOTHING: Painting = { method: '', days: [], weeks: [], tilt: 0, ask: false };
 
 export const CARDS = [
   { id: 'classical', name: 'Classical', note: 'Oil, laid on with a knife', paint: paintOrb },
   { id: 'wave', name: 'Ambient wave', note: 'Soft light, moving slowly', paint: paintWaves },
+  {
+    id: 'watercolour',
+    name: 'Watercolour',
+    note: 'Thin washes on rough paper',
+    // Without a reading nothing is known, and nothing known is bare paper.
+    paint: (canvas: HTMLCanvasElement, { painting, seed, size, centerY }: CardOptions) =>
+      paintWatercolour(canvas, painting ?? NOTHING, { seed, size, centerY }),
+  },
 ] as const satisfies readonly Card[];
 
 export type CardId = (typeof CARDS)[number]['id'];
