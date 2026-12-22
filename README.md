@@ -30,7 +30,7 @@ src/
     components/   Home (the steps) and Orb (the canvas)
     lib/          check-ins on this device, birth chart, saving the wallpaper
     styles/       where things sit; what they are made of is the brand's
-  worker/       serves the page
+  worker/       answers sign-in; Cloudflare serves the page itself
     auth.ts       Bluesky sign-in. Works, but nothing uses it yet
 ```
 
@@ -74,6 +74,10 @@ only who someone is. Anything that comes back should request exactly the access 
 needs, and no more.
 
 ## Deploy
+
+The page's security policy is `public/_headers`. It blocks anything not listed, so a
+new outside service has to be added there. The dev server does not apply it: check with
+`npm run preview`.
 
 ```bash
 npm run deploy

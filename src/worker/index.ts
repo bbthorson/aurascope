@@ -13,7 +13,9 @@ export type Env = {
 
 const app = new Hono<{ Bindings: Env }>();
 
-app.use('*', securityHeaders);
+// Paths answered here must also be in `run_worker_first` in wrangler.jsonc.
+app.use('/auth/*', securityHeaders);
+app.use('/healthz', securityHeaders);
 
 // Sign-in. Same-origin only: the session cookie is the credential.
 app.all('/auth/*', async (c) => (await getAuth(c.env).handle(c.req.raw)) ?? c.notFound());
