@@ -5,7 +5,7 @@
  * how rested a person is compared with their own trailing baseline. Together
  * they are a point `a = (short, medium, long)`; the point's projection on the
  * diagonal is the level, and what is left over is the disagreement between
- * timescales. This predates the method in docs/model.md; see "What the code
+ * timescales. This predates the method in docs/model.md; see "What the app
  * does today" there for the differences.
  *
  * Everything here is pure and deterministic. The weights and the display

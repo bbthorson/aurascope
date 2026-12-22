@@ -7,8 +7,8 @@ It is **built on published findings, but it is not a validated instrument.** The
 parts have research behind them. This combination has not been tested. It is not
 medical, it does not diagnose, and it never predicts illness.
 
-It also describes the method we are moving to, not what the code does today. The
-differences are listed in [What the code does today](#what-the-code-does-today).
+The method is implemented in [`packages/model`](../packages/model). **The app does
+not use it yet**: see [What the app does today](#what-the-app-does-today).
 
 Each rule carries one of three labels:
 
@@ -50,10 +50,10 @@ wrong when moods sit on opposite sides of the wheel.
 People differ in the state they tend to return to. *(Research: Kuppens 2010.)*
 We call that point your **home base**, `h`.
 
-- **You set it.** After a few weeks we suggest one, the middle of your own
-  check-ins, and you accept or change it. *(Our choice.)*
-- **It never moves on its own.** If your last few months look different, the app
-  may ask whether your usual has changed. *(Our choice.)*
+- **You set it.** After 14 taps over at least three weeks we suggest one, the middle
+  of your own check-ins, and you accept or change it. *(Our choice.)*
+- **It never moves on its own.** If your last four weeks sit somewhere clearly
+  different, the app may ask whether your usual has changed. *(Our choice.)*
 
 The second rule matters. If "usual" silently follows you, months of strain
 slowly become the new normal and disappear from the picture.
@@ -141,8 +141,9 @@ replaced only when you agree to it, for example after a change in fitness.
 
 Strain does exactly three things:
 
-1. **Roughness.** A week whose strain jumps around a lot is drawn rougher, even
-   with few taps.
+1. **Roughness.** Jumps in strain are measured the same way as jumps in mood. Up to
+   1.5 counts as ordinary and 3 as fully rough. A week takes whichever is rougher,
+   taps or strain. *(Untested: 1.5 is where 99 in 100 steady simulated weeks fall.)*
 2. **Faintness.** On a day with no tap and strain more than 2 away from usual,
    confidence is halved. Something may have changed, and we don't know what.
 3. **A question.** When strain and your last tap point different ways, the widget
@@ -247,7 +248,9 @@ Sleep regularity (Phillips et al. 2017, [doi][phillips]) was in the earlier draf
 It is left out because the study linked it to grades and body clock timing, not
 mood.
 
-## What the code does today
+## What the app does today
+
+The app still paints with the older code in `src/shared/aura`.
 
 | | Today | This method |
 |---|---|---|
@@ -273,7 +276,7 @@ as distance from the centre.
 | Steady and content | Even, smooth |
 | Steady, then one bad day | Only the centre and its week change |
 | Unsettled month | Rough in that month only |
-| Low for six months | Evenly blue, **clearly different from steady and content** |
+| Low for six months, tapping at least every third day | Evenly blue, **clearly different from steady and content** |
 | Two weeks with no taps | A faint band, not a mood |
 | Strained signals, calm taps | Calm colours, rougher texture |
 
@@ -294,8 +297,12 @@ here. Paintings record the version that made them.
 
 ## Open questions
 
-1. **How little tapping is enough?** One tap a day works on paper. Twice a week may
-   be what people do.
+1. **How little tapping is enough?** In simulation, someone low for six months whose
+   home base is Content is painted correctly if they tap at least every third day.
+   Tapping once a week, they are painted closer to Content than to Low on more than
+   half of days, because the estimate eases home between taps. That is a real
+   weakness. Options: let only confidence fade and hold the colour, ease towards
+   recent taps instead of home, or ask about a new home base sooner.
 2. **Should a tap have a strength?** It would say more, and cost a second gesture.
 3. **How should Apple's State of Mind map onto the wheel?** It has no energy value.
 4. **Does time of day matter?** Morning and evening taps may not be comparable.

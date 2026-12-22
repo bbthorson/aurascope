@@ -1,0 +1,12 @@
+{
+  // No DOM and no platform types: this has to run in a browser, a worker and a
+  // phone alike, so reaching for `window` or `process` should not typecheck.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": [],
+    "composite": true,
+    "tsBuildInfoFile": "../../node_modules/.tmp/tsconfig.model.tsbuildinfo"
+  },
+  "include": ["src"]
+}

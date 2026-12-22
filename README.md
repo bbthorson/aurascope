@@ -18,7 +18,7 @@ The design work is the load-bearing part of this repo. Read in this order:
 | | |
 |---|---|
 | [`docs/app.md`](docs/app.md) | The native app: the app you don't open (direction) |
-| [`docs/model.md`](docs/model.md) | How mood is tracked and painted, with the evidence for each rule (method v0.1, draft; ahead of the code) |
+| [`docs/model.md`](docs/model.md) | How mood is tracked and painted, with the evidence for each rule (method v0.1, draft; built in `packages/model`, not yet used by the app) |
 | [`docs/value-prop.md`](docs/value-prop.md) | What Aurascope is for: everyone's ask, blended into one public signal (draft) |
 | [`docs/archive/rebuild.md`](docs/archive/rebuild.md) | Archive: what was torn out and why |
 | [`docs/client-first.md`](docs/client-first.md) | Why a client ships before a network; the two-axis layout |
@@ -65,6 +65,8 @@ src/
     bluesky/           appview types, mapping, the sign feeds
     feed-builder.ts    astrology-utils.ts, zodiac-vectors.ts, constants.ts, …
 packages/
+  model/               @aurascope/model — how mood is tracked (docs/model.md). Pure,
+                       for the web and native apps; the app does not use it yet
   brand/               @aurascope/brand — tokens (paper and the canvas surface),
                        primitives, controls, the mood palette, and the cards
                        that paint an aura (Classical, Ambient wave)
@@ -95,7 +97,7 @@ Both are enforced by tests (`npm test`), not review. The reasoning is in
 ```bash
 npm install
 npm run dev        # SPA + worker on one origin
-npm test           # 144 tests, including the design-system checks
+npm test           # all tests, including the design-system checks
 npm run typecheck
 npm run preview    # build, then serve through wrangler
 ```
