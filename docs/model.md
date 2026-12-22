@@ -1,6 +1,6 @@
 # How Aurascope tracks mood
 
-**Method version 0.1, draft.** This is written to be published: anyone should be
+**Method version 0.2, draft.** This is written to be published: anyone should be
 able to read it, check it, and disagree with it.
 
 It is **built on published findings, but it is not a validated instrument.** The
@@ -19,8 +19,7 @@ Each rule carries one of three labels:
 ## In short
 
 1. You say how you are, with one tap. **What you say is the truth for that day.**
-2. Between taps, the estimate eases back towards your usual, and we become less
-   sure of it.
+2. Between taps, the colour holds and the paint fades, because we become less sure.
 3. Signals such as sleep and heart rate never decide your mood. They only affect
    how rough and how faint the paint is.
 4. The painting shows it: distance from the centre is time, colour is how you
@@ -58,24 +57,21 @@ We call that point your **home base**, `h`.
 The second rule matters. If "usual" silently follows you, months of strain
 slowly become the new normal and disappear from the picture.
 
-### 3. Between taps, the estimate eases home
+The home base is used for one thing, the painting's tilt. It never changes a colour.
 
-On a day with a tap, the estimate `m` is that tap. Afterwards, with `Δ` days since
-the last tap `c`:
+### 3. Between taps, the colour holds
 
-```
-m = h + (c − h) · 0.5^(Δ / H)
-```
+On a day without a tap, the mood `m` is still the last thing you told us. The colour
+stays and the paint fades (section 4). *(Our choice.)*
 
-The shape, a pull back towards home, is **research**. The half-life `H` is
-**untested**: we start at 3 days, the same for everyone. The studies behind this
-used far more frequent check-ins, so the right value for one tap a day is unknown.
+The research suggests a different rule: moods are pulled back towards home, so the
+colour should drift there. We tried that first, in version 0.1. It is only right
+while the home base is right. In simulation, someone low for six months who tapped
+once a week was painted closer to their old usual on more than half of days. The
+painting said they were recovering when they had said no such thing.
 
-If there is no home base yet, the last tap holds and does not ease anywhere.
-
-**Example.** Home is mildly calm (315°, strength 0.5). You tap Tense (135°, 0.85)
-and then nothing for three days. The estimate is now halfway home: still on the
-tense side, but faint (strength about 0.18).
+Holding has a cost too: one bad day followed by silence stays on the painting until
+the next tap, getting fainter.
 
 ### 4. We say how sure we are
 
@@ -160,11 +156,11 @@ be given in one sentence. And you know how you feel better than we do.
 | Part of the painting | Meaning |
 |---|---|
 | Distance from the centre | Time: now at the centre, about three months ago at the edge |
-| Colour | The mood estimate `m` for that day |
+| Colour | The mood `m` for that day: what you said, or the last thing you said |
 | Strength of colour | How far the mood is from neutral |
 | Roughness | How unsettled that week was |
 | Thin paint, bare canvas | How unsure we are |
-| Tilt | How far now is from your home base |
+| Tilt | How far now is from your home base, settling as confidence fades |
 
 - **Colour is your actual mood, not a comparison with your usual.** A long low
   stretch stays blue for as long as it lasts.
@@ -231,7 +227,7 @@ before this is published.
 
 | Finding | Used for | Limits | Source |
 |---|---|---|---|
-| Feelings vary around a personal home base and are pulled back to it | Sections 2 and 3 | Frequent check-ins, not one a day | Kuppens et al. 2010, [doi][kuppens] |
+| Feelings vary around a personal home base and are pulled back to it | Section 2, and the rule we rejected in section 3 | Frequent check-ins, not one a day | Kuppens et al. 2010, [doi][kuppens] |
 | Jumps between successive check-ins capture instability better than overall variance | Section 5 | Shown with clinical groups | Jahng et al. 2008, [doi][jahng] |
 | Such measures add little to predicting wellbeing | What we don't claim | | Dejonckheere et al. 2019, [doi][dejonckheere] |
 | Heart-rate variability changes under stress | Section 6 | A sign of stress, not of pleasant or unpleasant mood | Kim et al. 2018, [doi][kim] |
@@ -256,7 +252,7 @@ The app still paints with the older code in `src/shared/aura`.
 |---|---|---|
 | Colour | From taps in one path, from strain in another, so yellow can mean "joyful" or "slightly strained" | Taps only |
 | Usual | The last 90 days, always moving | A home base and reference period that change only when you agree |
-| Between taps | The last colour holds | Eases home and fades |
+| Between taps | The last colour holds, as strong as ever | Holds and fades |
 | Unsettledness | One value for the whole painting | One per week |
 | Edge of the painting | 90 days drawn from nine weeks of colour, so recent weeks repeat at the edge | Thirteen weeks, or bare canvas |
 | Arithmetic | Averages angles | Averages points |
@@ -276,13 +272,13 @@ as distance from the centre.
 | Steady and content | Even, smooth |
 | Steady, then one bad day | Only the centre and its week change |
 | Unsettled month | Rough in that month only |
-| Low for six months, tapping at least every third day | Evenly blue, **clearly different from steady and content** |
+| Low for six months, tapping daily or weekly | Blue throughout, **clearly different from steady and content** |
 | Two weeks with no taps | A faint band, not a mood |
 | Strained signals, calm taps | Calm colours, rougher texture |
 
-**2. Ourselves.** A few months of real taps, to choose `H` and `C` by how well the
-estimate predicts the next tap. It has to beat two simple guesses: "same as last
-time" and "your usual". If it doesn't, we use the simpler guess.
+**2. Ourselves.** A few months of real taps, to test sections 3 and 4. Is
+the last tap a better guess at the next one than your usual is? If not, holding is the
+wrong rule. And does the last tap become a worse guess at the rate `C` says it does?
 
 **3. A small opt-in study.** The same test with other people, plus one question: is
 this a fair picture of your month? No claim that it works comes before this, and
@@ -293,16 +289,14 @@ the results are published either way.
 Any change to a formula, weight or constant gets a new version number and an entry
 here. Paintings record the version that made them.
 
+- **0.2**: between taps the colour holds instead of easing towards the home base, and
+  the tilt fades with confidence.
 - **0.1**: first draft of the published method. Replaces the three-timescale draft.
 
 ## Open questions
 
-1. **How little tapping is enough?** In simulation, someone low for six months whose
-   home base is Content is painted correctly if they tap at least every third day.
-   Tapping once a week, they are painted closer to Content than to Low on more than
-   half of days, because the estimate eases home between taps. That is a real
-   weakness. Options: let only confidence fade and hold the colour, ease towards
-   recent taps instead of home, or ask about a new home base sooner.
+1. **How little tapping is enough?** Weekly taps keep the colours honest, but
+   roughness needs several taps close together, and suggesting a home base needs 14.
 2. **Should a tap have a strength?** It would say more, and cost a second gesture.
 3. **How should Apple's State of Mind map onto the wheel?** It has no energy value.
 4. **Does time of day matter?** Morning and evening taps may not be comparable.

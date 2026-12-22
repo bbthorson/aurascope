@@ -2,7 +2,6 @@ import { type Checkin, sorted } from './checkins';
 import {
   CONFIDENCE_HALF_LIFE_DAYS,
   DAYS,
-  HOME_HALF_LIFE_DAYS,
   METHOD_VERSION,
   STRAIN_AWAY,
   WEEKS,
@@ -16,7 +15,7 @@ import { strainRoughness, tapRoughness } from './unsettled';
 /** Everything the method knows about a person. The app stores it; nothing here does. */
 export type History = {
   checkins: readonly Checkin[];
-  /** Set by the person. Without one, moods hold between taps instead of easing. */
+  /** Set by the person. Only the tilt uses it; without one there is none. */
   home?: Point;
   signals?: readonly SignalDay[];
   /** From `buildReference`, kept by the app. Without one, signals say nothing. */
@@ -25,7 +24,7 @@ export type History = {
 
 export type PaintedDay = {
   day: Day;
-  /** Null before the first tap: we do not know, so it is bare canvas. */
+  /** The last thing they said. Null before the first tap: we do not know, so it is bare canvas. */
   mood: Point | null;
   /** 0 to 1, how sure we are. Drawn as how thick the paint is. */
   confidence: number;
@@ -45,18 +44,11 @@ export type Painting = {
   days: PaintedDay[];
   /** The last seven days first. */
   weeks: PaintedWeek[];
-  /** 0 to 1: how far now is from home. */
+  /** 0 to 1: how far now is from home, fading with confidence so an old tap does not tip it forever. */
   tilt: number;
   /** True when signals and the last tap point different ways, so a tap would help. Never a notification. */
   ask: boolean;
 };
-
-/** The mood after `days` without a tap: easing home, or holding where there is no home. */
-export function ease(tap: Point, home: Point | undefined, days: number): Point {
-  if (!home) return tap;
-  const left = halving(days, HOME_HALF_LIFE_DAYS);
-  return { v: home.v + (tap.v - home.v) * left, a: home.a + (tap.a - home.a) * left };
-}
 
 /** Strain for every day that can be compared, oldest first. */
 export function strains(history: History, today: Day): Strain[] {
@@ -92,7 +84,7 @@ export function paint(history: History, today: Day): Painting {
     let confidence = halving(since, CONFIDENCE_HALF_LIFE_DAYS);
     // Signals well away from usual since the tap: something may have changed.
     if (since > 0 && Math.abs(strainByDay.get(day) ?? 0) > STRAIN_AWAY) confidence /= 2;
-    days.push({ day, mood: ease(taps[i].mood, home, since), confidence });
+    days.push({ day, mood: taps[i].mood, confidence });
   }
 
   const weeks: PaintedWeek[] = [];
@@ -111,7 +103,7 @@ export function paint(history: History, today: Day): Painting {
     method: METHOD_VERSION,
     days,
     weeks,
-    tilt: now && home ? clamp(distance(now, home) / 2, 0, 1) : 0,
+    tilt: now && home ? clamp(distance(now, home) / 2, 0, 1) * days[0].confidence : 0,
     ask:
       !!last &&
       last.day !== today &&

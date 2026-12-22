@@ -18,7 +18,7 @@ The design work is the load-bearing part of this repo. Read in this order:
 | | |
 |---|---|
 | [`docs/app.md`](docs/app.md) | The native app: the app you don't open (direction) |
-| [`docs/model.md`](docs/model.md) | How mood is tracked and painted, with the evidence for each rule (method v0.1, draft; built in `packages/model`, not yet used by the app) |
+| [`docs/model.md`](docs/model.md) | How mood is tracked and painted, with the evidence for each rule (method v0.2, draft; built in `packages/model`, not yet used by the app) |
 | [`docs/value-prop.md`](docs/value-prop.md) | What Aurascope is for: everyone's ask, blended into one public signal (draft) |
 | [`docs/archive/rebuild.md`](docs/archive/rebuild.md) | Archive: what was torn out and why |
 | [`docs/client-first.md`](docs/client-first.md) | Why a client ships before a network; the two-axis layout |

@@ -3,13 +3,11 @@
  * formula, needs a new METHOD_VERSION and an entry in docs/model.md.
  */
 
-export const METHOD_VERSION = '0.1';
+export const METHOD_VERSION = '0.2';
 
 /** A tap says which mood, not how strong, so every tap gets this strength. Our choice. */
 export const TAP_STRENGTH = 0.85;
 
-/** Days for the estimate to get halfway home after a tap. Untested. */
-export const HOME_HALF_LIFE_DAYS = 3;
 /** Days for confidence to halve after a tap. Untested. */
 export const CONFIDENCE_HALF_LIFE_DAYS = 7;
 

@@ -70,14 +70,16 @@ describe('the seven lives', () => {
     });
   });
 
-  it('low for six months, tapping every third day: still low', () => {
-    // Weekly tapping does not hold up: see docs/model.md, open question 1.
+  it('low for six months, tapping once a week: still low every day, just fainter', () => {
     for (const seed of SEEDS) {
-      expect(nearestMood(average(paint(simulate('lowSixMonths', TODAY, { seed, tapEvery: 3 }), TODAY)))).toBe('Low');
+      const p = paint(simulate('lowSixMonths', TODAY, { seed, tapEvery: 7 }), TODAY);
+      const { home } = simulate('lowSixMonths', TODAY, { seed });
+      expect(p.days.every((d) => distance(d.mood!, moodPoint('Low')) < distance(d.mood!, home!))).toBe(true);
+      expect(p.days.some((d) => d.confidence < 0.6)).toBe(true);
     }
   });
 
-  it('two weeks without taps: fades, eases home, and is of unknown roughness', () => {
+  it('two weeks without taps: the colour holds, fades, and is of unknown roughness', () => {
     for (const seed of SEEDS) {
       const h = simulate('twoWeekGap', TODAY, { seed });
       // Without signals, nothing at all is known about the gap.
@@ -85,7 +87,7 @@ describe('the seven lives', () => {
       const gap = p.days.slice(GAP.from, GAP.to + 1);
       for (let i = 1; i < gap.length; i++) expect(gap[i - 1].confidence).toBeLessThan(gap[i].confidence);
       expect(gap[0].confidence).toBeLessThan(0.3);
-      expect(distance(gap[0].mood!, h.home!)).toBeLessThan(0.05);
+      expect(gap.every((d) => d.mood === p.days[GAP.to + 1].mood)).toBe(true);
       expect(p.weeks[3].roughness).toBeNull();
       expect(p.weeks[4].roughness).toBeNull();
       expect(p.days[GAP.from - 1].confidence).toBe(1);

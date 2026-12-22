@@ -4,7 +4,7 @@ import { DAYS, WEEKS } from './constants';
 import { addDays, daysBetween } from './day';
 import { explain } from './explain';
 import { suggestHome, suggestNewHome } from './home';
-import { angleOf, distance, moodPoint, MOODS, nearestMood, pointAt, strengthOf, type MoodName } from './mood';
+import { angleOf, distance, moodPoint, MOODS, nearestMood, type MoodName } from './mood';
 import { type History, paint } from './painting';
 import { LIVES, simulate } from './simulate';
 import { buildReference, type SignalDay, strainOf } from './strain';
@@ -38,15 +38,18 @@ describe('moods', () => {
 });
 
 describe('between taps', () => {
-  it('matches the worked example in docs/model.md', () => {
-    const p = paint({ checkins: [tap(3, 'Tense')], home: pointAt(315, 0.5) }, TODAY);
-    expect(nearestMood(p.days[0].mood!)).toBe('Tense');
-    expect(strengthOf(p.days[0].mood!)).toBeCloseTo(0.175);
+  it('holds the last colour, home base or not', () => {
+    for (const home of [undefined, moodPoint('Calm')]) {
+      const p = paint({ checkins: [tap(30, 'Tense')], home }, TODAY);
+      expect(p.days[0].mood).toEqual(moodPoint('Tense'));
+    }
   });
-  it('holds when there is no home base', () => {
-    const p = paint({ checkins: [tap(30, 'Tense')] }, TODAY);
-    expect(p.days[0].mood).toEqual(moodPoint('Tense'));
-    expect(p.tilt).toBe(0);
+  it('lets the tilt fade with confidence, and has none without a home base', () => {
+    const tilt = (n: number) => paint({ checkins: [tap(n, 'Tense')], home: moodPoint('Calm') }, TODAY).tilt;
+    expect(tilt(0)).toBeCloseTo(0.85);
+    expect(tilt(7)).toBeCloseTo(0.425);
+    expect(tilt(60)).toBeLessThan(0.01);
+    expect(paint({ checkins: [tap(0, 'Tense')] }, TODAY).tilt).toBe(0);
   });
   it('halves confidence every seven days', () => {
     const p = paint({ checkins: [tap(14, 'Calm')] }, TODAY);
@@ -177,7 +180,7 @@ describe('explaining it', () => {
       'It tilts because now is a long way from your usual, Content.',
     ]);
     expect(explain({ checkins: [tap(9, 'Low')] }, TODAY)).toEqual([
-      'You said Low 9 days ago, and the colour holds until you check in again.',
+      'You said Low 9 days ago, and the colour holds, fading, until you check in again.',
       'The centre is faint because it has been a while since you checked in.',
     ]);
   });

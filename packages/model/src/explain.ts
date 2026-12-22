@@ -26,11 +26,7 @@ export function explain(history: History, today: Day): string[] {
     out.push(`The centre is ${said}, because that is what you said today.`);
   } else {
     const ago = since === 1 ? 'yesterday' : `${since} days ago`;
-    out.push(
-      history.home
-        ? `You said ${said} ${ago}, and the colour has been easing back towards your usual since.`
-        : `You said ${said} ${ago}, and the colour holds until you check in again.`,
-    );
+    out.push(`You said ${said} ${ago}, and the colour holds, fading, until you check in again.`);
     const s = strains(history, today).find((x) => x.day === today);
     if (s && Math.abs(s.value) > STRAIN_AWAY) {
       const { signal, above } = s.driver;
