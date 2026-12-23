@@ -8,7 +8,6 @@ export {
   type MoodName,
   type Point,
   MOODS,
-  NEUTRAL,
   angleOf,
   distance,
   moodPoint,
