@@ -7,8 +7,6 @@ import { TAP_STRENGTH } from './constants';
  */
 export type Point = { v: number; a: number };
 
-export const NEUTRAL: Point = { v: 0, a: 0 };
-
 /** The eight moods someone can tap, by angle on the wheel. */
 export const MOODS = [
   { name: 'Content', angle: 0 },
